@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-const CHEER_LINES = ['READY?!', "LET'S GO!", 'BRAIN BOOST!', 'FAST!', 'YOU GOT THIS!'];
+const CHEER_LINES = [
+  'GO MOKSHITH!',
+  'READY?!',
+  "LET'S GO!",
+  'BRAIN BOOST!',
+  'FAST!',
+  'YOU GOT THIS!',
+];
 
 const CONFETTI_PIECES = [
   { color: '#A8F550', dx: '-46px', dy: '-42px', rot: '-25deg' },

@@ -29,3 +29,10 @@
 - Built `CoachView.jsx` & `CoachView.css` displaying Brain Score, session count, streak/Freeze Shield status, Top 3 Nemesis facts, `+ / - / ×` speed & accuracy trends, mood check-in counts, recent sessions, JSON export copy, Re-run Warm-Up, and 2-tap safe Reset.
 - Added Freeze Shield saved toast banner on `App.jsx` and wired Coach View from both the Bento tile and lavender footer.
 - Added `src/storage/profileStore.test.js`; verified all tests (`npm test`: 18/18 passed) and production build (`npm run build`: passed in 4.50s).
+
+## Personalization: MokshithSpark
+- Renamed app branding from `MathSpark` to `MokshithSpark` across `index.html`, `public/manifest.webmanifest`, `AppFooter.jsx`, and personalized Sparky's cheers, round-complete headlines, and `CoachView` for **Mokshith**.
+- Added `src/utils/ranks.js` (Brain Ranks: Spark Starter → Number Ninja → Speed Knight → Mental Wizard → Math Legend, plus `getSolvedToday` daily goal counter).
+- Enhanced Home Hub with Brain Rank progress bar, daily `Today X/10` star pill, colored icon badges on Bento mode tiles, friendly mood sub-labels (`No timer` / `Balanced` / `Bonus pts`), subtle retro lime dot-grid canvas, and fixed desktop Bento grid overlap (`App.css`).
+- Simplified Home Hub to a single centered lime panel (removed the left 2×2 white tile grid), placed compact `Quick 10` / `60s Blitz` / `True / False` launcher chips inside the panel (with Coach View in the footer), and replaced all emojis with crisp `lucide-react` icons (`ranks.js`, `App.jsx`, `App.css`).
+- Made `Start Warm-Up` / primary Play CTA full width, aligned the 3 mood pills in an even 3-column grid matching the Brain Rank bar and mode chips, matched footer width to `720px`, and removed irrelevant footer links (`Back to Top`, `Parents & Safety`), keeping only a crisp tactile `Coach View` pill (`AppFooter.jsx`, `base.css`).

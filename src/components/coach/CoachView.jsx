@@ -130,9 +130,9 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
         </header>
 
         <section className="coach-hero">
-          <h1 className="coach-hero__title">Progress Snapshot</h1>
+          <h1 className="coach-hero__title">Mokshith&apos;s Progress</h1>
           <p className="coach-hero__sub">
-            Private check-in for cheering on streaks, mood check-ins, and tricky facts — never shown as a school test.
+            Private check-in for cheering on Mokshith&apos;s streaks, moods, and tricky facts — never shown as a school test.
           </p>
         </section>
 

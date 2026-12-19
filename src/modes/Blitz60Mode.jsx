@@ -381,7 +381,7 @@ export function Blitz60Mode({
             </div>
 
             <div>
-              <Mascot mood="happy" size={104} message="GREAT SPRINT!" />
+              <Mascot mood="happy" size={104} message="BOOM, MOKSHITH!" />
               <h1 className="gp-summary__title">Blitz Done!</h1>
             </div>
 

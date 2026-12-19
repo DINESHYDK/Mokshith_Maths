@@ -283,7 +283,7 @@ export function TrueFalseMode({
             </div>
 
             <div>
-              <Mascot mood="happy" size={104} message="EASY PEASY!" />
+              <Mascot mood="happy" size={104} message="SHARP, MOKSHITH!" />
               <h1 className="gp-summary__title">Flash Clear!</h1>
             </div>
 

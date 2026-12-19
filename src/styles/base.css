@@ -508,17 +508,17 @@ a:focus-visible {
    ========================================================= */
 .app-footer {
   width: 100%;
-  max-width: calc(var(--container-max) + 80px);
+  max-width: 720px;
   margin: 0 auto;
   border-radius: var(--radius-footer);
   background-color: var(--accent-lavender);
   color: var(--text-on-lavender);
   border: 2px solid var(--border-dark);
-  padding: 28px 24px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   text-align: center;
 }
 
@@ -548,6 +548,15 @@ a:focus-visible {
   color: var(--text-on-lavender);
 }
 
+.app-footer__tagline {
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(0, 0, 0, 0.72);
+}
+
 .app-footer__links {
   display: flex;
   flex-direction: column;
@@ -573,6 +582,20 @@ a:focus-visible {
   border: none;
 }
 
+.app-footer__link--pill {
+  padding: 0 18px;
+  border-radius: var(--radius-btn);
+  background-color: var(--surface-white);
+  border: 2px solid var(--border-dark);
+  box-shadow: var(--shadow-tactile-sm);
+  transition: transform 120ms var(--ease-snappy), box-shadow 120ms var(--ease-snappy);
+}
+
+.app-footer__link--pill:active {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-tactile-pressed);
+}
+
 .app-footer__arrow {
   display: inline-block;
   transition: transform 150ms var(--ease-snappy);
@@ -589,7 +612,7 @@ a:focus-visible {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 40px 48px;
+    padding: 24px 32px;
     text-align: left;
   }
 

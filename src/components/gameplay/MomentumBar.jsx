@@ -15,7 +15,13 @@ export function MomentumBar({ current = 0, total = 10, combo = 0, phase = 'warmu
           Q {Math.min(current + 1, total)} / {total}
         </span>
         <span className={`momentum__phase momentum__phase--${phase}`}>
-          {phase === 'warmup' ? 'Easy Start' : phase === 'finisher' ? 'Finish Strong' : 'Challenge'}
+          {phase === 'warmup'
+            ? 'Easy Start'
+            : phase === 'placement'
+              ? 'Warm-Up'
+              : phase === 'finisher'
+                ? 'Finish Strong'
+                : 'Challenge'}
         </span>
         <span className={`momentum__combo ${combo >= 3 ? 'momentum__combo--hot' : ''}`}>
           <Flame size={14} strokeWidth={2.6} aria-hidden="true" />

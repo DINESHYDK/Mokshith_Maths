@@ -375,7 +375,7 @@ export function GameplayScreen({
             </div>
 
             <div>
-              <Mascot mood="happy" size={104} message="AWESOME!" />
+              <Mascot mood="happy" size={104} message="GO MOKSHITH!" />
               <h1 className="gp-summary__title">{summaryTitle}</h1>
             </div>
 

@@ -1,7 +1,7 @@
 {
-  "name": "MathSpark — Brain Speed Arcade",
-  "short_name": "MathSpark",
-  "description": "Kid-friendly mobile-first mental math speed arcade.",
+  "name": "MokshithSpark — Mokshith's Brain Arcade",
+  "short_name": "MokshithSpark",
+  "description": "Mokshith's kid-friendly mobile-first mental math speed arcade.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
