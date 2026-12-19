@@ -1,0 +1,40 @@
+# Agent Instructions (AGENTS.md)
+
+You are building a mobile-first, kid-friendly mental math speed platform inspired by Matiks, tailored specifically for a 9–10-year-old (5th grade) learner.
+
+Always read `design.md` and `PLAN.md` before planning or writing code.
+
+## 1. Source of Truth
+
+- **`design.md`**: Strictly governs all colors, typography, spacing, bento layouts, 3D tactile button styles, and animations. Never invent off-brand styles or harsh UI colors.
+- **`PLAN.md`**: Strictly governs features, game modes, adaptive math logic, and user flows.
+
+## 2. Non-Negotiable Mobile-First Rules
+
+- The primary user plays exclusively on a mobile phone. Desktop is secondary.
+- **Custom Thumb-Zone Numpad Only**: Never trigger the native iOS/Android virtual keyboard during gameplay. Always render a custom, chunky 3×4 tactile keypad (`0–9`, `⌫`, `✓`) pinned to the bottom ~40% of the screen.
+- **Instant-Match Input**: During math rounds, automatically accept the answer the exact moment the typed digits match the correct answer. Do not force the kid to tap "Submit/Enter" on every question.
+- **Generous Tap Targets**: Every button, numpad key, and interactive card must be at least `48px × 48px` with `8px–12px` spacing to prevent accidental thumb slips.
+- **Single-Screen Fit (No Scrolling During Play)**: Active gameplay screens must fit cleanly within `100dvh` (dynamic viewport height) with zero vertical scrolling.
+- **PWA-Ready**: Keep layouts safe-area aware (`env(safe-area-inset-bottom)`) so it feels like a native app when added to the phone's Home Screen.
+
+## 3. Kid Psychology & UX Guardrails
+
+- **Zero-Anxiety & Safe Failure**:
+  - Never use harsh red "FAIL" screens, loud error buzzers, or punishing countdowns that end a round abruptly.
+  - Wrong answers must trigger a gentle shake, show a brief mental-math hint/shortcut, and allow the kid to tap the correct answer to move forward.
+- **No Negative Subtraction**: For this learner's current level, subtraction questions (`a - b`) must always guarantee `a >= b` (non-negative results).
+- **Sandwich Pacing**: Every round must start with 2 easy confidence-building questions, ramp into the target challenge zone, and end on a fast, winnable question.
+- **Positive Micro-Copy**: Use encouraging, energetic language (`"BRAIN BOOST!"`, `"FAST!"`, `"NEMESIS DEFEATED!"`, `"TRY AGAIN!"`).
+
+## 4. Architecture & Code Hygiene
+
+- **Decouple Math Logic from UI**: Keep all question generation, difficulty scaling, placement calibration, and "Nemesis" tracking inside a pure logic module (e.g., `src/engine/`) with zero UI dependencies.
+- **Plug-and-Play Game Modes**: Structure each game mode (Quick 10, 60s Blitz, True/False Flash, etc.) as an isolated module so new modes can be added later without modifying existing ones.
+- **Cloud-Ready Data Shapes**: Design session logs, Brain Score, streaks, and Nemesis facts as clean JSON/relational objects so they sync seamlessly to the cloud database.
+- **Small, Testable Milestones**: Implement one feature slice at a time. Verify mobile viewport rendering and edge cases (e.g., rapid double-taps on the numpad) before moving on.
+
+## 5. Workflow Protocol
+
+- Before starting any multi-file feature, briefly outline the exact files you will create or modify.
+- After completing a milestone, append a short 3–5 line summary of what was built to `docs/STATUS.md` so future planning stays in sync.
