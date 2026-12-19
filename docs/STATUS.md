@@ -9,3 +9,23 @@
 - Implemented `design.md` tokens, fonts (`Anton`, `Space Grotesk`, `Fredoka`), animations, reduced-motion rules, and the `100dvh` zero-scroll `.play-shell` in `src/styles/tokens.css`, `src/styles/base.css`, and `src/App.css`.
 - Built reusable UI primitives: `TactileButton`, `FlipCounter`, `Mascot` (purple block-knight SVG with idle/jump/shake/confetti), `BentoCard`, and `AppFooter`.
 - Verified production bundle builds cleanly (`npm run build` passed in 2.12s).
+
+## Milestone 2: Pure Math Engine (`src/engine/`) + Vitest
+- Built pure, UI-free modules: `schemas.js` (cloud-ready JSON profile/session factories & constants), `hints.js` (mental-math shortcuts), `questionGenerator.js` (non-negative subtraction, 6-tier generator, Sandwich Pacing, True/False Flash).
+- Implemented `nemesis.js` (miss / `>5s` tracking, non-adjacent sneaking, 3-in-a-row fast defeat), `adaptive.js` (80–85% sweet spot rating updates, Brain Score deltas, 15–20Q Disguised Placement), and `instantMatch.js` (Instant-Match evaluator, 1-day Freeze Shield streaks, micro-wins).
+- Added barrel export `src/engine/index.js` and 16 passing Vitest unit tests in `src/engine/engine.test.js` (`npm test` & `npm run build` passed).
+
+## Milestone 3: Core Gameplay UI & Custom Thumb-Zone Numpad
+- Built `src/utils/sound.js` (muted-by-default Web Audio API pops, chimes, gentle oops, and Nemesis fanfare).
+- Created `ThumbNumpad.jsx` (`3×4` keypad `0–9`, `⌫`, `✓` pinned to bottom ~40%, `>= 48px` targets, rapid double-tap safe), `MomentumBar.jsx` (progress + `2×`/`3×` combo indicator), and `GameplayScreen.jsx` (`100dvh` zero-scroll shell with Instant-Match, gentle shake + mental-math hints, mascot reactions, and keyboard support).
+- Wired `App.jsx` with 1-tap mood pills (`Chill` / `Normal` / `Turbo`) to launch live adaptive Quick 10 rounds; verified `npm test` (16/16) and `npm run build` (2.07s) pass.
+
+## Milestone 4: Persistence & Plug-and-Play Game Modes
+- Added `src/storage/profileStore.js` (cloud-ready `localStorage` persistence with pure `applyRoundToProfile` & `applyPlacementToProfile` updaters, daily streak Freeze Shield, mood history, and personal bests).
+- Created isolated plug-and-play modes under `src/modes/` with registry `index.js`: `Quick10Mode.jsx` (Ghost pace + `New Best!` badge), `PlacementMode.jsx` (15-Q Disguised Warm-Up), `Blitz60Mode.jsx` (60s sprint + `2×`/`3×` Combo Flame), and `TrueFalseMode.jsx` (low-energy big TRUE/FALSE buttons with keyboard `T/←` & `F/→`).
+- Updated `App.jsx` Home Hub with Brain Score, Streak, and Shield Ready badges, first-time warm-up routing, and personal best sub-labels on Bento tiles; verified `npm test` (16/16) and `npm run build` (2.11s) pass.
+
+## Milestone 5: Hidden Coach View & v0.1 Complete
+- Built `CoachView.jsx` & `CoachView.css` displaying Brain Score, session count, streak/Freeze Shield status, Top 3 Nemesis facts, `+ / - / ×` speed & accuracy trends, mood check-in counts, recent sessions, JSON export copy, Re-run Warm-Up, and 2-tap safe Reset.
+- Added Freeze Shield saved toast banner on `App.jsx` and wired Coach View from both the Bento tile and lavender footer.
+- Added `src/storage/profileStore.test.js`; verified all tests (`npm test`: 18/18 passed) and production build (`npm run build`: passed in 4.50s).

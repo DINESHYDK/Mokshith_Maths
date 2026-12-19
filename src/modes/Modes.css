@@ -1,0 +1,168 @@
+/* Shared styles for Blitz 60s, True/False Flash, and Ghost/New-Best badges */
+
+.blitz-timer-pill {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background-color: var(--surface-tile);
+  border: 2px solid #000000;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-lime);
+}
+
+.blitz-timer-pill--low {
+  background-color: var(--feedback-warning);
+  color: #000000;
+  animation: pulseSoft 750ms ease-in-out infinite;
+}
+
+.blitz-flame-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background-color: var(--surface-tile);
+  border: 2px solid #000000;
+}
+
+.blitz-flame-bar__multiplier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.blitz-flame-bar__multiplier--hot {
+  color: var(--feedback-warning);
+}
+
+.blitz-flame-bar__multiplier--blazing {
+  color: var(--accent-lime);
+}
+
+.blitz-flame-bar__score {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-on-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ghost Pace Indicator (Quick 10) */
+.gp-ghost-tag {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: rgba(183, 156, 255, 0.16);
+  color: var(--accent-lavender);
+  border: 1px solid rgba(183, 156, 255, 0.4);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gp-new-best-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--feedback-warning);
+  color: #000000;
+  border: 2px solid #000000;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* True / False Flash — Two Big Chunky Tactile Buttons pinned to thumb zone */
+.tf-statement {
+  font-family: var(--font-math);
+  font-size: clamp(36px, 10vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--text-on-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-controls {
+  flex: 0 0 36%;
+  min-height: 180px;
+  max-height: 260px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tf-btn {
+  min-height: 84px;
+  border-radius: var(--radius-card);
+  border: 3px solid #000000;
+  box-shadow: var(--shadow-tactile-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: transform 60ms linear, box-shadow 60ms linear, opacity 120ms ease;
+}
+
+.tf-btn--true {
+  background-color: var(--accent-lime);
+  color: var(--text-on-lime);
+}
+
+.tf-btn--false {
+  background-color: var(--accent-lavender);
+  color: var(--text-on-lavender);
+}
+
+.tf-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: var(--shadow-tactile-pressed);
+}
+
+.tf-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.tf-btn__key {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
