@@ -1,0 +1,341 @@
+/* App Shell & Responsive Bento Hub Layout (design.md Section 4 & 8) */
+
+.app-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    calc(16px + var(--safe-top))
+    calc(12px + var(--safe-right))
+    calc(16px + var(--safe-bottom))
+    calc(12px + var(--safe-left));
+  gap: 32px;
+}
+
+/* Top Counter Stage */
+.counter-stage {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 24px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.counter-stage__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--surface-tile);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.counter-stage__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--feedback-success);
+}
+
+.counter-stage__caption {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Central Bento Hub */
+.bento-hub {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gutter-md);
+}
+
+/* Lime Hero Card */
+.hero-card {
+  padding: 28px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hero-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background-color: var(--accent-lavender);
+  border: 1.5px solid var(--border-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-on-lavender);
+}
+
+.hero-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text-on-lime);
+}
+
+.hero-card__subtitle {
+  margin: 12px 0 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.8);
+  max-width: 34ch;
+}
+
+.hero-card__mascot {
+  flex-shrink: 0;
+  align-self: flex-end;
+  padding-top: 12px;
+}
+
+.hero-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 2x2 White Utility / Mode Tiles */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gutter-md);
+}
+
+/* Design Token Strip (Milestone 1 check) */
+.palette-strip {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.swatch-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background-color: var(--surface-tile);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.swatch-pill__chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid #000000;
+  flex-shrink: 0;
+}
+
+.swatch-pill__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.swatch-pill__name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-on-dark);
+}
+
+.swatch-pill__hex {
+  font-family: var(--font-math);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Play-Shell Preview (Verifies 100dvh, zero scroll, thumb zone)
+   ========================================================= */
+.play-preview__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.play-preview__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background-color: var(--surface-tile);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-lime);
+}
+
+.play-preview__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 12px;
+}
+
+.play-preview__equation {
+  font-family: var(--font-math);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-on-dark);
+}
+
+.play-preview__hint {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  max-width: 30ch;
+}
+
+.play-preview__thumbzone {
+  height: 40%;
+  min-height: 220px;
+  max-height: 320px;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-tile);
+  border: 2px dashed rgba(168, 245, 80, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+.play-preview__thumbzone-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+  color: var(--accent-lime);
+  text-transform: uppercase;
+}
+
+.play-preview__thumbzone-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Responsive Breakpoints (design.md Section 8)
+   ========================================================= */
+
+/* Tablet: 768px - 1023px — Hero on top, 4 tiles in single row below */
+@media (min-width: 768px) {
+  .app-page {
+    padding: 24px 20px;
+    gap: 40px;
+  }
+
+  .counter-stage {
+    padding: 48px 0 12px;
+  }
+
+  .hero-card {
+    padding: 36px;
+  }
+
+  .hero-card__title {
+    font-size: 48px;
+  }
+
+  .hero-card__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .tile-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gutter-lg);
+  }
+
+  .palette-strip {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Desktop: >= 1024px — 12-col bento grid (2x2 tiles left, Lime Hero right) */
+@media (min-width: 1024px) {
+  .counter-stage {
+    padding: 64px 0 24px;
+  }
+
+  .bento-hub {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--gutter-lg);
+    align-items: stretch;
+  }
+
+  .tile-grid {
+    grid-column: span 4;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    order: 1;
+  }
+
+  .hero-card {
+    grid-column: span 8;
+    order: 2;
+    padding: 40px 44px;
+  }
+}
