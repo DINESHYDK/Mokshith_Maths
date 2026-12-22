@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gully's 10 Worlds: Level Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#161926;--card:#202538;--tile:#2A3047;--hover:#343C59;--line:rgba(255,255,255,.14);--lime:#B8F26A;--limeink:#182606;--sky:#7DD3FC;--skyink:#082336;--lav:#D8B4FE;--lavink:#271042;--peach:#FDBA74;--peachink:#381904;--mint:#6EE7B7;--sun:#FDE047;--rose:#FDA4AF;--text:#F8F9FF;--soft:#CFD6EB;--mute:#9AA4C4;--c:var(--lime)}
+*{box-sizing:border-box}
+html{color-scheme:dark;scrollbar-color:#4a5478 transparent;scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--soft);font:600 1.02rem/1.6 Nunito,ui-rounded,system-ui,sans-serif}
+h1,h2,h3,h4,button,.f{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+h1,h2,h3,h4{color:var(--text);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,3.7rem)}h2{font-size:clamp(1.6rem,3.5vw,2.2rem);margin-bottom:10px}h3{font-size:1.2rem}
+p{margin:0 0 12px;max-width:70ch}b{color:var(--text)}
+a{color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.wrap{max-width:1120px;margin:auto;padding:0 clamp(16px,3vw,28px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav a{white-space:nowrap;color:var(--soft);text-decoration:none;padding:10px 12px;border-radius:99px;font-weight:700}
+nav a:hover{background:var(--tile)}
+header.wrap{display:grid;grid-template-columns:1fr 250px;gap:32px;align-items:center;padding-block:52px 28px}
+header p{font-size:1.15rem;margin-top:16px}
+section.wrap{padding-block:44px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card h3{margin-bottom:8px}.card p:last-child{margin:0}
+.steps{display:grid;gap:16px;grid-template-columns:repeat(3,1fr);margin-block:20px}
+.steps .card{border-top:6px solid var(--k)}
+.big{font:700 2.3rem/1 Fredoka,sans-serif;color:var(--k);display:block;margin-bottom:6px}
+ul{padding-left:20px;margin:0}li{margin-bottom:7px;max-width:70ch}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px;margin-block:16px}
+table{border-collapse:collapse;width:100%;min-width:600px;background:var(--card)}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+th{color:var(--text);background:var(--tile);font-family:Fredoka}tr:last-child td{border:0}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px 20px;margin-top:24px}
+figure{margin:0}figcaption{margin:12px auto 0;font-size:.96rem;max-width:290px}figcaption b{display:block;font-family:Fredoka;font-size:1.08rem}
+.ph{height:480px;max-width:270px;margin:auto;border:7px solid #3b4362;border-radius:32px;background:var(--bg);padding:16px 14px;display:flex;flex-direction:column;gap:10px;text-align:center;overflow:hidden;line-height:1.35;font-size:.88rem}
+.ph .f{color:var(--text);font-weight:600}
+.eq{font:700 2.1rem/1.1 Fredoka;color:var(--text);margin:auto 0 4px}
+.slot{align-self:center;min-width:84px;border:3px solid var(--lime);border-radius:14px;font:700 1.6rem/1.5 Fredoka;color:var(--text)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.pad i{font:600 1.05rem/38px Fredoka;background:var(--tile);border-radius:11px;color:var(--text);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.cta{background:var(--lime);color:var(--limeink);border-radius:99px;padding:11px;font:600 .95rem Fredoka;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.cta.alt{background:var(--tile);color:var(--text)}
+.box{background:var(--card);border-radius:14px;padding:12px;text-align:left}
+.prog{height:9px;border-radius:9px;background:var(--tile);overflow:hidden}.prog i{display:block;height:100%;background:var(--lime)}
+.ten{display:grid;grid-template-columns:repeat(5,22px);gap:5px;justify-content:center}
+.ten i{height:22px;border-radius:50%;background:var(--lime)}.ten i.b{background:var(--sky)}.ten i.e{background:none;border:2px dashed var(--mute)}
+.node{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 1.1rem Fredoka;background:var(--tile);color:var(--mute);position:relative;left:var(--x);box-shadow:0 4px 0 rgba(0,0,0,.35);flex:none}
+.node.d{background:var(--mint);color:#06281b}.node.n{background:var(--lime);color:var(--limeink);outline:4px solid rgba(184,242,106,.3)}
+/* worlds */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px}
+button{font-weight:600;font-size:1rem;cursor:pointer;border:0;min-height:48px;padding:0 18px;border-radius:99px;background:var(--tile);color:var(--text)}
+button:hover{background:var(--hover)}
+.tabs button[aria-pressed=true]{background:var(--c);color:var(--limeink)}
+.whead{background:var(--c);color:#182033;border-radius:24px;padding:24px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.whead h3{color:#121626;font-size:1.9rem}.whead b{color:#121626}.whead p{margin:8px 0 0}
+.whead dl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0}.whead dt{font-size:.88rem}.whead dd{margin:0;font:600 1.03rem Fredoka;color:#121626}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
+summary{display:flex;gap:14px;align-items:center;cursor:pointer;padding:13px 16px;min-height:60px;list-style:none;border-radius:18px}
+summary::-webkit-details-marker{display:none}summary:hover{background:var(--tile)}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--c);color:#121626;display:grid;place-items:center;font:700 1.05rem Fredoka}
+summary .t{flex:1}summary .t b{display:block;font-family:Fredoka;font-weight:600;font-size:1.1rem;line-height:1.25}
+summary .q{color:var(--text);font:600 1.02rem Fredoka;text-align:right}
+.noted::after{content:"Note added";display:block;font-size:.82rem;color:var(--sun)}
+.body{padding:4px 18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.body h4{font-size:.98rem;color:var(--c);margin-bottom:5px}.body p{margin:0}
+.ex{display:grid;gap:6px}.ex div{background:var(--tile);border-radius:11px;padding:8px 12px;display:flex;justify-content:space-between;gap:12px;color:var(--text)}.ex span:last-child{font-family:Fredoka;color:var(--mint);text-align:right;flex:none;max-width:45%}
+.full{grid-column:1/-1}
+textarea{width:100%;min-height:62px;background:var(--bg);color:var(--text);border:1px solid var(--mute);border-radius:12px;padding:11px;font:inherit;resize:vertical}
+label.l{display:block;font-weight:800;color:var(--text);margin-bottom:5px}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:18px 20px;margin:0 0 14px}
+legend{font:600 1.15rem Fredoka;color:var(--text);padding:0 6px}
+fieldset label{display:flex;gap:11px;align-items:flex-start;padding:10px;border-radius:12px;cursor:pointer}fieldset label:hover{background:var(--tile)}
+input[type=radio]{width:20px;height:20px;accent-color:var(--lime);flex:none;margin-top:3px}
+.send{background:var(--lime);color:var(--limeink)}.send:hover{background:#cbf78e}
+#out{min-height:180px;margin-top:14px}
+@media(max-width:760px){header.wrap,.steps,.body,.whead{grid-template-columns:1fr}header svg{max-width:170px;order:-1}.whead svg{display:none}summary .q{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap"><a href="#questions">How many questions</a><a href="#level">Inside a level</a><a href="#rules">Rules</a><a href="#worlds">All 100 levels</a><a href="#w1">World 1 in depth</a><a href="#after">After the end</a><a href="#build">Build plan</a><a href="#decide">Your decisions</a></div></nav>
+
+<header class="wrap">
+  <div><h1>From 3 + 4 to exam&#8209;ready, in 10 worlds</h1>
+  <p>This is the full level plan for the game. It covers every level, what it teaches, sample questions, and what happens when he passes, misses or gets stuck. World 1 is built. Worlds 2 to 10 are still a plan.</p>
+  <p><b>How to review:</b> open any level, type in its notes box, pick your answers at the bottom, then press Copy my review and paste it to Claude.</p></div>
+  <svg viewBox="0 0 220 220" role="img" aria-label="Placeholder drawing of Gully, a lime tennis ball"><ellipse cx="110" cy="206" rx="62" ry="8" fill="#0d101a"/><circle cx="110" cy="100" r="80" fill="#B8F26A"/><path d="M54 43c30 34 30 80 0 114M166 43c-30 34-30 80 0 114" fill="none" stroke="#FFF7DF" stroke-width="7"/><circle cx="90" cy="92" r="13" fill="#fff"/><circle cx="130" cy="92" r="13" fill="#fff"/><circle cx="92" cy="93" r="7" fill="#202538"/><circle cx="128" cy="93" r="7" fill="#202538"/><path d="M88 121q22 24 44 0" fill="none" stroke="#202538" stroke-width="6" stroke-linecap="round"/><rect x="66" y="188" width="36" height="17" rx="8" fill="#7DD3FC"/><rect x="118" y="188" width="36" height="17" rx="8" fill="#7DD3FC"/></svg>
+</header>
+
+<main>
+<section id="questions" class="wrap">
+  <h2>Yes to plenty of questions, in short rounds</h2>
+  <p>A big pile of questions in one sitting feels like homework. So each level has a large supply, served in small rounds he can stop between. A normal level takes at least 25 questions to clear.</p>
+  <div class="steps">
+    <div class="card" style="--k:var(--sky)"><span class="big">5</span><h3>Learn</h3><p>Gully shows the trick, then he tries it with help on screen. Nothing is scored.</p></div>
+    <div class="card" style="--k:var(--peach)"><span class="big">10</span><h3>Net practice</h3><p>Hints are always available. No pass mark. From World 2, two questions come from older levels.</p></div>
+    <div class="card" style="--k:var(--lime)"><span class="big">10</span><h3>Goal match</h3><p>He needs 8 correct on the first try to open the next level.</p></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Level type</th><th>Rounds</th><th>Fewest questions to clear</th><th>Goal</th></tr></thead><tbody>
+  <tr><td>World 1, levels 1 to 5</td><td>5 + 10 + 10</td><td>25 each</td><td>8 of 10</td></tr>
+  <tr><td>World 1, levels 6 to 8</td><td>5 + 10 + 10 + 10</td><td>35 each</td><td>8 of 10</td></tr>
+  <tr><td>World 1, level 9</td><td>10 + 10 + 10 + 10</td><td>40</td><td>8 of 10</td></tr>
+  <tr><td>World 1, boss</td><td>3 innings of 15</td><td>45</td><td>36 of 45</td></tr>
+  <tr><td><b>World 1 in total</b></td><td></td><td><b>315</b></td><td></td></tr>
+  <tr><td>Worlds 2 to 10, levels 1 to 8 (draft)</td><td>5 + 10 + 10</td><td>25</td><td>8 of 10</td></tr>
+  <tr><td>Worlds 2 to 9, level 9 (draft)</td><td>10 + 10</td><td>20</td><td>8 of 10</td></tr>
+  <tr><td>Worlds 2 to 9, boss (draft)</td><td>15</td><td>15</td><td>12 of 15</td></tr>
+  <tr><td>World 10, levels 9 and 10</td><td>25 each</td><td>25</td><td>20 of 25</td></tr>
+  <tr><td><b>Whole game</b></td><td></td><td><b>2,445</b></td><td></td></tr></tbody></table></div>
+  <p>That total assumes he passes everything first time. Worlds 2 to 10 will be adjusted after World 1 is playtested. Extra practice is unlimited, and no question repeats within a round.</p>
+</section>
+
+<section id="level" class="wrap">
+  <h2>Inside a level, screen by screen</h2>
+  <p>These are rough layouts to agree on the flow. The green ball stands in until Gully's artwork is ready.</p>
+  <div class="phones">
+    <figure><div class="ph"><span class="f">World 1: Gully Lane</span><div class="node d" style="--x:42%">1</div><div class="node d" style="--x:62%">2</div><div class="node n" style="--x:46%">3</div><div class="node" style="--x:20%">4</div><div class="box" style="margin-top:auto"><span class="f">Level 3: Take Away</span><br>Goal: 8 of 10 correct</div><div class="cta">Play</div></div><figcaption><b>1. Map</b>Shows the next level and its goal. Finished levels can be replayed.</figcaption></figure>
+    <figure><div class="ph"><span class="f">The make 10 trick</span><div class="eq" style="margin:10px 0">8 + 5</div><div class="ten"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="b"></i><i class="b"></i></div><div class="ten"><i class="b"></i><i class="b"></i><i class="b"></i><i class="e"></i><i class="e"></i></div><div class="box">Give 2 to the 8 to make 10. You have 3 left. 10 + 3 = 13.</div><div class="cta" style="margin-top:auto">Let me try</div></div><figcaption><b>2. Trick card</b>One picture and one idea. He can reopen it from the Trick Book.</figcaption></figure>
+    <figure><div class="ph"><div class="prog"><i style="width:40%"></i></div><span>Question 5 of 10</span><div class="eq">14 − 6</div><div class="slot">8</div><div class="pad"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>⌫</i><i>0</i><i>✓</i></div></div><figcaption><b>3. Question</b>No clock anywhere. A right answer moves on by itself. A wrong one is checked only when all digits are in, or he taps ✓.</figcaption></figure>
+    <figure><div class="ph"><span class="f">Dot ball. Have another look!</span><div class="eq" style="margin:14px 0">14 − 6</div><div class="box"><span class="f">Hint</span><br>Go down to 10 first. How many do you take away to get there?</div><div class="cta alt">Show me a picture</div><div class="cta alt">Show the working</div><div class="cta" style="margin-top:auto">Try again</div></div><figcaption><b>4. Hint</b>The first hint never gives the answer. He asks for more help only if he wants it.</figcaption></figure>
+    <figure><div class="ph"><span class="f">Ask for Help</span><div class="box"><span class="f">The question</span><br>14 − 6</div><div class="box"><span class="f">He answered</span><br>12, then 9</div><div class="box"><span class="f">How to explain it</span><br>Put out 14 coins. Take 4 to leave 10. Take 2 more. Ask him how many are left.</div><div class="cta" style="margin-top:auto">I get it now</div></div><figcaption><b>5. Ask for Help</b>Written for a parent, or for him to read to you on a call. Afterwards he gets a similar question.</figcaption></figure>
+    <figure><div class="ph"><span class="f" style="font-size:1.35rem;margin-top:20px">Level cleared!</span><div style="font-size:2.4rem;color:var(--sun)" aria-label="2 of 3 stars">★★<span style="color:var(--hover)">★</span></div><div class="box"><span class="f">9 of 10 on the first try</span><br>New trick saved: go down to 10</div><div class="box">Level 4 is open</div><div class="cta" style="margin-top:auto">Next level</div><div class="cta alt">Done for today</div></div><figcaption><b>6. Result</b>One real achievement, the stars, and an easy way to stop.</figcaption></figure>
+  </div>
+</section>
+
+<section id="rules" class="wrap">
+  <h2>Rules that apply everywhere</h2>
+  <h3 style="margin:22px 0 4px">What happens after a goal match</h3>
+  <div class="scroll"><table><thead><tr><th>First-try score</th><th>What he sees</th><th>What happens next</th></tr></thead><tbody>
+  <tr><td>10 of 10</td><td>Three stars</td><td>Next level opens</td></tr><tr><td>9 of 10</td><td>Two stars</td><td>Next level opens</td></tr><tr><td>8 of 10</td><td>One star</td><td>Next level opens. He can come back for more stars.</td></tr>
+  <tr><td>6 or 7</td><td>So close!</td><td>5 questions like the ones he missed, then a new goal match</td></tr><tr><td>5 or fewer</td><td>Let's try another way</td><td>The trick is taught a second way, then net practice again</td></tr>
+  <tr><td>Goal missed twice</td><td>Time for a team talk</td><td>Ask for Help is suggested. He can still retry right away.</td></tr></tbody></table></div>
+  <p>Bosses and 25-question matches use the same percentages: 80% for one star, 90% for two, 100% for three. Below 80%, he practises the topics he missed and tries again.</p>
+  <div class="grid" style="margin-top:20px">
+    <div class="card"><h3>No timer</h3><p>No clock, countdown or speed points in any level except the boss. Taking a long time never counts against him.</p></div>
+    <div class="card"><h3>First try means first try</h3><p>In a goal match, hints open after a miss. He still finishes the question, but it does not count towards the goal.</p></div>
+    <div class="card"><h3>Boss match</h3><p>3 innings with a clock set from his own pace plus 25%. Beating it earns the Speed Trophy. Running out of time never affects the win.</p></div>
+    <div class="card"><h3>Boss weighting</h3><p>Each skill appears at least 3 times. Skills with fewer stars appear more, so earning stars first makes the boss easier.</p></div>
+    <div class="card"><h3>Other question types</h3><p>True or False starts at Level 3, for practice only. Multiple choice starts at Level 4, with at most 2 in a goal match.</p></div>
+    <div class="card"><h3>Pacing</h3><p>Every round opens with 2 easy questions and ends with 1 he should win. No more than 2 very hard ones in a row.</p></div>
+    <div class="card"><h3>Tricky facts return</h3><p>A missed fact comes back later as a Nemesis. Three correct answers in a row, across different rounds, defeats it.</p></div>
+    <div class="card"><h3>Only three things to collect</h3><p>Stars for levels, Brain Score for overall growth, and a daily streak. Brain Score never goes down in map levels.</p></div>
+    <div class="card"><h3>Streaks</h3><p>One finished round keeps the streak. The Freeze Shield covers one missed day. After the daily goal, Gully says "Done for today".</p></div>
+    <div class="card"><h3>Closing mid-round</h3><p>Finished rounds are saved. An unfinished round restarts with new questions, and nothing is counted as wrong.</p></div>
+    <div class="card"><h3>Gully's voice</h3><p>Short English sentences. A miss is a "dot ball", never "OUT". She never guilt-trips him for being away.</p></div>
+  </div>
+</section>
+
+<section id="worlds" class="wrap">
+  <h2>All 100 levels</h2>
+  <p>Pick a world, then open a level. Examples run from easy to hard. Clearing a boss opens the next world and Gully's next growth stage.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="world" aria-live="polite"></div>
+</section>
+
+<section id="w1" class="wrap">
+  <h2>World 1 in depth</h2>
+  <p>World 1 gets built first, so its exact number rules are fixed here. "Different sums" counts how many unique number pairs the rule allows, before changing how the question is asked.</p>
+  <div class="scroll"><table><thead><tr><th>Level</th><th>Exact number rule</th><th>Different sums</th><th>Second way to teach it</th></tr></thead><tbody id="w1rows"></tbody></table></div>
+  <h3 style="margin:26px 0 8px">Keeping small levels fresh</h3>
+  <p>Levels 1 and 2 have few possible sums because they only use single digits. The same facts are asked in four ways, so practice stays interesting and he learns them properly:</p>
+  <div class="grid"><div class="card"><h3>Straight</h3><p>3 + 4 = ?</p></div><div class="card"><h3>Missing number</h3><p>3 + ? = 7</p></div><div class="card"><h3>Picture</h3><p>3 lime balls and 4 blue balls. How many balls?</p></div><div class="card"><h3>Story</h3><p>Gully hits 3 runs, then 4 more. How many runs?</p></div></div>
+  <p style="margin-top:18px">A goal match in Levels 1 to 3 uses 5 straight, 2 missing number, 1 picture and 2 story questions. Level 4 uses its own place value questions. Levels 5 to 8 swap the picture question for a multiple choice one.</p>
+</section>
+
+<section id="after" class="wrap">
+  <h2>After World 10</h2>
+  <div class="grid"><div class="card"><h3>Daily match</h3><p>10 mixed questions, chosen from what he is starting to forget.</p></div><div class="card"><h3>Weekly mock</h3><p>25 exam-style questions with a score for each topic. The clock is optional and off by default.</p></div><div class="card"><h3>Star hunt</h3><p>Go back and turn one-star levels into three stars.</p></div><div class="card"><h3>Seasons</h3><p>A new Gully kit and trophy each season, earned by playing. Nothing is for sale.</p></div></div>
+  <h2 style="margin-top:44px">Puzzle Pavilion</h2>
+  <p>Bonus reasoning games that never block the main path. Reasoning is reported to be about half of the Navodaya Class 6 marks, and Sainik has an Intelligence section.</p>
+  <p>Games: odd one out, analogies, number and shape series, figure matching, pattern completion, figure completion, mirror images, hidden figures, and paper folding.</p>
+  <h2 style="margin-top:44px">Does it cover the exams?</h2>
+  <p>Each topic in the Sainik and Navodaya maths lists I found has a home in these worlds. Those lists came from education sites, not the official bulletins, so they still need checking against the official documents. All questions will be original, written in the exam style.</p>
+</section>
+
+<section id="build" class="wrap">
+  <h2>Build plan</h2>
+  <div class="scroll"><table><thead><tr><th>Step</th><th>What gets built</th><th>Done when</th></tr></thead><tbody>
+  <tr><td>1</td><td>Rules and World 1 question maker, with tests</td><td>Every generated question has a checked answer and follows its number rule</td></tr>
+  <tr><td>2</td><td>Three-round level, goals, stars, new map</td><td>He can play Levels 1 to 10 on a phone without scrolling during play</td></tr>
+  <tr><td>3</td><td>Picture lessons, three-step hints, Ask for Help</td><td>Every World 1 level has two ways to teach its trick</td></tr>
+  <tr><td>4</td><td>Playtest with your brother</td><td>You have seen where he smiles, gets stuck and gets bored</td></tr>
+  <tr><td>5</td><td>Worlds 2 and 3</td><td>Same number pad, new tricks</td></tr>
+  <tr><td>6</td><td>Worlds 4 to 10, one at a time</td><td>Each world adds only the answer type it needs</td></tr></tbody></table></div>
+  <div class="grid"><div class="card"><h3>New ways to answer</h3><ul><li>World 4: multiple choice</li><li>World 5: fraction boxes and pictures</li><li>World 6: decimal point key</li><li>World 7: clock face</li><li>World 8: tappable shapes</li></ul></div>
+  <div class="card"><h3>Things to protect</h3><ul><li>Brain Score, streak and history carry over.</li><li>New levels use new ids, so old stars cannot unlock them by accident.</li><li>Subtraction answers never go below zero.</li><li>Equal fractions such as 2/4 and 1/2 are both accepted, unless the question asks for simplest form.</li></ul></div></div>
+</section>
+
+<section id="decide" class="wrap">
+  <h2>Your decisions</h2>
+  <p>These start on the answers you gave on 23 December 2026. Change anything you want to revisit.</p>
+  <div id="qs"></div>
+  <label class="l" for="general">Anything else to add or change?</label><textarea id="general"></textarea>
+  <p style="margin-top:16px"><button class="send" id="copy">Copy my review</button> <span id="msg" role="status"></span></p>
+  <label class="l" for="out">Your review</label><textarea id="out" readonly></textarea>
+</section>
+</main>
+
+<script>
+// Level row: [title, skill, [[question, answer] x3 easy->hard], trick, watch out for, answer type]
+const N='Number pad',C='Multiple choice',F='Fraction boxes',D='Decimal pad',K='Clock face',S='Tap the shape',M='Mixed';
+const W=[
+{n:'Gully Lane',c:'#B8F26A',g:'Newborn',b:'Captain Carry',s:'A quiet street, a chalk wicket, and the very first sums.',l:[
+['First Runs','Add two single digits, up to 10',[['2 + 1','3'],['3 + 4','7'],['4 + 6','10']],'Start from the bigger number and count on.','Counting the starting number twice.',N],
+['Make Ten','Add two single digits past 10',[['9 + 2','11'],['8 + 5','13'],['7 + 9','16']],'Give the bigger number enough to make 10, then add what is left.','Forgetting to add the leftover part.',N],
+['Take Away','Subtract a single digit within 20',[['9 - 3','6'],['14 - 6','8'],['17 - 9','8']],'Go down to 10 first, then take away the rest.','Swapping the digits: doing 6 - 4 in 14 - 6.',N],
+['Number Houses','Know hundreds, tens and ones',[['30 + 5','35'],['300 + 40 + 7','347'],['What is the 6 worth in 608?','600']],'Each digit lives in a house: hundreds, tens, ones.','Skipping the zero: writing 68 for 608.',N],
+['Quick Singles','Add or subtract a single digit',[['42 + 5','47'],['46 + 7','53'],['52 - 8','44']],'Jump to the nearest ten, then finish the jump.','Changing the ones but not the tens.',N],
+['Big Partnership','Add two 2-digit numbers',[['23 + 14','37'],['38 + 25','63'],['67 + 58','125']],'Add the tens, add the ones, then join them.','Forgetting to carry the extra ten.',N],
+['Run Chase','Subtract two 2-digit numbers',[['58 - 23','35'],['62 - 27','35'],['91 - 48','43']],'Count up from the small number to the big one.','Always taking the smaller digit from the larger one.',N],
+['Hundred Club','Add or subtract 3-digit numbers',[['234 + 125','359'],['346 + 278','624'],['503 - 186','317']],'Work from ones to tens to hundreds.','Borrowing across a zero.',N],
+['Mixed Nets','Mix every World 1 skill',[['7 + 8','15'],['63 - 9','54'],['407 + 195','602']],'Look at the sign first, then choose your trick.','Adding when the sign says subtract.',N],
+['Boss: Captain Carry','Use it all in one match',[['56 + 37','93'],['80 - 46','34'],['612 - 378','234']],'Check with the opposite: add back after subtracting.','Rushing the carry.',N]]},
+{n:'Table Nets',c:'#7DD3FC',g:'Baby',b:'The Times Titan',s:'Practice nets where every ball is a times table.',l:[
+['Equal Overs','Multiply by 2, 5 and 10',[['4 × 2','8'],['7 × 5','35'],['9 × 10','90']],'For ×5, do ×10 and take half.','Adding the numbers instead of making groups.',N],
+['Triples and Doubles','Multiply by 3 and 4',[['5 × 3','15'],['6 × 4','24'],['9 × 4','36']],'For ×4, double and double again.','Doubling only once.',N],
+['Six and Nine','Multiply by 6 and 9',[['4 × 6','24'],['7 × 9','63'],['8 × 6','48']],'For ×9, do ×10 and take one group away.','Taking away 1 instead of one group.',N],
+['Tough Tables','Multiply by 7 and 8',[['3 × 7','21'],['7 × 8','56'],['8 × 8','64']],'For ×7, do ×5 and ×2, then add.','Mixing up 7 × 8 = 56 and 6 × 9 = 54.',N],
+['Eleven and Twelve','Multiply by 11 and 12',[['6 × 11','66'],['7 × 12','84'],['12 × 12','144']],'For ×12, do ×10 and ×2, then add.','Using the repeat-digit trick on 11 × 11 or 11 × 12.',N],
+['Ten Times Bigger','Multiply by 10 and 100',[['23 × 10','230'],['47 × 100','4700'],['60 × 100','6000']],'Digits move one house left for ×10, two for ×100.','Losing a zero that was already there.',N],
+['Split and Hit','Multiply 2-digit by 1-digit',[['12 × 4','48'],['27 × 6','162'],['89 × 7','623']],'Split into tens and ones, multiply both, then add.','Multiplying only the ones.',N],
+['Double Digits','Multiply 2-digit by 2-digit',[['12 × 11','132'],['24 × 13','312'],['47 × 36','1692']],'Split the second number: 24 × 10, then 24 × 3.','Forgetting that the tens digit means tens.',N],
+['Mixed Nets','Tables plus World 1 skills',[['8 × 7','56'],['45 × 6','270'],['34 × 21 + 6','720']],'Pick the easiest number to split.','Forgetting the last small step.',N],
+['Boss: The Times Titan','Win a multiplication match',[['9 × 8','72'],['63 × 7','441'],['58 × 24','1392']],'Guess roughly first, then work it out.','Answers that are 10 times too small.',N]]},
+{n:'Fair Share Ground',c:'#FB923C',g:'Toddler',b:'The Splitter',s:'Sharing kits, snacks and overs so every team gets the same.',l:[
+['Share It Out','Divide by 2, 5 and 10',[['12 ÷ 2','6'],['35 ÷ 5','7'],['90 ÷ 10','9']],'Ask how many equal groups fit.','Mixing up the groups and the size of each group.',N],
+['Smaller Shares','Divide by 3, 4 and 6',[['15 ÷ 3','5'],['28 ÷ 4','7'],['54 ÷ 6','9']],'Think of the table backwards: 4 × ? = 28.','Landing one group too low.',N],
+['Tough Shares','Divide by 7, 8 and 9',[['21 ÷ 7','3'],['56 ÷ 8','7'],['81 ÷ 9','9']],'Use the table you know best and count on.','Mixing up 54, 56 and 63.',N],
+['Fact Families','Link × and ÷',[['5 × ? = 30','6'],['? ÷ 4 = 8','32'],['72 ÷ ? = 9','8']],'Three numbers make one family of four facts.','Multiplying when the missing number is the divider.',N],
+['Left Over','Find the remainder',[['Remainder of 7 ÷ 2','1'],['Remainder of 29 ÷ 4','1'],['Remainder of 62 ÷ 8','6']],'Find the closest table number below, then see what is left.','A remainder bigger than the divider.',N],
+['Long Innings','Divide 2-digit by 1-digit',[['48 ÷ 4','12'],['72 ÷ 3','24'],['96 ÷ 8','12']],'Share the tens first, then the ones.','Forgetting to pass the leftover tens across.',N],
+['Test Match','Divide 3-digit by 1-digit',[['248 ÷ 2','124'],['432 ÷ 6','72'],['816 ÷ 8','102']],'Share hundreds, then tens, then ones.','Missing a zero: writing 12 for 102.',N],
+['Batting Order','Do operations in the right order',[['2 + 3 × 4','14'],['20 - 12 ÷ 4','17'],['(8 + 4) × 3 - 6','30']],'Brackets first, then × and ÷, then + and -.','Going left to right every time.',N],
+['Mixed Nets','All four operations',[['63 ÷ 7','9'],['84 ÷ 6 + 5','19'],['125 - 9 × 8','53']],'Mark what comes first before you calculate.','Starting with the subtraction.',N],
+['Boss: The Splitter','Win with all four operations',[['144 ÷ 9','16'],['(45 - 9) ÷ 4','9'],['315 ÷ 5 × 2','126']],'Check division by multiplying back.','Doing × before ÷ when ÷ comes first.',N]]},
+{n:'Number Detectives',c:'#C4A1FF',g:'Little Kid',b:'The Prime Phantom',s:'A mystery case hidden inside the numbers on the scoreboard.',l:[
+['Mega Scores','Read numbers up to lakhs',[['4 thousands + 5 tens','4050'],['What is the 7 worth in 27,360?','7000'],['3 lakh + 42 thousand','342000']],'Read by houses: lakhs, thousands, hundreds, tens, ones.','Leaving out empty houses.',N],
+['Scoreboard Order','Compare and order numbers',[['Bigger: 452 or 425?','452'],['Smallest: 7,081, 7,801 or 7,108?','7,081'],['Largest number from 3, 0, 9, 5','9530']],'Count the digits, then compare from the left.','Comparing only the last digits.',C],
+['Round It','Round to 10, 100 and 1,000',[['Round 47 to the nearest 10','50'],['Round 362 to the nearest 100','400'],['Round 6,500 to the nearest 1,000','7,000']],'Look at the digit next door: 5 or more goes up.','Rounding twice instead of once.',N],
+['Roman Code','Read and write Roman numerals',[['VII','7'],['XIV','14'],['Write 49','XLIX']],'A smaller letter before a bigger one is taken away.','Writing IIII for 4, or IL for 49.',C],
+['Divide Detective','Use odd, even and divisibility clues',[['Is 38 even?','Yes'],['Can 135 be divided by 9?','Yes'],['Which divides by 3: 124 or 126?','126']],'Add the digits to test for 3 and 9.','Using the last digit to test for 3.',C],
+['Factor Hunt','Find factors and multiples',[['4th multiple of 6','24'],['How many factors does 12 have?','6'],['Largest factor of 36, except 36','18']],'Find factors in pairs: 1 and 12, 2 and 6, 3 and 4.','Mixing up factors and multiples.',N],
+['Prime Suspects','Spot prime and composite numbers',[['Is 7 prime?','Yes'],['Is 51 prime?','No'],['Next prime after 23','29']],'A prime has exactly two factors: 1 and itself.','Thinking 1 is prime, or that 51 is.',C],
+['Common Clues','Find LCM and HCF',[['HCF of 8 and 12','4'],['LCM of 4 and 6','12'],['LCM of 12 and 18','36']],'HCF is the biggest shared factor. LCM is the first shared multiple.','Giving the HCF when asked for the LCM.',N],
+['Mixed Nets','Mix all the number clues',[['Round 885 to the nearest 10','890'],['XC','90'],['HCF of 18 and 27','9']],'Underline the clue word before you start.','Answering a different question.',M],
+['Boss: The Prime Phantom','Solve the full number case',[['Smallest prime number','2'],['LCM of 8 and 10','40'],['Smallest number divisible by both 6 and 9','18']],'Turn the story clue into factors or multiples.','Multiplying the two numbers every time.',M]]},
+{n:'Fraction Park',c:'#F9A8D4',g:'Street Rookie',b:'The Slice Spinner',s:'A picnic at the match, where every roti and pizza needs a fair cut.',l:[
+['Half and Quarter','See halves and quarters in pictures',[['1 of 2 equal parts is shaded','1/2'],['1 of 4 equal parts is shaded','1/4'],['Half of 18','9']],'The parts must be equal.','Calling any two pieces halves.',S],
+['Picture Slices','Name any picture fraction',[['2 of 3 parts are shaded','2/3'],['5 of 8 parts are shaded','5/8'],['3 of 10 parts are eaten. What is left?','7/10']],'Bottom: all the parts. Top: the parts you want.','Counting shaded against unshaded.',F],
+['Same Slice','Find equal fractions',[['1/2 = ?/4','2'],['2/3 = ?/12','8'],['15/20 = ?/4','3']],'Multiply or divide the top and bottom by the same number.','Changing only the bottom.',N],
+['Simplest Form','Make fractions simpler',[['2/4','1/2'],['12/18','2/3'],['45/60','3/4']],'Divide the top and bottom by their HCF.','Stopping halfway, like 6/9.',F],
+['Fraction Line-up','Compare and arrange fractions',[['Bigger: 3/7 or 5/7?','5/7'],['Bigger: 1/3 or 1/5?','1/3'],['Biggest: 1/2, 2/3 or 3/5?','2/3']],'Make the bottoms the same, then compare the tops.','Thinking a bigger bottom means a bigger fraction.',C],
+['Whole and a Bit','Use mixed numbers',[['3/2 as a mixed number','1 1/2'],['2 3/4 as one fraction','11/4'],['29/6 as a mixed number','4 5/6']],'Whole × bottom + top gives the new top.','Forgetting to add the top.',F],
+['Join the Slices','Add and subtract fractions',[['1/5 + 2/5','3/5'],['1/2 + 1/4','3/4'],['5/6 - 1/4','7/12']],'Same bottoms first, then add or subtract the tops.','Adding the bottoms too.',F],
+['Slice of a Slice','Multiply and divide fractions',[['1/2 × 1/3','1/6'],['2/3 of 24','16'],['3/4 ÷ 1/8','6']],'To divide, flip the second fraction and multiply.','Flipping the first fraction.',F],
+['Mixed Nets','Mix every fraction skill',[['8/12 in simplest form','2/3'],['3/4 + 2/3','1 5/12'],['3/5 of 45','27']],'Draw a quick bar if you are unsure.','Using the adding rule for multiplying.',M],
+['Boss: The Slice Spinner','Win with fractions in stories',[['Ate 3/8 of a pizza. What is left?','5/8'],['2/5 of 40 balls are red. How many?','16'],['1 1/2 + 2 2/3','4 1/6']],'"Of" means multiply.','Finding the part when asked for what is left.',M]]},
+{n:'Decimal Dash',c:'#FDE047',g:'Street Star',b:'Dotty Decimal',s:'Strike rates and averages bring the decimal point to the pitch.',l:[
+['Tenths','See tenths in pictures',[['3 of 10 parts are shaded','0.3'],['7 tenths','0.7'],['1 whole and 4 tenths','1.4']],'The first place after the point is tenths.','Writing 0.10 for ten tenths.',D],
+['Hundredths','Know decimal places',[['45 hundredths','0.45'],['6 hundredths','0.06'],['What is the 8 worth in 3.82?','0.8']],'Second place after the point is hundredths.','Writing 0.6 for 6 hundredths.',D],
+['Decimal Duel','Compare decimals',[['Bigger: 0.7 or 0.4?','0.7'],['Bigger: 0.5 or 0.45?','0.5'],['Smallest: 2.3, 2.03 or 2.13?','2.03']],'Add a zero so both have the same length.','Thinking 0.45 beats 0.5 because 45 beats 5.',C],
+['Line Up the Dots','Add and subtract decimals',[['0.3 + 0.4','0.7'],['2.5 + 1.75','4.25'],['6 - 2.35','3.65']],'Keep the points in one straight line.','Lining up the last digits instead.',D],
+['Moving Dots','Multiply and divide decimals',[['0.6 × 10','6'],['1.2 × 4','4.8'],['7.5 ÷ 3','2.5']],'Work without the point, then put it back using a rough guess.','Moving the point the wrong way.',D],
+['Two Names','Swap fractions and decimals',[['1/2 as a decimal','0.5'],['3/4 as a decimal','0.75'],['0.4 as a simple fraction','2/5']],'Make the bottom 10 or 100.','Writing 1/4 as 1.4.',M],
+['Hundred Grid','See percent as out of 100',[['25 of 100 squares are shaded','25%'],['1/2 as a percent','50%'],['0.35 as a percent','35%']],'Percent means out of 100.','Writing 0.5 as 5%.',N],
+['Percent Power','Find a percent of a number',[['50% of 40','20'],['10% of 250','25'],['15% of 80','12']],'Find 10% first, then build the rest.','Taking away the percent as a plain number.',N],
+['Mixed Nets','Fractions, decimals and percent',[['3/5 as a percent','60%'],['4.2 - 1.85','2.35'],['25% of 64','16']],'Change to the easiest form first.','Mixing forms in one sum.',M],
+['Boss: Dotty Decimal','Win with all three forms',[['0.25 of 80','20'],['18 of 24 correct, as a percent','75%'],['20% off ₹350: new price','₹280']],'Ask whether the answer should be bigger or smaller.','Giving the discount, not the new price.',M]]},
+{n:'Measure Market',c:'#2DD4BF',g:'Net Star',b:'The Tick-Tock Tweaker',s:'A busy market of clocks, coins, weights and weather.',l:[
+['Clock Corners','Read hours, halves and quarters',[['Short hand on 4, long hand on 12','4:00'],['Half past 7','7:30'],['Quarter to 9','8:45']],'The short hand tells the hour. The long hand tells the minutes.','Reading quarter to 9 as 9:45.',K],
+['Every Minute','Read a clock to the minute',[['Long hand on 1, just past 3','3:05'],['Long hand on 8, between 6 and 7','6:40'],['2 minutes past the 7 mark, after 10','10:37']],'Each big number is 5 minutes.','Reading the 8 as 8 minutes.',K],
+['Match Time','Find time passed and use 24 hours',[['3:00 to 5:00','2 hours'],['9:40 to 11:15','1 h 35 min'],['6:30 PM in 24-hour time','18:30']],'Jump to the next full hour, then keep going.','Treating an hour as 100 minutes.',M],
+['Calendar Quest','Work with days, weeks and months',[['Days in 3 weeks','21'],['Monday + 10 days','Thursday'],['Days in February 2028','29']],'Take away full weeks, then count what is left.','Counting the starting day.',M],
+['Pocket Money','Add, spend and get change',[['₹20 + ₹15','₹35'],['Change from ₹100 after spending ₹64','₹36'],['3 pens at ₹12.50 each','₹37.50']],'Count up from the price to find change.','Mixing rupees and paise.',D],
+['Boundary Length','Change and use units of length',[['2 m in cm','200 cm'],['3.5 km in m','3500 m'],['1 m 20 cm - 45 cm','75 cm']],'Big unit to small unit: multiply.','Using 100 instead of 1,000 for km.',N],
+['Weigh and Pour','Use mass and capacity',[['2 kg in g','2000 g'],['750 ml + 500 ml in litres','1.25 L'],['5 kg - 1 kg 350 g, in g','3650 g']],'Kilo means one thousand.','Adding different units.',D],
+['Hot and Cold','Read and compare temperature',[['Rises from 24°C to 31°C. How much?','7°C'],['36°C drops by 9°C','27°C'],['Which is water\'s boiling point: 0°C or 100°C?','100°C']],'Read a thermometer like a standing number line.','Misreading the small marks.',M],
+['Mixed Nets','Mix every measure',[['Minutes in 2 1/2 hours','150'],['4 m 5 cm in cm','405 cm'],['₹500 - ₹275.50','₹224.50']],'Write the unit next to every number.','Writing 45 for 4 m 5 cm.',M],
+['Boss: The Tick-Tock Tweaker','Solve market stories',[['Film starts 5:45, lasts 90 min. Ends?','7:15'],['1.5 kg at ₹60 per kg','₹90'],['250 ml cups from 2 L','8']],'Make the units match before you calculate.','Dividing 250 by 2.',M]]},
+{n:'Shape Stadium',c:'#818CF8',g:'Power Hitter',b:'Angle Ace',s:'Measure the pitch, the boundary and the giant trophy box.',l:[
+['Shape Spotter','Know plane figures',[['Sides in a pentagon','5'],['4 equal sides and 4 right angles','Square'],['Corners in a hexagon','6']],'Count the sides first.','Thinking a turned square is not a square.',S],
+['Angle Alley','Know lines and types of angles',[['Name a 90° angle','Right'],['Name a 125° angle','Obtuse'],['Lines that never meet','Parallel']],'Compare every angle with a square corner.','Judging an angle by how long its lines are.',C],
+['Angle Partners','Use pairs that make 90° or 180°',[['Complement of 30°','60°'],['Supplement of 110°','70°'],['An angle equal to its complement','45°']],'Complementary makes 90°. Supplementary makes 180°.','Swapping 90 and 180.',N],
+['Three and Four','Know triangles and quadrilaterals',[['3 equal sides','Equilateral'],['Angles 50° and 60°. Third angle?','70°'],['Quadrilateral: 90°, 90°, 110°. Fourth?','70°']],'Triangle angles make 180°. Four-sided shapes make 360°.','Using 360° for a triangle.',M],
+['Circle Centre','Know the parts of a circle',[['Radius 4 cm. Diameter?','8 cm'],['Diameter 15 cm. Radius?','7.5 cm'],['Longest chord of a circle','Diameter']],'The diameter is two radii.','Doubling when you should halve.',M],
+['Around the Boundary','Find perimeter',[['Square with 5 cm sides','20 cm'],['Rectangle 8 cm by 3 cm','22 cm'],['Rectangle perimeter 30, length 9. Width?','6']],'Walk around the edge and add every side.','Adding only two sides of a rectangle.',N],
+['Cover the Pitch','Find area',[['Rectangle 6 cm by 4 cm','24 sq cm'],['Square with 9 m sides','81 sq m'],['Area 72, length 12. Width?','6']],'Rows × columns of small squares.','Mixing up area and perimeter.',N],
+['Fill the Box','Find volume of cubes and cuboids',[['Cube with 3 cm sides','27 cubic cm'],['5 × 4 × 2 cm box','40 cubic cm'],['2 cm cubes in a 6 × 4 × 2 cm box','6']],'Find one layer, then multiply by the layers.','Using side × 3 for a cube.',N],
+['Mixed Nets','Mix every shape skill',[['Supplement of 45°','135°'],['Square with perimeter 36. Area?','81'],['Cube with 5 cm sides. Volume?','125 cubic cm']],'Draw it and label it.','Using the wrong formula.',M],
+['Boss: Angle Ace','Win with shape stories',[['Fence a 20 m by 15 m field','70 m'],['Tiles of 1 sq m for a 7 m by 6 m room','42'],['Rope for 2 rounds of a 12 m square','96 m']],'Fence means perimeter. Tiles mean area.','Stopping after one round.',M]]},
+{n:"Captain's Maths",c:'#D8A07A',g:'Captain',b:'The Moneybag Marauder',s:'Captains use maths for run rates, shopping and planning.',l:[
+['Batting Average','Find the average',[['Average of 4 and 6','5'],['Average of 10, 20 and 30','20'],['Average of 5 scores is 12. Total?','60']],'Add everything, then share equally.','Dividing by 2 every time.',N],
+['One First','Use the unitary method',[['3 pens cost ₹15. One pen?','₹5'],['4 balls cost ₹80. 7 balls?','₹140'],['6 workers take 4 days. 3 workers?','8 days']],'Find one first, then find many.','Making more workers take more days.',N],
+['Ratio Rally','Write and simplify ratios',[['4 bats to 6 balls, simplest form','2:3'],['Ratio of 50 paise to ₹2','1:4'],['Share ₹60 in the ratio 2:3. Bigger share?','₹36']],'Add the ratio parts to find the total parts.','Writing the ratio in the wrong order.',M],
+['Fair Match','Solve proportions',[['1:2 = 4:?','8'],['3:5 = ?:20','12'],['6:9 = 10:?','15']],'Cross multiply: the two products are equal.','Adding the same number to both sides.',N],
+['Run Rate Race','Use speed, distance and time',[['60 km in 2 hours. Speed?','30 km/h'],['40 km/h for 3 hours. Distance?','120 km'],['150 km at 60 km/h. Time?','2.5 hours']],'Distance = speed × time.','Multiplying when you need to divide.',D],
+['Shop Smart','Find profit and loss',[['Buy ₹50, sell ₹65','₹15 profit'],['Buy ₹120, sell ₹95','₹25 loss'],['Cost ₹240, loss ₹35. Selling price?','₹205']],'Sold for more: profit. Sold for less: loss.','Forgetting to say profit or loss.',M],
+['Percent Profit','Find profit and loss percent',[['Cost ₹100, profit ₹20','20%'],['Buy ₹50, sell ₹60','20%'],['Buy ₹80, sell ₹68','15% loss']],'Always compare with the cost price.','Dividing by the selling price.',N],
+['Bank On It','Find simple interest',[['₹100 at 5% for 1 year','₹5'],['₹500 at 10% for 2 years','₹100'],['₹1,200 at 5% for 3 years. Total to pay?','₹1,380']],'Find one year of interest, then multiply by the years.','Giving the interest when asked for the total.',N],
+['Mixed Nets',"Mix all of Captain's Maths",[['Average of 12, 15 and 18','15'],['5 kg cost ₹225. 3 kg?','₹135'],['Buy ₹400, sell ₹460. Profit %?','15%']],'Write what you know and what you need.','Using every number in the story.',M],
+['Boss: The Moneybag Marauder','Win with real-life stories',[['90 km in 1.5 hours. Speed?','60 km/h'],['Share 45 sweets 4:5. Smaller share?','20'],['₹800 at 6% for 2 years. Interest?','₹96']],'Check whether the answer makes sense in real life.','Mixing up the methods.',M]]},
+{n:'Champions Cup',c:'#FFF3C4',g:'Stadium Legend',b:'The Grand Googly',s:'The big stadium. Every skill, mixed together, like the real papers.',l:[
+['Read the Pitch','Choose the operation a story needs',[['12 boxes with 6 balls each. Total?','72'],['85 seats, 37 filled. Empty?','48'],['96 players in teams of 8. Teams?','12']],'Picture the story before looking at the numbers.','Trusting one word, like "more".',M],
+['Two-Step Shots','Solve two-step problems',[['Had ₹50, bought 3 pens at ₹8. Left?','₹26'],['4 packs of 6, shared by 3. Each?','8'],['5 kg rice at ₹42, paid ₹500. Change?','₹290']],'Write the first answer before starting step two.','Stopping after step one.',N],
+['Rough Guess','Estimate sensibly',[['49 + 32 is close to 80 or 100?','80'],['Best estimate of 198 × 5','1,000'],['Best estimate of 612 ÷ 19','30']],'Round to friendly numbers first.','Working it out exactly first.',C],
+['Number Mix','Mix Worlds 1 to 4',[['1,005 - 678','327'],['36 ÷ 4 + 7 × 3','30'],['Bells ring every 6 and 8 min. Together after?','24 min']],'"Together again" means LCM.','Using the HCF for repeating events.',M],
+['Parts Mix','Mix Worlds 5 and 6',[['0.6 as a simple fraction','3/5'],['30% of 150','45'],['Spent 1/4 and 50%. What fraction is left?','1/4']],'Put everything in one form.','Adding a fraction to a percent directly.',M],
+['Measure Mix','Mix Worlds 7 and 8',[['3 h 20 min in minutes','200'],['Area of a 2.5 m by 4 m mat','10 sq m'],['1 m square cut into 10 cm squares. How many?','100']],'Match the units first.','Answering 10 because 1 m is 10 × 10 cm.',M],
+['Captain Mix','Mix World 9',[['2 dozen eggs cost ₹144. One egg?','₹6'],['Average of 4 numbers is 15. Three total 42. Fourth?','18'],['Sold for ₹540 with 20% profit. Cost?','₹450']],'Work backwards when the end is given.','Taking 20% of the selling price.',M],
+['Everything Mix','Mix all the worlds',[['HCF of 24 and 36','12'],['5/8 of 64','40'],['Tank 3 × 2 × 1 m. Volume in cubic m?','6']],'Skip a tough one and come back to it.','Spending all your energy on one question.',M],
+['Practice Match','Play an untimed 25-question mock',[['XXVI','26'],['3/4 - 1/3','5/12'],['₹600 at 5% for 4 years. Interest?','₹120']],'Go through once for the easy ones, then return.','Leaving questions blank.',C],
+['Final: The Grand Googly','Win the 25-question final',[['7.2 ÷ 0.9','8'],['Angles 35° and 55°. Third angle?','90°'],['Train: 45 km in 30 min. Speed?','90 km/h']],'Check your answers with a different method.','Treating 30 minutes as 30 hours.',C]]}
+];
+const RULE=[['Digits 1 to 9, total 10 or less','45','Hop along a number line.'],['Digits 1 to 9, total 11 to 18','36','Use doubles: 7 + 8 is 7 + 7 and 1 more.'],['Start 5 to 20, take away 1 to 9, never below zero','134','Think addition: 6 + ? = 14.'],['Whole numbers from 100 to 999','900 numbers','Build it with hundred-blocks, ten-sticks and dots.'],['11 to 99 with 1 to 9. Sums stay at 99 or less','1,557','Hop along an open number line.'],['Both numbers 11 to 99','7,921','Round one up, then fix it: 38 + 25 is 40 + 25 - 2.'],['Both 11 to 99, first number is bigger','3,916','Shift both numbers: 62 - 27 is 65 - 30.'],['Both 100 to 999. Sums stay at 999 or less','724,950','Break into hundreds, tens and ones, then join.'],['Equal mix of Levels 1 to 8','All above','Sort questions by which trick fits.'],['3 innings of 15, each with 3 easy, 9 medium and 3 hard','All above','Practise the two weakest topics.']];
+const Q=[
+['Questions in a normal level',['25: 5 learn, 10 practice, 10 goal','35: 5 learn, 20 practice, 10 goal','15: 5 learn, 10 goal']],
+['Prove It button for things he already knows',['No, he plays every level fully','Yes, on every level except bosses']],
+['Typing answers to big sums (World 1, Levels 6 to 8)',['Normal typing from left to right','Column boxes filled from the ones side, like on paper']],
+['Ask for Help card',['Show the card, plus a Share button for WhatsApp and other apps','Only show the card on his screen']],
+['The current 12-level map',['Replace it. Keep Brain Score, streak and history','Keep it as an extra bonus island']],
+['Quick 10, 60s Blitz and True / False',['Keep them in a separate Arcade area, with their timers','Hide them until World 1 is cleared']],
+['When to open Puzzle Pavilion',['After World 3','From day one','After World 10']]];
+const KEY='gully-level-review-v2';let st={notes:{},d:{},g:''};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)st=Object.assign(st,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=i=>document.getElementById(i),show=t=>t.replace(/ - /g,' − ');
+const ball='<svg width="110" viewBox="0 0 220 180" aria-hidden="true"><circle cx="110" cy="90" r="78" fill="#B8F26A" stroke="#182606" stroke-width="5"/><path d="M56 35c28 33 28 77 0 110M164 35c-28 33-28 77 0 110" fill="none" stroke="#FFF7DF" stroke-width="7"/><circle cx="92" cy="84" r="9" fill="#202538"/><circle cx="128" cy="84" r="9" fill="#202538"/><path d="M90 112q20 20 40 0" fill="none" stroke="#202538" stroke-width="6" stroke-linecap="round"/></svg>';
+W.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+w.n;b.onclick=()=>open_(i);$('tabs').append(b)});
+function open_(i){const w=W[i];document.querySelectorAll('#tabs button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.style.setProperty('--c',W[j].c)});
+ const box=$('world');box.style.setProperty('--c',w.c);
+ box.innerHTML=`<div class="whead"><div><h3>World ${i+1}: ${w.n}</h3><p>${w.s}</p><dl><div><dt>Gully in this world</dt><dd>Stage ${i+1}: ${w.g}</dd></div><div><dt>Boss</dt><dd>${w.b}</dd></div><div><dt>Clearing it opens</dt><dd>${i<9?'World '+(i+2)+' and Gully stage '+(i+2)+': '+W[i+1].g:'Daily Match, weekly mocks and seasons'}</dd></div></dl></div>${ball}</div>`+
+ w.l.map((l,j)=>{const id=(i+1)+'-'+(j+1),big=i===9&&j>7;const goal=i===0&&j===9?'45 questions in 3 innings. Goal: 36 correct':i===0&&j===8?'40 questions in 4 rounds. Goal: 8 of 10':i===0&&j>4?'35 questions in 4 rounds. Goal: 8 of 10':big?'25 questions. Goal: 20 correct':j===9?'15 questions. Goal: 12 correct':j===8?'20 questions in 2 rounds. Goal: 8 of 10':'25 questions in 3 rounds. Goal: 8 of 10';
+ return `<details><summary><span class="num">${j+1}</span><span class="t"><b>${l[0]}</b>${l[1]}</span><span class="q" id="s${id}">${show(l[2][1][0])}</span></summary><div class="body"><div><h4>Sample questions</h4><div class="ex">${l[2].map(e=>`<div><span>${show(e[0])}</span><span>${show(e[1])}</span></div>`).join('')}</div></div><div style="display:grid;gap:12px;align-content:start"><div><h4>${j>7?'Match tip':'The trick'}</h4><p>${show(l[3])}</p></div><div><h4>Common mistake to help with</h4><p>${show(l[4])}</p></div><div><h4>How he plays</h4><p>${goal}. Answers with: ${l[5].toLowerCase()}.</p></div></div><div class="full"><label class="l" for="n${id}">Your notes on Level ${id}</label><textarea id="n${id}" data-id="${id}"></textarea></div></div></details>`}).join('');
+ box.querySelectorAll('textarea').forEach(t=>{const id=t.dataset.id,m=()=>t.closest('details').querySelector('.t').classList.toggle('noted',!!t.value.trim());t.value=st.notes[id]||'';m();t.oninput=()=>{st.notes[id]=t.value;save();m()}})}
+open_(0);
+$('w1rows').innerHTML=RULE.map((r,i)=>`<tr><td><b>${i+1}. ${W[0].l[i][0]}</b></td><td>${show(r[0])}</td><td>${r[1]}</td><td>${show(r[2])}</td></tr>`).join('');
+$('qs').innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${(st.d[i]||0)==j?'checked':''}><span>${o}${j?'':' <b>(chosen)</b>'}</span></label>`).join('')}</fieldset>`).join('');
+$('qs').onchange=e=>{st.d[e.target.name.slice(1)]=+e.target.value;save()};
+$('general').value=st.g;$('general').oninput=e=>{st.g=e.target.value;save()};
+$('copy').onclick=async()=>{let t='LEVEL PLAN REVIEW\n\nDecisions:\n'+Q.map((q,i)=>`${i+1}. ${q[0]}: ${q[1][st.d[i]||0]}`).join('\n');
+ const n=Object.entries(st.notes).filter(x=>x[1].trim()).sort((a,b)=>{const p=a[0].split('-'),q=b[0].split('-');return p[0]-q[0]||p[1]-q[1]});
+ t+='\n\nLevel notes:\n'+(n.length?n.map(([k,v])=>{const [a,b]=k.split('-');return `World ${a}, Level ${b} (${W[a-1].l[b-1][0]}): ${v.trim()}`}).join('\n'):'None');
+ t+='\n\nOther notes:\n'+(st.g.trim()||'None');$('out').value=t;
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it to Claude.'}catch(e){$('out').focus();$('out').select();$('msg').textContent='Select the text below and copy it.'}};
+</script>
+</body>
+</html>

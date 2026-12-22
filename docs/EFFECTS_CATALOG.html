@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MokshithSpark — Effects &amp; Dopamine Catalog (FX-01 to FX-26)</title>
+  <title>MokshithSpark — Effects &amp; Dopamine Catalog (FX-01 to FX-27)</title>
   <style>
     :root {
       --bg: #161926;
@@ -743,7 +743,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="btn-toggle-sb" class="icon-btn" aria-label="Toggle sidebar">☰ Menu</button>
-          <span id="crumb" class="crumb"><strong>All 26 Effects</strong> &bull; Overview</span>
+          <span id="crumb" class="crumb"><strong>All 27 Effects</strong> &bull; Overview</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="btn-audio-toggle" class="icon-btn" aria-pressed="true">Sound: On</button>
@@ -757,7 +757,7 @@
           <div class="hero">
             <h1>MokshithSpark Effects &amp; Dopamine Catalog</h1>
             <p>
-              All <strong>26 finalized effects</strong> (<code>FX-01</code> to <code>FX-26</code>) in one living specification. Click any item in the collapsible sidebar—or a card below—to inspect it <strong>individually</strong> with a live playable demo, exact timings, mode rules, and copy-ready code notes. Companion fast-lookup file: <code>docs/EFFECTS.md</code>.
+              All <strong>27 finalized effects</strong> (<code>FX-01</code> to <code>FX-27</code>) in one living specification. Click any item in the collapsible sidebar—or a card below—to inspect it <strong>individually</strong> with a live playable demo, exact timings, mode rules, and copy-ready code notes. Companion fast-lookup file: <code>docs/EFFECTS.md</code>.
             </p>
           </div>
 
@@ -1151,7 +1151,7 @@
           };
         }
       },
-      { id:'FX-20', cat:'F. Sparky Mascot', name:'Dynamic Sparky Moods', mode:'All modes + Hub', timing:'Live SVG expression swap', status:'Planned',
+      { id:'FX-20', cat:'F. Sparky Mascot', name:'Dynamic Sparky Moods', mode:'All modes + Hub', timing:'Image swap (see docs/CHARACTER.md)', status:'In Progress',
         use:'Gives Mokshith a lively buddy reacting beside him (normal, star eyes on 3×, squint >5s, wink).',
         trigger:'Combo state, idle timer >5s, victory, Hub hover',
         reduced:'Expression swap still works without floating bob.',
@@ -1159,6 +1159,20 @@
         mount(stage) {
           stage.innerHTML = `<div id="sp-box">${sparkySvg({ eyes:'normal' })}</div><div class="stage-controls"><button class="icon-btn" data-e="normal">Normal</button><button class="icon-btn primary" data-e="stars">3× Stars</button><button class="icon-btn" data-e="squint">Thinking (&gt;5s)</button><button class="icon-btn lav" data-e="wink">Wink</button></div>`;
           stage.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { stage.querySelector('#sp-box').innerHTML = sparkySvg({ eyes: b.dataset.e }); });
+        }
+      },
+      { id:'FX-27', cat:'F. Sparky Mascot', name:'Gully Grows', mode:'First boss win of a world', timing:'1300ms wait, 900ms pop, 1400ms glow', status:'Shipped',
+        use:'The big reward for a world: Gully celebrates, glows, and becomes her next stage.',
+        trigger:"outcome.type === 'bossWon' && outcome.firstClear",
+        reduced:'The picture changes with no pop or glow.',
+        spec:`<Mascot stage={2} growing />`,
+        mount(stage) {
+          stage.innerHTML = `<img id="gg" alt="Gully" width="150" src="../src/assets/gully/stage-01-win.webp"><div class="stage-controls"><button class="icon-btn primary" id="gg-play">Grow</button></div>`;
+          stage.querySelector('#gg-play').onclick = () => {
+            const img = stage.querySelector('#gg');
+            img.src = '../src/assets/gully/stage-02-idle.webp';
+            img.animate([{ transform:'scale(.55)', filter:'brightness(1.8)' }, { transform:'scale(1.14)', offset:.6 }, { transform:'scale(1)', filter:'none' }], { duration:900, easing:'ease-out' });
+          };
         }
       },
       { id:'FX-21', cat:'F. Sparky Mascot', name:'Sparky Peek & Wave on Return', mode:'Home Hub', timing:'1.4s welcome bubble', status:'Planned',
@@ -1265,7 +1279,7 @@
         !q || f.id.toLowerCase().includes(q) || f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q) || f.use.toLowerCase().includes(q)
       );
 
-      let html = `<button class="sb-overview-btn ${activeId === null ? 'active' : ''}" id="sb-all-btn"><span>All 26 Effects</span><span>${EFFECTS.length}</span></button>`;
+      let html = `<button class="sb-overview-btn ${activeId === null ? 'active' : ''}" id="sb-all-btn"><span>All 27 Effects</span><span>${EFFECTS.length}</span></button>`;
       const cats = [...new Set(filtered.map(f => f.cat))];
       cats.forEach(cat => {
         const items = filtered.filter(f => f.cat === cat);
@@ -1305,7 +1319,7 @@
       history.replaceState(null, '', '#overview');
       viewOverview.classList.remove('hidden');
       viewDetail.classList.add('hidden');
-      crumb.innerHTML = `<strong>All 26 Effects</strong> &bull; Overview`;
+      crumb.innerHTML = `<strong>All 27 Effects</strong> &bull; Overview`;
       buildSidebar(document.getElementById('sb-search').value);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

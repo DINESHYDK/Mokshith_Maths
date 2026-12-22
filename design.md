@@ -131,3 +131,20 @@
 | Desktop | `> 900px` | 4-col KPI grid, 3-col operations grid, `330px + 1fr` bottom split. |
 | Tablet | `541px – 900px` | 2-col KPI grid, 1-col operations & bottom split. |
 | Mobile | `<= 540px` | 1-col KPI stack; nemesis & session rows stack vertically. |
+
+## 9. World Themes
+
+Each world sets `--w` (accent) and `--w-ink` (text on the accent). Surfaces and feedback colors stay the same in every world. Values live in `src/engine/worlds/themes.js`.
+
+| World | Scene | `--w` | `--w-ink` |
+| --- | --- | --- | --- |
+| 1 Gully Lane | Morning street | `#B8F26A` | `#182606` |
+| 2 Table Nets | Practice nets | `#7DD3FC` | `#082336` |
+| 3 Fair Share Ground | Sunset ground | `#FB923C` | `#3A1703` |
+| 4 Number Detectives | Detective night | `#C4A1FF` | `#240F45` |
+| 5 Fraction Park | Picnic park | `#F9A8D4` | `#4A0E2E` |
+| 6 Decimal Dash | Electric scoreboard | `#FDE047` | `#2B2100` |
+| 7 Measure Market | Busy market | `#2DD4BF` | `#042F2A` |
+| 8 Shape Stadium | Giant stadium | `#818CF8` | `#10134A` |
+| 9 Captain's Maths | Captain's clubhouse | `#D8A07A` | `#351A08` |
+| 10 Champions Cup | Floodlit final | `#FFF3C4` | `#3B2A00` |

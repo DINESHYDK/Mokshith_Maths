@@ -58,14 +58,8 @@ const MOOD_OPTIONS = [
   { id: 'turbo', label: 'Turbo', sub: 'Bonus pts', icon: Rocket },
 ];
 
-const VISOR_OPTIONS = [
-  { id: 'lime', label: 'Lime', hex: '#B8F26A' },
-  { id: 'sky', label: 'Sky', hex: '#7DD3FC' },
-  { id: 'peach', label: 'Peach', hex: '#FDBA74' },
-];
-
 /**
- * Welcome Start Page + 6-Step "Meet Sparky" Personal Onboarding.
+ * Welcome Start Page + 6-Step "Meet Gully" Personal Onboarding.
  */
 export function OnboardingFlow({
   initialPlayer,
@@ -88,7 +82,6 @@ export function OnboardingFlow({
   );
   const [toughSpot, setToughSpot] = useState(initialPlayer?.toughSpot || 'none');
   const [defaultMood, setDefaultMood] = useState(initialPlayer?.defaultMood || 'normal');
-  const [sparkyVisor, setSparkyVisor] = useState(initialPlayer?.sparkyVisor || 'lime');
 
   const displayName = nickname.trim() || name.trim() || 'Mokshith';
   const dailyMeta = DAILY_GOAL_MAP[dailyMinutes] ?? { questions: 20, vibe: 'Daily Habit' };
@@ -122,7 +115,6 @@ export function OnboardingFlow({
     missions,
     toughSpot,
     defaultMood,
-    sparkyVisor,
   });
 
   const handleTestSound = () => {
@@ -147,12 +139,11 @@ export function OnboardingFlow({
             <Mascot
               mood="happy"
               size={136}
-              visorColor={sparkyVisor}
               message={`HEY ${displayName.toUpperCase()}!`}
             />
             <h1 className="onb-start__title">Ready to build your Brain Arcade?</h1>
             <p className="onb-start__sub">
-              Answer 6 super quick questions with Sparky so every level, daily goal, and cheer feels made just for you.
+              Answer 6 super quick questions with Gully so every level, daily goal, and cheer feels made just for you.
             </p>
           </div>
 
@@ -195,10 +186,9 @@ export function OnboardingFlow({
             <Mascot
               mood="happy"
               size={120}
-              visorColor={sparkyVisor}
               message={`GO ${displayName.toUpperCase()}!`}
             />
-            <h1 className="onb-title">Welcome to Spark Island, {displayName}!</h1>
+            <h1 className="onb-title">Welcome to Gully Lane, {displayName}!</h1>
             <p className="onb-sub">
               Class {classLevel}
               {school.trim() ? ` • ${school.trim()}` : ''} • Daily goal: {dailyMinutes} min ({dailyMeta.questions}Q).
@@ -252,14 +242,14 @@ export function OnboardingFlow({
 
         <section key={step} className="onb-card onb-slide">
           <div className="onb-mascot-row">
-            <Mascot mood="idle" size={76} visorColor={sparkyVisor} interactive={false} />
+            <Mascot mood="idle" size={76} interactive={false} />
             <div className="onb-speech">
               {step === 1 && 'Hey! What should I call you?'}
               {step === 2 && 'Spin the dial to pick your class!'}
               {step === 3 && 'Turn the dial for your daily play time!'}
               {step === 4 && 'Power up your missions!'}
               {step === 5 && 'Which one feels trickiest right now?'}
-              {step === 6 && 'Pick your usual vibe & my visor!'}
+              {step === 6 && 'Last one! Pick your usual vibe.'}
             </div>
           </div>
 
@@ -422,32 +412,6 @@ export function OnboardingFlow({
                       <Icon size={18} strokeWidth={2.6} aria-hidden="true" />
                       <span>{label}</span>
                       <span className="onb-chip__sub">{sub}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="onb-label">Sparky&apos;s Starter Visor</span>
-                <div className="onb-grid-3" role="radiogroup" aria-label="Sparky visor color">
-                  {VISOR_OPTIONS.map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={sparkyVisor === v.id}
-                      className={`onb-chip ${sparkyVisor === v.id ? 'onb-chip--active' : ''}`}
-                      onClick={() => {
-                        playKeyPop(soundEnabled);
-                        setSparkyVisor(v.id);
-                      }}
-                    >
-                      <span
-                        className="onb-color-dot"
-                        style={{ backgroundColor: v.hex }}
-                        aria-hidden="true"
-                      />
-                      {v.label}
                     </button>
                   ))}
                 </div>

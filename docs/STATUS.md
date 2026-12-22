@@ -51,3 +51,23 @@
 ## Onboarding Dials & Mission Glow Polish
 - Built reusable touch-draggable rotary `GamifiedDial.jsx` (`+/-` nudges, keyboard arrows, stop pills, lit tick marks) for both **Step 2 (Class 3–7)** and **Step 3 (Daily Goal: 2/5/8/10/15m → 10–40Q)**.
 - Upgraded **Step 4 (Superpower Missions)** with rotating conic-gradient border lighting on selected cards, relevant icons (`Gauge`, `Grid3x3`, `Target`, `Gamepad2`), check badges, and explicit **"Pick as many as you want!"** multi-select copy.
+
+## Planning: 10-World Level Roadmap (not built yet)
+- Agreed on 10 untimed worlds of 10 levels, starting at digit + digit, with goal-based promotion and English-only copy; full plan in `docs/LEVELS.md`.
+- Sparky will be replaced by Gully, a tennis-ball character with 10 growth stages (one per world); artwork is in progress. Lime was chosen over a red cricket ball. See `docs/CHARACTER.md`.
+- Next: build World 1 completely and playtest it before expanding.
+
+## World 1: Gully Lane (10 levels)
+- Replaced Spark Island with 10 goal-based levels (315 questions): picture lessons, rounds, stepped hints, Ask for Help with Share, tune-ups, and a 45-question weighted boss with an optional-to-beat clock.
+- Pure logic in `src/engine/worlds/`, screens in `src/components/levels/`, new map with 10 world themes. Arcade modes are unchanged apart from the new placeholder mascot.
+- Brain Score, streak and history carry over. Map rounds never change arcade difficulty and never lower Brain Score.
+- Checked with unit tests plus full browser playthroughs at 320x568, 360x640 and 390x844. Still needs a playtest on a real phone, and Gully's final artwork.
+
+## Gully artwork (World 1)
+- The placeholder mascot is replaced everywhere by the final newborn Gully: idle, thinking (hint sheet), win and oops. Poses swap instantly, with a bob, squash-and-jump, wobble and ground shadow in CSS.
+- The first boss win now plays `FX-27`: she grows into Baby Gully, who then greets him on the map.
+- `scripts/cut_gully.py` turns originals in `art/gully/` into small transparent WebP files. The onboarding headband choice was removed.
+
+## Agent team
+- Added a helper workflow: Claude leads and reviews, and Gemini Helium does the tasks in `docs/agents/HELIUM_TASKS.md` (images, playtests, research, wording).
+- Rules are in `AGENTS.md` section 6 (copied in `CLAUDE.md`), with a short `GEMINI.md`. The helper writes only to `art/gully/drafts/` and `docs/agents/reports/`.

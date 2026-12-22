@@ -1,0 +1,146 @@
+/**
+ * Goal-based progress: which round comes next, stars, and what happens after a miss.
+ * Pure module. Records live in profile.worldProgress[levelId].
+ */
+import { WORLD_1_LEVELS } from './world1.js';
+import { BOSS_TOTAL, dealInnings, measurePace, planBoss } from './rounds.js';
+
+export function getRecord(worldProgress, levelId) {
+  return { stars: 0, queue: null, goalMisses: 0, missed: [], plays: 0, ...(worldProgress?.[levelId] ?? {}) };
+}
+
+/** 80% opens the next level, 90% is two stars, 100% is three. */
+export function starsFor(correct, total) {
+  if (!total || correct / total < 0.8) return 0;
+  if (correct === total) return 3;
+  return correct / total >= 0.9 ? 2 : 1;
+}
+
+export function getWorldLevelStatus(level, worldProgress) {
+  if (getRecord(worldProgress, level.id).stars > 0) return 'completed';
+  if (level.num === 1) return 'current';
+  const prev = WORLD_1_LEVELS[level.num - 2];
+  return getRecord(worldProgress, prev.id).stars > 0 ? 'current' : 'locked';
+}
+
+export const getWorldStars = (worldProgress) =>
+  WORLD_1_LEVELS.reduce((sum, l) => sum + getRecord(worldProgress, l.id).stars, 0);
+
+export const isWorldCleared = (worldProgress) =>
+  WORLD_1_LEVELS.every((l) => getRecord(worldProgress, l.id).stars > 0);
+
+/** Gully's growth stage: she grows when a world's boss is beaten. */
+export const getGullyStage = (worldProgress) =>
+  getRecord(worldProgress, WORLD_1_LEVELS.at(-1).id).stars > 0 ? 2 : 1;
+
+/** Rounds still to play. A cleared level goes straight back to its goal match. */
+export function getQueue(level, record) {
+  if (record.queue?.length) return record.queue;
+  if (record.stars > 0) return level.kind === 'boss' ? [...level.rounds] : ['goal'];
+  return [...level.rounds];
+}
+
+const bySkill = (worldProgress, field) =>
+  Object.fromEntries(
+    WORLD_1_LEVELS.filter((l) => !l.kind).map((l) => [l.num, worldProgress?.[l.id]?.[field] ?? undefined])
+  );
+
+export const getStarsBySkill = (worldProgress) => bySkill(worldProgress, 'stars');
+export const getPaceBySkill = (worldProgress) => bySkill(worldProgress, 'paceMs');
+
+/** Current boss match, or a fresh one weighted by his stars. */
+export function getBossRun(record, worldProgress) {
+  return (
+    record.boss ?? {
+      innings: dealInnings(planBoss(getStarsBySkill(worldProgress))),
+      played: 0,
+      correct: 0,
+      beatClock: true,
+      wrong: {},
+    }
+  );
+}
+
+/**
+ * Apply one finished round to a level's record.
+ * `extra` rounds (practice on a cleared level) never change the path.
+ */
+export function finishRound({ level, record, kind, extra = false, results, beatClock = false, bossRun = null }) {
+  const total = results.length;
+  const correct = results.filter((r) => r.correctFirstTry).length;
+  const next = { ...record, plays: (record.plays ?? 0) + 1 };
+  const base = { kind, correct, total, stars: 0, newStars: 0, suggestHelp: false };
+
+  if (!level.kind && (kind === 'practice' || kind === 'goal')) {
+    const pace = measurePace(results);
+    if (pace) next.paceMs = record.paceMs ? Math.round((record.paceMs + pace) / 2) : pace;
+  }
+  if (extra) return { record: next, outcome: { ...base, type: 'extra' } };
+
+  const queue = getQueue(level, record).slice(1);
+  const wasCleared = record.stars > 0;
+  next.queue = queue;
+
+  if (kind === 'innings') {
+    const wrong = { ...bossRun.wrong };
+    for (const r of results) if (!r.correctFirstTry) wrong[r.skill] = (wrong[r.skill] ?? 0) + 1;
+    const run = {
+      ...bossRun,
+      played: bossRun.played + 1,
+      correct: bossRun.correct + correct,
+      beatClock: bossRun.beatClock && beatClock,
+      wrong,
+    };
+    if (run.played < 3) {
+      next.boss = run;
+      return { record: next, outcome: { ...base, type: 'innings', played: run.played, runCorrect: run.correct, beatClock } };
+    }
+
+    next.boss = null;
+    const stars = starsFor(run.correct, BOSS_TOTAL);
+    const outcome = { ...base, correct: run.correct, total: BOSS_TOTAL, stars, beatClock: run.beatClock };
+    if (stars > 0) {
+      next.queue = [];
+      next.weak = [];
+      next.goalMisses = 0;
+      next.stars = Math.max(record.stars, stars);
+      // The clock only ever decides the trophy, never the win.
+      next.speedTrophy = Boolean(record.speedTrophy || run.beatClock);
+      return {
+        record: next,
+        outcome: { ...outcome, type: 'bossWon', firstClear: record.stars === 0, newStars: next.stars - record.stars, newTrophy: run.beatClock && !record.speedTrophy },
+      };
+    }
+    next.weak = Object.entries(wrong)
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 2)
+      .map(([s]) => Number(s));
+    next.goalMisses = record.goalMisses + 1;
+    next.queue = wasCleared ? [] : ['bosstune', ...level.rounds];
+    return { record: next, outcome: { ...outcome, type: 'bossLost', weak: next.weak, suggestHelp: next.goalMisses >= 2 } };
+  }
+
+  if (kind !== 'goal') return { record: next, outcome: { ...base, type: 'next' } };
+
+  const stars = starsFor(correct, total);
+  if (stars > 0) {
+    next.queue = [];
+    next.missed = [];
+    next.goalMisses = 0;
+    next.stars = Math.max(record.stars, stars);
+    return {
+      record: next,
+      outcome: { ...base, type: 'cleared', stars, newStars: next.stars - record.stars, firstClear: !wasCleared },
+    };
+  }
+
+  next.missed = results.filter((r) => !r.correctFirstTry).map((r) => r.fact);
+  next.goalMisses = record.goalMisses + 1;
+  const suggestHelp = next.goalMisses >= 2;
+  if (correct >= total * 0.6) {
+    next.queue = ['tuneup', 'goal'];
+    return { record: next, outcome: { ...base, type: 'close', suggestHelp } };
+  }
+  next.queue = ['reteach', 'practice', 'goal'];
+  return { record: next, outcome: { ...base, type: 'anotherWay', suggestHelp } };
+}

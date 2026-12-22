@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildMentalHint,
-  calcLevelStars,
   calibrateFromPlacement,
   calculateScoreDelta,
   computeAnswer,
@@ -9,18 +8,15 @@ import {
   createQuestion,
   createSessionLog,
   evaluateInstantMatch,
-  generateLevelRound,
   generatePlacementWarmup,
   generateQuestion,
   generateSandwichRound,
-  getLevelStatus,
   getTopNemesisFacts,
   pickMicroWin,
   recordNemesisAttempt,
   toTrueFalseStatement,
   updateDailyStreak,
   updateSkillRating,
-  WORLD_1_LEVELS,
 } from './index.js';
 
 // Simple deterministic PRNG for repeatable tests
@@ -287,34 +283,5 @@ describe('Hints, Instant-Match, Streak Freeze Shield & Cloud Schemas', () => {
       '2.5s faster than your best!'
     );
     expect(pickMicroWin({ nemesisDefeatedCount: 1 })).toBe('NEMESIS DEFEATED!');
-  });
-});
-
-describe('Spark Island Level Map engine', () => {
-  it('calculates stars and unlocks levels sequentially', () => {
-    expect(calcLevelStars(0.95)).toBe(3);
-    expect(calcLevelStars(0.75)).toBe(2);
-    expect(calcLevelStars(0.4)).toBe(1);
-
-    expect(getLevelStatus(WORLD_1_LEVELS[0], {})).toBe('current');
-    expect(getLevelStatus(WORLD_1_LEVELS[1], {})).toBe('locked');
-
-    const progress = { 'w1-l1': { stars: 2 } };
-    expect(getLevelStatus(WORLD_1_LEVELS[0], progress)).toBe('completed');
-    expect(getLevelStatus(WORLD_1_LEVELS[1], progress)).toBe('current');
-    expect(getLevelStatus(WORLD_1_LEVELS[2], progress)).toBe('locked');
-  });
-
-  it('generates valid non-negative level rounds for all 12 Spark Island levels', () => {
-    const rng = makeSeededRng(777);
-    const skills = createDefaultPlayerProfile().skillRatings;
-    for (const lvl of WORLD_1_LEVELS) {
-      const qs = generateLevelRound({ level: lvl, skillRatings: skills, missions: ['tables'], rng });
-      expect(qs).toHaveLength(lvl.count);
-      for (const q of qs) {
-        if (q.op === 'sub') expect(q.a).toBeGreaterThanOrEqual(q.b);
-        expect(q.answer).toBeGreaterThanOrEqual(0);
-      }
-    }
   });
 });

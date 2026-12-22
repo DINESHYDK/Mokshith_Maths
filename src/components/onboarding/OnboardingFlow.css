@@ -313,13 +313,6 @@
   box-shadow: var(--shadow-pressed);
 }
 
-.onb-color-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid rgba(0, 0, 0, 0.35);
-}
-
 /* Stacked Daily Goal Choices */
 .onb-choice-stack {
   display: flex;

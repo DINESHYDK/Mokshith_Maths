@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { generateLevelRound } from './engine/index.js';
 import {
-  applyLevelProgressToProfile,
+  applyLevelRoundToProfile,
   applyOnboardingToProfile,
   applyPlacementToProfile,
   applyRoundToProfile,
@@ -13,7 +12,7 @@ import { getGameModeById } from './modes/index.js';
 import { PlacementMode } from './modes/PlacementMode.jsx';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow.jsx';
 import { LevelMapDashboard } from './components/dashboard/LevelMapDashboard.jsx';
-import { GameplayScreen } from './components/gameplay/GameplayScreen.jsx';
+import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { CoachView } from './components/coach/CoachView.jsx';
 import './App.css';
 
@@ -24,7 +23,7 @@ export default function App() {
   // null = Dashboard (or Onboarding when !onboardingCompleted)
   const [activeView, setActiveView] = useState(null); // null | 'onboarding' | 'coach' | 'placement' | 'level' | 'quick-10' | 'blitz' | 'true-false'
   const [activeLevel, setActiveLevel] = useState(null);
-  const [levelQuestions, setLevelQuestions] = useState([]);
+  const [levelIntent, setLevelIntent] = useState('next');
   const [sessionKey, setSessionKey] = useState(0);
   const [shieldBanner, setShieldBanner] = useState(false);
 
@@ -35,17 +34,21 @@ export default function App() {
     setSessionKey((k) => k + 1);
   };
 
-  const handlePlayLevel = (level) => {
-    const questions = generateLevelRound({
-      level,
-      skillRatings: profile.skillRatings,
-      missions: profile.player?.missions ?? [],
-    });
+  /** intent: 'next' continues the level, 'practice' is extra nets, 'trick' reopens the lesson. */
+  const handlePlayLevel = (level, intent = 'next') => {
     setShieldBanner(false);
     setActiveLevel(level);
-    setLevelQuestions(questions);
+    setLevelIntent(intent);
     setActiveView('level');
     setSessionKey((k) => k + 1);
+  };
+
+  const handleLevelRoundDone = (round) => {
+    const { profile: next, outcome, shieldSavedStreak } = applyLevelRoundToProfile(profile, round);
+    savePlayerProfile(next);
+    setProfile(next);
+    if (shieldSavedStreak) setShieldBanner(true);
+    return outcome;
   };
 
   const handleFinishOnboarding = (answers, { launchWarmup } = {}) => {
@@ -77,16 +80,11 @@ export default function App() {
         payload,
       });
 
-      const finalProfile =
-        modeId === 'level' && activeLevel
-          ? applyLevelProgressToProfile(updated, activeLevel.id, payload)
-          : updated;
-
-      savePlayerProfile(finalProfile);
+      savePlayerProfile(updated);
       if (shieldSavedStreak) {
         setShieldBanner(true);
       }
-      return finalProfile;
+      return updated;
     });
   };
 
@@ -94,10 +92,6 @@ export default function App() {
     if (reason === 'replay') {
       if (activeView === 'placement') {
         setActiveView(null);
-        return;
-      }
-      if (activeView === 'level' && activeLevel) {
-        handlePlayLevel(activeLevel);
         return;
       }
       setSessionKey((k) => k + 1);
@@ -116,7 +110,7 @@ export default function App() {
     setActiveView(null);
   };
 
-  // New user OR editing profile → Start Page + 6-Step "Meet Sparky" Onboarding
+  // New user OR editing profile → Start Page + 6-Step "Meet Gully" Onboarding
   if (!profile.onboardingCompleted || activeView === 'onboarding') {
     return (
       <OnboardingFlow
@@ -156,23 +150,19 @@ export default function App() {
     );
   }
 
-  // Active Level Map Node Gameplay
+  // World map level: lesson, rounds and results
   if (activeView === 'level' && activeLevel) {
-    const displayName = profile.player?.nickname || profile.player?.name || 'Mokshith';
     return (
-      <GameplayScreen
+      <LevelPlay
         key={sessionKey}
-        questions={levelQuestions}
-        mood={mood}
-        modeLabel={`Level ${activeLevel.num}`}
-        summaryTitle={`Level ${activeLevel.num} Clear, ${displayName}!`}
-        initialBrainScore={profile.brainScore}
-        initialNemesisFacts={profile.nemesisFacts}
-        previousBestMs={profile.levelProgress?.[activeLevel.id]?.bestMs ?? null}
+        level={activeLevel}
+        intent={levelIntent}
+        profile={profile}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        onExit={handleExitMode}
-        onRoundComplete={(payload) => handleModeComplete('level', payload)}
+        onRoundDone={handleLevelRoundDone}
+        onOpenLevel={handlePlayLevel}
+        onExit={() => handleExitMode('home')}
       />
     );
   }
@@ -196,7 +186,7 @@ export default function App() {
     }
   }
 
-  // Returning User Dashboard → Winding Candy Crush / Duolingo Level Map
+  // Returning User Dashboard → World map
   return (
     <LevelMapDashboard
       profile={profile}

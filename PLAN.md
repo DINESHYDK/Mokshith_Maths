@@ -2,7 +2,8 @@
 
 **Project**: Kid-Friendly Matiks-Inspired Math Speed Platform  
 **Primary User**: 9–10-year-old student (Class 5)  
-**Core Operations (Current)**: Addition (`+`), Subtraction (`-`), Multiplication (`×`)  
+**Core Operations (Built so far)**: Addition (`+`), Subtraction (`-`), Multiplication (`×`)  
+**Level Roadmap**: 10 untimed, goal-based worlds covering Class 5–6 maths. `docs/LEVELS.md` governs levels, promotion and topics, and overrides this file where they differ  
 **Primary Goal**: Build mental math speed, confidence, and a fun daily habit on mobile—without school-test anxiety.
 
 ## 1. Psychology & Mood Adaptation
@@ -22,7 +23,7 @@ A kid's energy changes daily. The app adapts to his mood rather than forcing one
 
 ## 2. Placement Test, Scoring & Adaptive Algorithm
 
-Instead of rigid manual levels, the engine quietly calibrates to his ability and grows with him.
+In Practice and arcade modes, the engine quietly calibrates to his ability and grows with him. Map levels have fixed skills and goals instead (see `docs/LEVELS.md`).
 
 ### A. Disguised First-Day Placement
 

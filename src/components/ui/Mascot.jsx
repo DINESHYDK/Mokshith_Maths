@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import newbornIdle from '../../assets/gully/stage-01-idle.webp';
+import newbornThinking from '../../assets/gully/stage-01-thinking.webp';
+import newbornWin from '../../assets/gully/stage-01-win.webp';
+import newbornOops from '../../assets/gully/stage-01-oops.webp';
+import babyIdle from '../../assets/gully/stage-02-idle.webp';
 
 const CHEER_LINES = [
   'GO MOKSHITH!',
@@ -17,26 +22,26 @@ const CONFETTI_PIECES = [
   { color: '#FDE047', dx: '0px', dy: '-54px', rot: '18deg' },
 ];
 
-/**
- * Geometric Purple Block-Knight Mascot
- * Implements idle float, tap squash-and-stretch Easter egg, cheerful speech bubble,
- * confetti burst on correct answers, and gentle horizontal shake on misses.
- */
-const VISOR_COLORS = {
-  lime: '#B8F26A',
-  sky: '#7DD3FC',
-  peach: '#FDBA74',
+/** Artwork by growth stage. A stage without a pose falls back to its idle image. */
+const ART = {
+  1: { idle: newbornIdle, thinking: newbornThinking, happy: newbornWin, oops: newbornOops },
+  2: { idle: babyIdle },
 };
 
+/**
+ * Gully the tennis ball. See docs/CHARACTER.md for her stages and poses.
+ * `mood` is idle, thinking, happy or oops. `still` stops the idle bob while he solves.
+ */
 export function Mascot({
   mood = 'idle',
   size = 112,
   message = '',
   interactive = true,
-  visorColor = 'lime',
+  still = false,
+  stage = 1,
+  growing = false,
   onTap,
 }) {
-  const accentHex = VISOR_COLORS[visorColor] ?? VISOR_COLORS.lime;
   const [animState, setAnimState] = useState('idle');
   const [bubbleText, setBubbleText] = useState(message);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -79,21 +84,27 @@ export function Mascot({
     }, 1100);
   };
 
-  const isHappy = mood === 'happy' || animState === 'jump';
-  const isOops = mood === 'oops' || animState === 'shake';
+  const art = ART[stage] ?? ART[1];
+  const pose = animState === 'jump' ? 'happy' : animState === 'shake' ? 'oops' : mood;
+  const shown = art[pose] ? pose : 'idle';
+  // Only a tappable Gully is a button; elsewhere she is decoration.
+  const Tag = interactive ? 'button' : 'span';
+  const tagProps = interactive
+    ? { type: 'button', onClick: handleTap, 'aria-label': 'Gully the tennis ball. Tap for encouragement.' }
+    : {};
 
   return (
-    <button
-      type="button"
+    <Tag
+      {...tagProps}
       className={[
         'mascot',
         animState === 'jump' ? 'mascot--jump' : '',
         animState === 'shake' ? 'mascot--shake' : '',
+        still ? 'mascot--still' : '',
+        growing ? 'mascot--grow' : '',
       ]
         .filter(Boolean)
         .join(' ')}
-      onClick={handleTap}
-      aria-label="Sparky the math knight mascot. Tap for encouragement."
       style={{ width: size, height: size }}
     >
       {bubbleText ? (
@@ -119,61 +130,13 @@ export function Mascot({
         </span>
       ) : null}
 
-      <svg
-        className="mascot__body"
-        width={size - 8}
-        height={size - 8}
-        viewBox="0 0 120 120"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        {/* Little spark spear on the right */}
-        <line x1="100" y1="22" x2="100" y2="96" stroke="#271042" strokeWidth="6" strokeLinecap="round" />
-        <polygon points="100,10 90,28 110,28" fill={accentHex} stroke="#182606" strokeWidth="4" strokeLinejoin="round" />
-
-        {/* Helmet crest */}
-        <polygon points="44,34 56,12 68,34" fill="#343C59" stroke="#271042" strokeWidth="4" strokeLinejoin="round" />
-
-        {/* Block-knight head / body */}
-        <rect x="20" y="34" width="72" height="62" rx="14" fill="#D8B4FE" stroke="#271042" strokeWidth="5" />
-
-        {/* Side ear rivets */}
-        <circle cx="20" cy="64" r="7" fill="#C084FC" stroke="#271042" strokeWidth="4" />
-        <circle cx="92" cy="64" r="7" fill="#C084FC" stroke="#271042" strokeWidth="4" />
-
-        {/* Visor */}
-        <rect x="31" y="49" width="50" height="22" rx="7" fill="#202538" stroke="#271042" strokeWidth="3" />
-
-        {/* Expressive eyes */}
-        {isHappy ? (
-          <>
-            <path d="M41 62C43 57 49 57 51 62" stroke={accentHex} strokeWidth="4" strokeLinecap="round" />
-            <path d="M61 62C63 57 69 57 71 62" stroke={accentHex} strokeWidth="4" strokeLinecap="round" />
-          </>
-        ) : isOops ? (
-          <>
-            <circle cx="46" cy="60" r="4.5" fill="#FDE047" />
-            <circle cx="66" cy="60" r="4.5" fill="#FDE047" />
-          </>
-        ) : (
-          <>
-            <circle cx="46" cy="60" r="5" fill={accentHex} />
-            <circle cx="66" cy="60" r="5" fill={accentHex} />
-          </>
-        )}
-
-        {/* Mouth */}
-        {isOops ? (
-          <path d="M49 84C53 80 59 80 63 84" stroke="#271042" strokeWidth="4" strokeLinecap="round" />
-        ) : (
-          <path d="M46 80C52 87 60 87 66 80" stroke="#271042" strokeWidth="4" strokeLinecap="round" />
-        )}
-
-        {/* Grounded feet */}
-        <rect x="34" y="95" width="16" height="12" rx="5" fill="#202538" stroke="#271042" strokeWidth="4" />
-        <rect x="62" y="95" width="16" height="12" rx="5" fill="#202538" stroke="#271042" strokeWidth="4" />
-      </svg>
-    </button>
+      <span className="mascot__shadow" aria-hidden="true" />
+      <span className="mascot__body" key={`stage-${stage}`} style={{ width: size - 8, height: size - 8 }} aria-hidden="true">
+        {/* Every pose stays loaded so a change never flickers */}
+        {Object.entries(art).map(([name, src]) => (
+          <img key={name} src={src} alt="" draggable="false" className={name === shown ? 'is-on' : ''} />
+        ))}
+      </span>
+    </Tag>
   );
 }

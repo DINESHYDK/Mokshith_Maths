@@ -339,9 +339,90 @@ a:focus-visible {
 }
 
 .mascot__body {
+  position: relative;
+  flex: none;
   display: block;
   animation: mascotFloat 2.4s ease-in-out infinite;
   transform-origin: center bottom;
+}
+
+/* The artwork has empty space around it, so it is drawn larger than its box */
+.mascot__body img {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  max-width: none;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mascot__body img.is-on {
+  opacity: 1;
+}
+
+.mascot__shadow {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: -3%;
+  height: 9%;
+  border-radius: 50%;
+  background: rgba(6, 8, 16, 0.6);
+  filter: blur(3px);
+  animation: mascotShadow 2.4s ease-in-out infinite;
+}
+
+@keyframes mascotShadow {
+  50% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+}
+
+/* Quiet while he is thinking */
+.mascot--still .mascot__body,
+.mascot--still .mascot__shadow {
+  animation: none;
+}
+
+/* FX-27: Gully reaches her next stage */
+.mascot--grow .mascot__body {
+  animation: mascotGrow 900ms var(--ease-bounce);
+}
+
+.mascot--grow::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 196, 0.85), rgba(184, 242, 106, 0.35) 45%, transparent 68%);
+  pointer-events: none;
+  animation: growGlow 1400ms ease-out both;
+}
+
+@keyframes mascotGrow {
+  0% {
+    transform: scale(0.55);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes growGlow {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
 }
 
 .mascot--jump .mascot__body {

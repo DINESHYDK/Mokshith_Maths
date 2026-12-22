@@ -6,9 +6,11 @@
 
 import {
   calibrateFromPlacement,
-  calcLevelStars,
   createDefaultPlayerProfile,
   createSessionLog,
+  finishRound,
+  getRecord,
+  recordNemesisAttempt,
   updateDailyStreak,
   updateSkillRating,
 } from '../engine/index.js';
@@ -47,6 +49,10 @@ export function loadPlayerProfile() {
       levelProgress: {
         ...(parsed.levelProgress ?? {}),
       },
+      worldProgress: {
+        ...(parsed.worldProgress ?? {}),
+      },
+      levelFacts: Array.isArray(parsed.levelFacts) ? parsed.levelFacts : [],
       skillRatings: {
         ...defaults.skillRatings,
         ...(parsed.skillRatings ?? {}),
@@ -224,7 +230,7 @@ export function applyPlacementToProfile(prev, { payload, mood = 'normal', now = 
 }
 
 /**
- * Pure updater for completing the 6-step "Meet Sparky" onboarding flow.
+ * Pure updater for completing the 6-step "Meet Gully" onboarding flow.
  * Sets starting tiers gently based on Class level and Tough Spot while preserving prior scores.
  */
 export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) {
@@ -273,28 +279,79 @@ export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) 
   };
 }
 
+const MAX_LEVEL_FACTS = 40;
+
 /**
- * Pure updater for completing a Level node on the Spark Island Level Map.
+ * Pure updater for one finished round on the world map.
+ * Map rounds are untimed: they never change arcade difficulty (skillRatings), never
+ * record slow answers, and never lower Brain Score.
  */
-export function applyLevelProgressToProfile(prev, levelId, payload, now = new Date()) {
-  const stars = calcLevelStars(payload.accuracy ?? 0);
-  const existing = prev.levelProgress?.[levelId];
-  const nextRecord = {
-    stars: Math.max(existing?.stars ?? 0, stars),
-    bestAccuracy: Math.max(existing?.bestAccuracy ?? 0, payload.accuracy ?? 0),
-    bestMs:
-      existing?.bestMs && existing.bestMs < (payload.totalDurationMs ?? Infinity)
-        ? existing.bestMs
-        : payload.totalDurationMs ?? 0,
-    plays: (existing?.plays ?? 0) + 1,
-    lastPlayedAt: now.toISOString(),
+export function applyLevelRoundToProfile(prev, { level, kind, extra, results, beatClock, bossRun, now = new Date() }) {
+  const nowIso = now.toISOString();
+  const { record, outcome } = finishRound({
+    level,
+    record: getRecord(prev.worldProgress, level.id),
+    kind,
+    extra,
+    results,
+    beatClock,
+    bossRun,
+  });
+  record.lastPlayedAt = nowIso;
+
+  const unscored = kind === 'learn' || kind === 'reteach';
+  const brainScoreDelta = (unscored ? 0 : outcome.type === 'extra' ? 0 : results.filter((r) => r.correctFirstTry).length) + outcome.newStars * 5;
+
+  // Facts he missed on the map are kept apart from arcade Nemesis facts.
+  let levelFacts = prev.levelFacts ?? [];
+  const opStats = {};
+  const defeated = [];
+  for (const r of results) {
+    if (!r.fact.op) continue; // place value questions have no operation
+    const stat = opStats[r.fact.op] ?? { total: 0, correct: 0, totalMs: 0 };
+    opStats[r.fact.op] = {
+      total: stat.total + 1,
+      correct: stat.correct + Number(r.correctFirstTry),
+      totalMs: stat.totalMs + r.responseMs,
+    };
+    const change = recordNemesisAttempt(levelFacts, { ...r.fact, correctFirstTry: r.correctFirstTry, responseMs: 0 }, nowIso);
+    levelFacts = change.nemesisFacts.map((f) => (f.skill ? f : { ...f, skill: r.skill }));
+    if (change.status === 'defeated') defeated.push(change.defeatedFact);
+  }
+
+  const { shieldSavedStreak, ...streak } = updateDailyStreak(prev.streak, getLocalDateKey(now));
+  const totalDurationMs = results.reduce((sum, r) => sum + r.responseMs, 0);
+  const sessionLog = {
+    ...createSessionLog({
+      id: `level-${now.getTime()}-${Math.floor(Math.random() * 1000)}`,
+      mode: 'level',
+      mood: null,
+      startedAt: new Date(now.getTime() - totalDurationMs).toISOString(),
+      endedAt: nowIso,
+      totalQuestions: results.length,
+      correctFirstTry: results.filter((r) => r.correctFirstTry).length,
+      totalDurationMs,
+      brainScoreDelta,
+      opStats,
+      nemesisDefeatedKeys: defeated.map((f) => f.factKey),
+    }),
+    levelId: level.id,
+    levelNum: level.num,
+    round: kind,
   };
 
   return {
-    ...prev,
-    levelProgress: {
-      ...(prev.levelProgress ?? {}),
-      [levelId]: nextRecord,
+    profile: {
+      ...prev,
+      updatedAt: nowIso,
+      brainScore: prev.brainScore + brainScoreDelta,
+      totalSolved: prev.totalSolved + results.length,
+      worldProgress: { ...(prev.worldProgress ?? {}), [level.id]: record },
+      levelFacts: levelFacts.slice(-MAX_LEVEL_FACTS),
+      streak: { ...prev.streak, ...streak },
+      recentSessions: [sessionLog, ...(prev.recentSessions ?? [])].slice(0, MAX_RECENT_SESSIONS),
     },
+    outcome: { ...outcome, brainScoreDelta, defeated: defeated.map((f) => f.display) },
+    shieldSavedStreak,
   };
 }

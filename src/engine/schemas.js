@@ -108,9 +108,9 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
       defaultMood: 'normal',
       sparkyVisor: 'lime',  // 'lime' | 'sky' | 'peach'
     },
-    levelProgress: {
-      // e.g. { 'w1-l1': { stars: 3, bestAccuracy: 1, bestMs: 14200, plays: 1 } }
-    },
+    levelProgress: {}, // stars from the retired Spark Island map, kept as history
+    worldProgress: {}, // { 'gully-1': { stars, queue, goalMisses, missed, paceMs, ... } }
+    levelFacts: [],    // facts missed on the world map, each tagged with its skill
     brainScore: THRESHOLDS.STARTING_BRAIN_SCORE,
     totalSolved: 0,
     placementCompleted: false,

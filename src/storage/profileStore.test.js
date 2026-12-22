@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultPlayerProfile } from '../engine/index.js';
+import { WORLD_1_LEVELS, createDefaultPlayerProfile } from '../engine/index.js';
 import {
-  applyLevelProgressToProfile,
+  applyLevelRoundToProfile,
   applyOnboardingToProfile,
   applyPlacementToProfile,
   applyRoundToProfile,
@@ -112,11 +112,37 @@ describe('Cloud-ready profile store updaters', () => {
       },
     });
     expect(afterWarmup.brainScore).toBeGreaterThanOrEqual(410);
+  });
 
-    const withLevel = applyLevelProgressToProfile(afterWarmup, 'w1-l1', {
-      accuracy: 0.95,
-      totalDurationMs: 12000,
+  it('saves a map round without touching arcade data, old stars or lowering Brain Score', () => {
+    const base = createDefaultPlayerProfile('2026-12-21T10:00:00Z');
+    base.brainScore = 500;
+    base.levelProgress = { 'w1-l1': { stars: 3 } };
+    const results = Array.from({ length: 10 }, (_, i) => ({
+      skill: 1,
+      fact: { skill: 1, op: 'add', a: 1, b: i + 1 },
+      correctFirstTry: i > 0,
+      responseMs: 60000,
+    }));
+    const start = { ...base, worldProgress: { 'gully-1': { queue: ['goal'] } } };
+    const { profile, outcome } = applyLevelRoundToProfile(start, { level: WORLD_1_LEVELS[0], kind: 'goal', results });
+
+    expect(outcome).toMatchObject({ type: 'cleared', stars: 2, brainScoreDelta: 19 });
+    expect(profile.brainScore).toBe(519);
+    expect(profile.worldProgress['gully-1'].stars).toBe(2);
+    expect(profile.levelProgress).toEqual(base.levelProgress);
+    expect(profile.skillRatings).toEqual(base.skillRatings);
+    expect(profile.nemesisFacts).toEqual([]);
+    // Only the miss is remembered. Slow answers are not.
+    expect(profile.levelFacts).toHaveLength(1);
+    expect(profile.levelFacts[0]).toMatchObject({ factKey: 'add:1+1', skill: 1, misses: 1, slowHits: 0 });
+    expect(profile.streak.current).toBe(1);
+
+    const allWrong = applyLevelRoundToProfile(profile, {
+      level: WORLD_1_LEVELS[1],
+      kind: 'practice',
+      results: results.map((r) => ({ ...r, correctFirstTry: false })),
     });
-    expect(withLevel.levelProgress['w1-l1'].stars).toBe(3);
+    expect(allWrong.profile.brainScore).toBe(519);
   });
 });

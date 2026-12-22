@@ -1,0 +1,313 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Lightbulb, Timer, Volume2, VolumeX } from 'lucide-react';
+import { makeQuestion } from '../../engine/index.js';
+import { playCorrectChime, playGentleOops, playKeyPop } from '../../utils/sound.js';
+import { ThumbNumpad } from '../gameplay/ThumbNumpad.jsx';
+import { Mascot } from '../ui/Mascot.jsx';
+import { TactileButton } from '../ui/TactileButton.jsx';
+import { HelpSheet } from './HelpSheet.jsx';
+import { MathVisual } from './MathVisual.jsx';
+
+const CHEERS = ['Great shot!', 'Lovely!', 'Well played!', 'You got it!', 'Super!'];
+const RIGHT_WRONG = [
+  { value: 'yes', label: 'She is right' },
+  { value: 'no', label: 'Not right' },
+];
+
+/** Bring round to a clock the way a scoreboard shows it. */
+const mmss = (ms) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/**
+ * Plays one round of map questions. There is no clock unless `timeLimitMs` is given (boss only),
+ * and running out of time never ends the round.
+ */
+export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEnabled, onToggleSound, onFinish, onExit }) {
+  const [list, setList] = useState(questions);
+  const [index, setIndex] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [status, setStatus] = useState('idle'); // idle | right | wrong
+  const [tries, setTries] = useState([]);
+  const [helped, setHelped] = useState(false); // got a replacement question after Ask for Help
+  const [sheet, setSheet] = useState(null); // null | 'hint' | 'miss'
+  const [leaving, setLeaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [timeLeft, setTimeLeft] = useState(timeLimitMs);
+
+  // Refs guard against double taps landing before React re-renders.
+  const lockRef = useRef(false);
+  const typedRef = useRef('');
+  const triesRef = useRef([]);
+  const assistedRef = useRef(false);
+  const activeMsRef = useRef(0);
+  const usedMsRef = useRef(0);
+  const resultsRef = useRef([]);
+  const runRef = useRef(0);
+  const finishedRef = useRef(false);
+  const timerRef = useRef(null);
+
+  const q = list[index];
+  const guided = kind === 'learn' || kind === 'reteach';
+  const strict = kind === 'goal' || kind === 'innings';
+  const canHint = !strict || tries.length > 0 || helped;
+  const paused = Boolean(sheet) || leaving || status !== 'idle';
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  // Counts thinking time only: not while help is open, between questions, or in another app.
+  useEffect(() => {
+    if (paused) return undefined;
+    let last = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      const delta = document.hidden ? 0 : Math.min(now - last, 1000);
+      last = now;
+      activeMsRef.current += delta;
+      if (timeLimitMs) {
+        usedMsRef.current += delta;
+        setTimeLeft(Math.max(0, timeLimitMs - usedMsRef.current));
+      }
+    };
+    const id = setInterval(tick, 200);
+    return () => {
+      clearInterval(id);
+      tick();
+    };
+  }, [paused, index, timeLimitMs]);
+
+  const clearTyped = () => {
+    typedRef.current = '';
+    setTyped('');
+  };
+
+  const nextQuestion = useCallback(() => {
+    if (index + 1 >= list.length) {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      onFinish(resultsRef.current, timeLimitMs ? usedMsRef.current <= timeLimitMs : false);
+      return;
+    }
+    typedRef.current = '';
+    triesRef.current = [];
+    assistedRef.current = false;
+    activeMsRef.current = 0;
+    setTyped('');
+    setTries([]);
+    setHelped(false);
+    setMessage('');
+    setStatus('idle');
+    setIndex(index + 1);
+    lockRef.current = false;
+  }, [index, list.length, onFinish, timeLimitMs]);
+
+  const answer = useCallback(
+    (value) => {
+      if (lockRef.current) return;
+      lockRef.current = true;
+
+      if (value === q.answer) {
+        const firstTry = triesRef.current.length === 0 && !assistedRef.current;
+        runRef.current = firstTry ? runRef.current + 1 : 0;
+        // The effect cleanup adds the last slice of time, so read it once the pause lands.
+        setStatus('right');
+        const isSix = runRef.current > 0 && runRef.current % 3 === 0;
+        setMessage(isSix ? 'SIX! 3 in a row!' : firstTry ? CHEERS[index % CHEERS.length] : 'You worked it out!');
+        playCorrectChime(soundEnabled, isSix);
+        timerRef.current = setTimeout(() => {
+          resultsRef.current = [
+            ...resultsRef.current,
+            { skill: q.skill, fact: q.fact, factKey: q.factKey, correctFirstTry: firstTry, responseMs: Math.round(activeMsRef.current) },
+          ];
+          nextQuestion();
+        }, 850);
+        return;
+      }
+
+      runRef.current = 0;
+      const said = q.input === 'truefalse' ? RIGHT_WRONG.find((o) => o.value === value).label : value;
+      triesRef.current = [...triesRef.current, said];
+      setTries(triesRef.current);
+      setStatus('wrong');
+      playGentleOops(soundEnabled);
+      timerRef.current = setTimeout(() => {
+        clearTyped();
+        setStatus('idle');
+        setSheet('miss');
+        lockRef.current = false;
+      }, 520);
+    },
+    [index, nextQuestion, q, soundEnabled]
+  );
+
+  const typeDigit = useCallback(
+    (d) => {
+      if (lockRef.current || sheet || leaving || q.input !== 'pad' || typedRef.current.length >= q.answer.length) return;
+      playKeyPop(soundEnabled);
+      typedRef.current += d;
+      setTyped(typedRef.current);
+      // Correct answers are accepted at once. Wrong ones wait until every digit is in.
+      if (typedRef.current.length === q.answer.length) answer(typedRef.current);
+    },
+    [answer, leaving, q, sheet, soundEnabled]
+  );
+
+  const backspace = useCallback(() => {
+    if (lockRef.current || sheet || leaving) return;
+    typedRef.current = typedRef.current.slice(0, -1);
+    setTyped(typedRef.current);
+  }, [leaving, sheet]);
+
+  const submit = useCallback(() => {
+    if (!sheet && !leaving && typedRef.current) answer(typedRef.current);
+  }, [answer, leaving, sheet]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^\d$/.test(e.key)) typeDigit(e.key);
+      else if (e.key === 'Backspace') backspace();
+      else if (e.key === 'Enter' && e.target === document.body) submit();
+      else if (e.key === 'Escape') {
+        if (sheet) setSheet(null);
+        else setLeaving((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [backspace, sheet, submit, typeDigit]);
+
+  const openHint = () => {
+    if (lockRef.current) return;
+    assistedRef.current = true;
+    setSheet('hint');
+  };
+
+  /** After Ask for Help he gets a similar question, so he can show he understands. */
+  const gotIt = () => {
+    const exclude = new Set(list.map((item) => item.factKey));
+    const fresh = makeQuestion({ skill: q.skill, format: q.format, difficulty: q.difficulty, exclude, id: `${q.id}-again` });
+    setList((items) => items.map((item, i) => (i === index ? fresh : item)));
+    assistedRef.current = true;
+    setHelped(true);
+    // A new question starts clean, or an old wrong answer could block the right choice.
+    triesRef.current = [];
+    setTries([]);
+    clearTyped();
+    setSheet(null);
+    setMessage('Here is a similar one.');
+  };
+
+  const options = q.input === 'truefalse' ? RIGHT_WRONG : q.options?.map((o) => ({ value: o, label: o }));
+  const shownEq = q.eq && q.input === 'pad' ? q.eq.split('?') : null;
+  const slot = (
+    <span className={`lv-slot lv-slot--${status}`} style={{ minWidth: `${Math.max(1.6, q.answer.length * 0.72 + 0.7)}em` }} aria-label={typed ? `Your answer: ${typed}` : 'Answer'}>
+      {typed || '?'}
+    </span>
+  );
+
+  return (
+    <div className="gp-inner">
+      <div className="gp-hud">
+        <button type="button" className="gp-icon-btn" onClick={() => setLeaving(true)} aria-label="Leave this round">
+          <ArrowLeft size={20} strokeWidth={2.75} aria-hidden="true" />
+        </button>
+        <span className="lv-title">{title}</span>
+        <button type="button" className="gp-icon-btn" onClick={onToggleSound} aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}>
+          {soundEnabled ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
+        </button>
+      </div>
+
+      <div className="lv-progress">
+        <div className="lv-progress__track" role="progressbar" aria-label="Round progress" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={index}>
+          <i style={{ width: `${((index + (status === 'right' ? 1 : 0)) / list.length) * 100}%` }} />
+        </div>
+        <span>{index + 1} of {list.length}</span>
+      </div>
+
+      {timeLimitMs ? (
+        <div className={`lv-clock ${timeLeft === 0 ? 'lv-clock--off' : ''}`}>
+          <Timer size={16} strokeWidth={2.6} aria-hidden="true" />
+          {timeLeft > 0 ? (
+            <>
+              <span className="lv-clock__track"><i style={{ width: `${(timeLeft / timeLimitMs) * 100}%` }} /></span>
+              <b>{mmss(timeLeft)}</b>
+            </>
+          ) : (
+            <span role="status">Clock off. You can still win!</span>
+          )}
+        </div>
+      ) : null}
+
+      <section className={`lv-stage lv-stage--${status}`} key={`stage-${q.id}-${tries.length}`} aria-live="polite">
+        <div className="lv-stage__top">
+          <span style={{ visibility: sheet ? 'hidden' : 'visible' }}>
+            <Mascot size={54} mood={status === 'right' ? 'happy' : status === 'wrong' ? 'oops' : 'idle'} interactive={false} still />
+          </span>
+          {canHint ? (
+            <button type="button" className="lv-hint-btn" onClick={openHint}>
+              <Lightbulb size={18} strokeWidth={2.6} aria-hidden="true" /> Hint
+            </button>
+          ) : null}
+        </div>
+        <div className="lv-question">
+          {q.text ? <p className={q.eq ? 'lv-question__small' : 'lv-question__text'}>{q.text}</p> : null}
+          <MathVisual visual={q.visual} />
+          {shownEq ? (
+            <p className="lv-eq">{shownEq[0]}{slot}{shownEq[1]}</p>
+          ) : q.eq ? (
+            <p className="lv-eq">{q.eq}</p>
+          ) : q.input === 'pad' ? (
+            <p className="lv-eq">{slot}</p>
+          ) : null}
+        </div>
+        <p className={`lv-message ${status === 'right' ? 'lv-message--right' : ''}`}>
+          {message || (guided && status === 'idle' ? q.help.nudge : '')}
+        </p>
+      </section>
+
+      <div className="gp-numpad-wrap">
+        {q.input === 'pad' ? (
+          <ThumbNumpad onDigit={typeDigit} onBackspace={backspace} onSubmit={submit} canSubmit={typed.length > 0} />
+        ) : (
+          <div className={`lv-options ${options.length === 4 ? 'lv-options--four' : ''}`}>
+            {options.map((o) => {
+              const wasWrong = tries.includes(o.label);
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  className={`lv-option ${status === 'right' && o.value === q.answer ? 'lv-option--right' : ''}`}
+                  disabled={wasWrong}
+                  onClick={() => {
+                    if (!sheet && !leaving) answer(o.value);
+                  }}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {sheet ? (
+        <HelpSheet key={`help-${q.id}-${tries.length}`} question={q} tries={tries} afterMiss={sheet === 'miss'} onClose={() => setSheet(null)} onGotIt={gotIt} />
+      ) : null}
+
+      {leaving ? (
+        <div className="lv-sheet" role="dialog" aria-modal="true" aria-labelledby="lv-leave">
+          <div className="lv-sheet__card">
+            <h2 id="lv-leave">Take a break?</h2>
+            <p className="lv-sheet__text">Your finished rounds are saved. This round will start again next time with new questions.</p>
+            <div className="lv-sheet__actions">
+              <TactileButton fullWidth className="lv-btn" onClick={() => setLeaving(false)}>Keep playing</TactileButton>
+              <TactileButton fullWidth variant="outline-dark" onClick={onExit}>Go to the map</TactileButton>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

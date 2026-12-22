@@ -34,6 +34,21 @@ const MODE_LABELS = {
   placement: 'Warm-Up',
 };
 
+const ROUND_LABELS = {
+  learn: 'Learn',
+  reteach: 'Learn again',
+  practice: 'Net practice',
+  tuneup: 'Tune-up',
+  goal: 'Goal match',
+  innings: 'Boss innings',
+  bosstune: 'Boss practice',
+};
+
+function sessionTitle(s) {
+  if (s.mode === 'level') return `Level ${s.levelNum ?? ''} • ${ROUND_LABELS[s.round] ?? 'Round'}`;
+  return `${MODE_LABELS[s.mode] ?? s.mode} • ${MOOD_LABELS[s.mood] ?? s.mood}`;
+}
+
 /**
  * Private Coach View (1120px responsive Twilight Arcade Stickers dashboard).
  * Built for laptop check-ins while remaining cleanly responsive on tablet & phone.
@@ -44,9 +59,16 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Arcade and world map facts are stored apart, but the coach sees one list.
+  const allNemesis = useMemo(() => {
+    const arcade = profile.nemesisFacts ?? [];
+    const known = new Set(arcade.map((f) => f.factKey));
+    return [...arcade, ...(profile.levelFacts ?? []).filter((f) => !known.has(f.factKey))];
+  }, [profile.nemesisFacts, profile.levelFacts]);
+
   const topNemesis = useMemo(
-    () => getTopNemesisFacts(profile.nemesisFacts ?? [], 3),
-    [profile.nemesisFacts]
+    () => getTopNemesisFacts(allNemesis, 3),
+    [allNemesis]
   );
 
   const opTrends = useMemo(() => {
@@ -180,7 +202,7 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
           <div className="coach-section__head">
             <h2 className="coach-section__title">Top 3 Nemesis Facts</h2>
             <span className="coach-section__meta">
-              {profile.nemesisFacts?.length ?? 0} active
+              {allNemesis.length} active
             </span>
           </div>
 
@@ -276,7 +298,7 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
                   <div key={s.id} className="coach-session-item">
                     <div>
                       <div className="coach-session-mode">
-                        {MODE_LABELS[s.mode] ?? s.mode} • {MOOD_LABELS[s.mood] ?? s.mood}
+                        {sessionTitle(s)}
                       </div>
                       <div className="coach-session-meta">
                         {s.correctFirstTry}/{s.totalQuestions} first-try • {(s.avgMs / 1000).toFixed(1)}s avg

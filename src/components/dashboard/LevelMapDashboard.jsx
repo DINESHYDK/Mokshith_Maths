@@ -17,15 +17,20 @@ import {
 } from 'lucide-react';
 import {
   MOODS,
-  WORLD_1_LEVELS,
   WORLDS,
-  getLevelStatus,
-  getTotalStars,
+  WORLD_1_LEVELS,
+  getQueue,
+  getGullyStage,
+  getRecord,
+  getWorldLevelStatus,
+  getWorldStars,
+  isWorldCleared,
 } from '../../engine/index.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
 import { Mascot } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { AppFooter } from '../layout/AppFooter.jsx';
+import { roundName } from '../levels/roundNames.js';
 import './LevelMapDashboard.css';
 
 const NODE_SPACING_Y = 104;
@@ -46,16 +51,7 @@ const MOOD_ICONS = {
   turbo: Rocket,
 };
 
-const OP_LABELS = {
-  add: '+',
-  sub: '−',
-  mul: '×',
-};
-
-/**
- * Duolingo / Candy Crush style winding Level Map Dashboard (basic v1).
- * World 1: Spark Island (12 bite-sized levels) + quick arcade strip (Quick 10, Blitz, True/False).
- */
+/** World map: the World 1 path, the nine worlds still to come, and the Arcade. */
 export function LevelMapDashboard({
   profile,
   mood,
@@ -68,30 +64,29 @@ export function LevelMapDashboard({
   const player = profile.player ?? {};
   const displayName = player.nickname || player.name || 'Mokshith';
   const dailyGoal = player.dailyGoalQuestions || 20;
-  const visorColor = player.sparkyVisor || 'lime';
 
   const rank = getBrainRank(profile.brainScore);
   const RankIcon = RANK_ICONS[rank.iconKey] ?? Zap;
   const solvedToday = getSolvedToday(profile.recentSessions);
-  const totalStars = getTotalStars(profile.levelProgress);
+  const progress = profile.worldProgress;
+  const world = WORLDS[0];
+  const totalStars = getWorldStars(progress);
   const maxStars = WORLD_1_LEVELS.length * 3;
+  const cleared = isWorldCleared(progress);
 
-  // Auto-select the current active level
-  const currentLevel = useMemo(() => {
-    return (
-      WORLD_1_LEVELS.find((lvl) => getLevelStatus(lvl, profile.levelProgress) === 'current') ??
-      WORLD_1_LEVELS[WORLD_1_LEVELS.length - 1]
-    );
-  }, [profile.levelProgress]);
+  const currentLevel =
+    WORLD_1_LEVELS.find((lvl) => getWorldLevelStatus(lvl, progress) === 'current') ??
+    WORLD_1_LEVELS[WORLD_1_LEVELS.length - 1];
 
   const [selectedId, setSelectedId] = useState(currentLevel.id);
+  const selectedLevel = WORLD_1_LEVELS.find((l) => l.id === selectedId) ?? currentLevel;
+  const selectedStatus = getWorldLevelStatus(selectedLevel, progress);
+  const record = getRecord(progress, selectedLevel.id);
+  const nextRound = roundName(selectedLevel, record, getQueue(selectedLevel, record)[0]);
+  const started = record.plays > 0;
+  const goalText = selectedLevel.kind === 'boss' ? 'Goal: 36 of 45' : 'Goal: 8 of 10';
 
-  const selectedLevel =
-    WORLD_1_LEVELS.find((l) => l.id === selectedId) ?? currentLevel;
-  const selectedStatus = getLevelStatus(selectedLevel, profile.levelProgress);
-  const selectedRecord = profile.levelProgress?.[selectedLevel.id];
-
-  // Build smooth quadratic SVG path connecting all 12 node centers
+  // Build smooth quadratic SVG path connecting the node centers
   const pathData = useMemo(() => {
     const pts = WORLD_1_LEVELS.map((lvl, idx) => ({
       x: lvl.xPct,
@@ -108,10 +103,8 @@ export function LevelMapDashboard({
     return d;
   }, []);
 
-  const world = WORLDS[0];
-
   return (
-    <div className="map-page">
+    <div className="map-page" style={{ '--w': world.color, '--w-ink': world.ink }}>
       <div className="map-inner">
         {/* Top Status Pills */}
         <header className="map-status-bar">
@@ -153,7 +146,7 @@ export function LevelMapDashboard({
               </div>
               <h1 className="map-hero__title">Hey, {displayName}!</h1>
             </div>
-            <Mascot mood="idle" size={76} visorColor={visorColor} />
+            <Mascot mood="idle" size={76} stage={getGullyStage(progress)} />
           </div>
 
           <div className="map-rank">
@@ -170,98 +163,84 @@ export function LevelMapDashboard({
               <div className="map-rank__fill" style={{ width: `${rank.progressPct}%` }} />
             </div>
           </div>
-
-          <div className="map-mood-row" role="radiogroup" aria-label="Choose your vibe">
-            {Object.values(MOODS).map((m) => {
-              const MoodIcon = MOOD_ICONS[m.id] ?? Zap;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={mood === m.id}
-                  className={`map-mood-pill ${mood === m.id ? 'map-mood-pill--active' : ''}`}
-                  onClick={() => onChangeMood?.(m.id)}
-                >
-                  <MoodIcon size={14} strokeWidth={2.6} aria-hidden="true" />
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
         </section>
 
-        {/* Active Level Action Card (Inline, Zero Blocking Modal) */}
         <section className="level-banner" aria-label="Selected level">
           <div className="level-banner__info">
             <span className="level-banner__tag">
-              Level {selectedLevel.num}
-              {selectedLevel.kind === 'boss'
-                ? ' • World Boss'
-                : selectedLevel.kind === 'miniboss'
-                  ? ' • Mini-Boss'
-                  : ''}
+              {selectedLevel.kind === 'boss' ? 'Boss match' : `Level ${selectedLevel.num}`}
             </span>
             <h2 className="level-banner__title">{selectedLevel.title}</h2>
             <div className="level-banner__meta">
-              <span>{selectedLevel.count} questions</span>
-              <span>•</span>
-              <span className="level-banner__ops">
-                {selectedLevel.ops.map((op) => (
-                  <span key={op} className="op-chip">
-                    {OP_LABELS[op]}
-                  </span>
-                ))}
-              </span>
-              {selectedRecord?.stars ? (
-                <>
-                  <span>•</span>
-                  <span className="level-banner__stars">
-                    {[1, 2, 3].map((n) => (
-                      <Star
-                        key={n}
-                        size={13}
-                        strokeWidth={2.5}
-                        fill={n <= selectedRecord.stars ? '#FDE047' : 'none'}
-                        color={n <= selectedRecord.stars ? '#FDE047' : '#9AA4C4'}
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </span>
-                </>
+              <span>{selectedLevel.skillText}</span>
+              <span>{goalText}</span>
+              {record.stars ? (
+                <span className="level-banner__stars" role="img" aria-label={`${record.stars} of 3 stars`}>
+                  {[1, 2, 3].map((n) => (
+                    <Star
+                      key={n}
+                      size={16}
+                      strokeWidth={2.5}
+                      fill={n <= record.stars ? '#FDE047' : 'none'}
+                      color={n <= record.stars ? '#FDE047' : '#9AA4C4'}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </span>
               ) : null}
+              {record.speedTrophy ? <span>Speed Trophy won</span> : null}
             </div>
           </div>
 
           <TactileButton
-            variant="lime"
+            className="level-banner__play"
             size="lg"
             fullWidth
             disabled={selectedStatus === 'locked'}
-            onClick={() => onPlayLevel?.(selectedLevel)}
+            onClick={() => onPlayLevel?.(selectedLevel, 'next')}
           >
             {selectedStatus === 'locked' ? (
               <>
                 <Lock size={17} strokeWidth={2.6} aria-hidden="true" />
-                Finish Level {selectedLevel.num - 1} First
+                Finish Level {selectedLevel.num - 1} first
               </>
             ) : (
               <>
                 <Play size={18} strokeWidth={2.75} fill="currentColor" aria-hidden="true" />
-                {selectedStatus === 'completed'
-                  ? `Replay Level ${selectedLevel.num}`
-                  : `Play Level ${selectedLevel.num}!`}
+                {selectedStatus === 'completed' && !record.queue?.length
+                  ? record.stars < 3
+                    ? 'Play for more stars'
+                    : 'Play again'
+                  : started
+                    ? `Continue: ${nextRound}`
+                    : 'Play'}
               </>
             )}
           </TactileButton>
+
+          {selectedStatus !== 'locked' && selectedLevel.kind !== 'boss' && (started || record.stars > 0) ? (
+            <div className="level-banner__extra">
+              <button type="button" onClick={() => onPlayLevel?.(selectedLevel, 'trick')}>See the trick</button>
+              {record.stars > 0 ? (
+                <button type="button" onClick={() => onPlayLevel?.(selectedLevel, 'practice')}>Net practice</button>
+              ) : null}
+            </div>
+          ) : null}
         </section>
 
-        {/* Winding Candy Crush / Duolingo Level Path */}
-        <section className="map-path-card" aria-label="World 1: Spark Island Level Path">
+        {/* Level path */}
+        <section className="map-path-card" aria-label="World 1 levels">
           <div className="map-path-card__head">
-            <h2>{world.title}</h2>
-            <span>{world.subtitle}</span>
+            <h2>World 1: {world.title}</h2>
+            <span>{cleared ? 'You cleared this world!' : world.topic}</span>
           </div>
+
+          <svg className="map-scene" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <circle cx="425" cy="34" r="24" fill="#FDE047" />
+            <path d="M0 120V66h70V44l34-22 34 22v40h54V52h84v36h60V58l40-24 40 24v34h64V64h100v56z" fill="var(--w)" opacity="0.22" />
+            <path d="M0 120V98h600v22z" fill="var(--w)" opacity="0.4" />
+            <path d="M282 98V56M300 98V56M318 98V56M279 54h42" stroke="#FFF7DF" strokeWidth="5" strokeLinecap="round" />
+          </svg>
 
           <div className="map-path" style={{ height: `${MAP_HEIGHT}px` }}>
             <svg
@@ -273,7 +252,8 @@ export function LevelMapDashboard({
               <path
                 d={pathData}
                 fill="none"
-                stroke="rgba(216, 180, 254, 0.25)"
+                stroke="var(--w)"
+                strokeOpacity="0.45"
                 strokeWidth="3.2"
                 strokeDasharray="6 7"
                 strokeLinecap="round"
@@ -282,11 +262,10 @@ export function LevelMapDashboard({
             </svg>
 
             {WORLD_1_LEVELS.map((lvl, idx) => {
-              const status = getLevelStatus(lvl, profile.levelProgress);
-              const record = profile.levelProgress?.[lvl.id];
+              const status = getWorldLevelStatus(lvl, progress);
+              const levelRecord = getRecord(progress, lvl.id);
               const isSelected = selectedLevel.id === lvl.id;
               const isBoss = lvl.kind === 'boss';
-              const isMini = lvl.kind === 'miniboss';
               const topPx = NODE_TOP_PAD + idx * NODE_SPACING_Y;
 
               return (
@@ -302,7 +281,7 @@ export function LevelMapDashboard({
                       }`}
                       aria-hidden="true"
                     >
-                      <Mascot mood="idle" size={50} visorColor={visorColor} interactive={false} />
+                      <Mascot mood="idle" size={50} interactive={false} />
                     </div>
                   ) : null}
 
@@ -312,7 +291,6 @@ export function LevelMapDashboard({
                       'map-node',
                       `map-node--${status}`,
                       isBoss ? 'map-node--boss' : '',
-                      isMini ? 'map-node--miniboss' : '',
                       isSelected ? 'map-node--selected' : '',
                     ]
                       .filter(Boolean)
@@ -324,8 +302,6 @@ export function LevelMapDashboard({
                       <Lock size={22} strokeWidth={2.5} aria-hidden="true" />
                     ) : isBoss ? (
                       <Crown size={26} strokeWidth={2.6} aria-hidden="true" />
-                    ) : isMini ? (
-                      <Shield size={24} strokeWidth={2.6} aria-hidden="true" />
                     ) : (
                       <span>{lvl.num}</span>
                     )}
@@ -334,14 +310,14 @@ export function LevelMapDashboard({
                   <span className="map-node__label">{lvl.title}</span>
 
                   {status === 'completed' ? (
-                    <span className="map-node__stars" aria-label={`${record?.stars ?? 0} of 3 stars`}>
+                    <span className="map-node__stars" aria-label={`${levelRecord.stars} of 3 stars`}>
                       {[1, 2, 3].map((s) => (
                         <Star
                           key={s}
                           size={12}
                           strokeWidth={2.4}
-                          fill={s <= (record?.stars ?? 0) ? '#FDE047' : 'none'}
-                          color={s <= (record?.stars ?? 0) ? '#FDE047' : '#9AA4C4'}
+                          fill={s <= levelRecord.stars ? '#FDE047' : 'none'}
+                          color={s <= levelRecord.stars ? '#FDE047' : '#9AA4C4'}
                           aria-hidden="true"
                         />
                       ))}
@@ -353,7 +329,43 @@ export function LevelMapDashboard({
           </div>
         </section>
 
-        {/* Quick Arcade Modes Strip */}
+        {/* Worlds still to come, each with its own theme color */}
+        <section className="map-worlds" aria-labelledby="map-worlds-title">
+          <h2 id="map-worlds-title" className="map-section-title">Next worlds</h2>
+          <ol className="map-worlds__list">
+            {WORLDS.slice(1).map((w) => (
+              <li key={w.id} style={{ '--w': w.color, '--w-ink': w.ink }}>
+                <b>{w.num}</b>
+                <span>
+                  <strong>{w.title}</strong>
+                  <small>{w.num === 2 && cleared ? 'Coming soon!' : w.topic}</small>
+                </span>
+                <Lock size={16} strokeWidth={2.5} aria-label="Locked" />
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <h2 className="map-section-title">Arcade</h2>
+        <div className="map-mood-row" role="radiogroup" aria-label="Choose your vibe">
+          {Object.values(MOODS).map((m) => {
+            const MoodIcon = MOOD_ICONS[m.id] ?? Zap;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="radio"
+                aria-checked={mood === m.id}
+                className={`map-mood-pill ${mood === m.id ? 'map-mood-pill--active' : ''}`}
+                onClick={() => onChangeMood?.(m.id)}
+              >
+                <MoodIcon size={14} strokeWidth={2.6} aria-hidden="true" />
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+
         <section className="map-arcade" aria-label="Extra arcade modes">
           <button
             type="button"
