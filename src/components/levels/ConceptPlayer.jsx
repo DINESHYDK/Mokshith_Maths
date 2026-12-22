@@ -67,7 +67,7 @@ export function ConceptPlayer({ pages, finishLabel, soundEnabled, onFinish, onCl
           disabled={waiting}
           onClick={() => (isLast ? onFinish() : setIndex((i) => i + 1))}
         >
-          {waiting ? 'Your turn!' : isLast ? finishLabel : 'Next'}
+          {waiting ? 'Do the task above' : isLast ? finishLabel : 'Next'}
           {waiting ? null : <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />}
         </TactileButton>
       </div>

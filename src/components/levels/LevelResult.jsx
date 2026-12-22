@@ -37,7 +37,7 @@ function wording(o, level, world) {
     case 'bossLost':
       return { title: 'What a match!', text: 'Captain Carry just held on. Practise the tricky parts, then play again.' };
     case 'close':
-      return { title: 'So close!', text: 'A quick tune-up with 5 questions, then try the goal again.' };
+      return { title: 'So close!', text: 'A quick practice with 5 questions, then try the goal again.' };
     default:
       return { title: "Let's try another way", text: 'Gully has a different trick for this one.' };
   }
@@ -57,7 +57,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPr
 
   const { title, text } = wording(o, level, nextLevel);
   const scored = o.kind !== 'learn' && o.kind !== 'reteach';
-  const goalLine = o.type === 'close' || o.type === 'anotherWay' ? 'The goal is 8.' : o.type === 'bossLost' ? 'The goal is 36.' : '';
+  const goalLine = o.type === 'close' || o.type === 'anotherWay' ? 'The goal is 8 of 10.' : o.type === 'bossLost' ? 'The goal is 36 of 45.' : '';
   const nextKind = getQueue(level, record)[0];
 
   return (
@@ -79,7 +79,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPr
           </p>
         ) : null}
         {o.brainScoreDelta > 0 ? <p className="lv-result__brain">Brain Score +{o.brainScoreDelta}</p> : null}
-        {o.defeated?.length ? <p className="lv-result__extra">Nemesis defeated: {o.defeated[0].replace('-', '−')}</p> : null}
+        {o.defeated?.length ? <p className="lv-result__extra">Tricky sum beaten: {o.defeated[0].replace('-', '−')}</p> : null}
         {o.suggestHelp ? (
           <p className="lv-result__extra">
             <HandHelping size={20} strokeWidth={2.5} aria-hidden="true" />

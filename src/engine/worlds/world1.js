@@ -14,8 +14,8 @@ export const WORLD_1_LEVELS = [
   { id: 'gully-4', num: 4, title: 'Number Houses', skillText: 'Hundreds, tens and ones', rounds: SHORT, xPct: 27 },
   { id: 'gully-5', num: 5, title: 'Quick Singles', skillText: 'Add or take away a single digit', rounds: SHORT, xPct: 46 },
   { id: 'gully-6', num: 6, title: 'Big Partnership', skillText: 'Add two 2-digit numbers', rounds: LONG, xPct: 73 },
-  { id: 'gully-7', num: 7, title: 'Run Chase', skillText: 'Subtract 2-digit numbers', rounds: LONG, xPct: 54 },
-  { id: 'gully-8', num: 8, title: 'Hundred Club', skillText: 'Add and subtract 3-digit numbers', rounds: LONG, xPct: 27 },
+  { id: 'gully-7', num: 7, title: 'Run Chase', skillText: 'Take away 2-digit numbers', rounds: LONG, xPct: 54 },
+  { id: 'gully-8', num: 8, title: 'Hundred Club', skillText: 'Add and take away 3-digit numbers', rounds: LONG, xPct: 27 },
   { id: 'gully-9', num: 9, title: 'Mixed Nets', skillText: 'A mix of everything so far', kind: 'mixed', rounds: ['practice', 'practice', 'practice', 'goal'], xPct: 46 },
   { id: 'gully-10', num: 10, title: 'Captain Carry', skillText: 'The boss match', kind: 'boss', rounds: ['innings', 'innings', 'innings'], xPct: 50 },
 ];
@@ -205,7 +205,7 @@ function arithmeticHelp(skill, op, a, b) {
   if (skill === 1) {
     const counted = Array.from({ length: small }, (_, i) => big + i + 1).join(', ');
     return {
-      nudge: `Start from the bigger number, ${big}. Now count on ${small} more.`,
+      nudge: a === b ? `Both numbers are ${a}. Start at ${a} and count on ${b} more.` : `Start from the bigger number, ${big}. Now count on ${small} more.`,
       picture: { type: 'balls', groups: [a, b] },
       working: `Say ${big}. Then count on: ${counted}. So ${a} + ${b} = ${answer}.`,
       explain: `Put out ${a} coins, then ${b} more. Start at ${big} and count the other coins out loud.`,
@@ -243,10 +243,12 @@ function arithmeticHelp(skill, op, a, b) {
     const stops = crosses ? [a, ten, answer] : [a, answer];
     const sign = op === 'add' ? '+' : '−';
     const jumps = gaps(stops);
+    let nudge = 'You can stay in the same ten. Just change the ones.';
+    if (crosses) nudge = `Jump from ${a} to ${ten} first. How much of the ${b} is left after that?`;
+    else if (op === 'add' && answer % 10 === 0) nudge = `Look at the ones: ${ones} + ${b}. They fill a whole ten!`;
+    else if (op === 'sub' && ones === 0) nudge = `There are no loose ones in ${a}. Open up one ten. What is 10 − ${b}?`;
     return {
-      nudge: crosses
-        ? `Jump from ${a} to ${ten} first. How much of the ${b} is left after that?`
-        : 'You can stay in the same ten. Just change the ones.',
+      nudge,
       picture: line(stops, sign, true),
       working: crosses
         ? `${a} ${sign} ${jumps[0]} = ${ten}. Then ${ten} ${sign} ${jumps[1]} = ${answer}.`
@@ -273,12 +275,18 @@ function arithmeticHelp(skill, op, a, b) {
       explain: `Draw a line from ${b} to ${a}. Make easy jumps: ${stops.join(', then ')}. Add up the jumps.`,
     };
   }
-  const h = (n) => n - (n % 100);
-  const t = (n) => (n % 100) - (n % 10);
+  const columns = [];
+  let carry = 0;
+  for (const [place, name, next] of [[1, 'Ones', 'ten'], [10, 'Tens', 'hundred'], [100, 'Hundreds', null]]) {
+    const sum = digit(a, place) + digit(b, place) + carry;
+    const carries = next && sum > 9;
+    columns.push(`${name}: ${digit(a, place)} + ${digit(b, place)}${carry ? ' + 1 carried' : ''} = ${sum}.${carries ? ` Write ${sum - 10}, carry 1 ${next}.` : ''}`);
+    carry = carries ? 1 : 0;
+  }
   return {
     nudge: 'Work from the ones, then the tens, then the hundreds. Did anything carry over?',
     picture: { type: 'column', a, b, op, show: 0 },
-    working: `Ones: ${a % 10} + ${b % 10} = ${(a % 10) + (b % 10)}. Tens: ${t(a)} + ${t(b)} = ${t(a) + t(b)}. Hundreds: ${h(a)} + ${h(b)} = ${h(a) + h(b)}. Altogether that is ${answer}.`,
+    working: `${columns.join(' ')} The answer is ${answer}.`,
     explain: `Write ${a} above ${b} with the digits lined up. Add the ones first. If they make 10 or more, carry 1 to the tens.`,
   };
 }
@@ -291,7 +299,7 @@ function missingHelp(op, a, b) {
     nudge: `How far is it from ${lo} to ${hi}? Count up in easy jumps.`,
     picture: line(stops, '+', false),
     working: `${countUpText(stops)} The missing number is ${b}.`,
-    explain: `Cover the missing number. Start at ${lo} and count up to ${hi} on your fingers or a line. The distance is the answer.`,
+    explain: `Cover the missing number. Start at ${lo} and jump up to ${hi} on a number line. Add up the jumps.`,
   };
 }
 
@@ -327,7 +335,7 @@ function placeQuestion(fact, format, difficulty, rng) {
     const right = rng() < 0.5;
     const shown = right ? place : pick(rng, [1, 10, 100].filter((p) => p !== place));
     return {
-      text: `In ${n}, the ${d} is worth ${d * shown}.`,
+      text: `Gully says: in ${n}, the ${d} is worth ${d * shown}. Is she right?`,
       input: 'truefalse',
       answer: right ? 'yes' : 'no',
       help: { ...help, working: worth },
@@ -354,7 +362,8 @@ function placeQuestion(fact, format, difficulty, rng) {
         const count = digit(n, p);
         return `${count} ${count === 1 ? names[p].replace(/^(boxe|bag|loose ball)s/, (w) => ({ boxes: 'box', bags: 'bag' })[w] ?? 'loose ball') : names[p]}`;
       });
-    return { text: `Gully has ${things.join(', ')}. How many balls is that?`, input: 'pad', answer: String(n), help };
+    const listed = things.length > 1 ? `${things.slice(0, -1).join(', ')} and ${things[things.length - 1]}` : things[0];
+    return { text: `Gully has ${listed}. How many balls is that?`, input: 'pad', answer: String(n), help };
   }
   if (rng() < 0.3) {
     return {
@@ -389,7 +398,7 @@ function arithmeticQuestion(fact, format, rng) {
       ...base,
       eq: null,
       text: pick(rng, STORIES[op])(a, b),
-      help: { ...help, nudge: `${op === 'add' ? 'Joining together means add.' : 'You need the difference, so take away.'} Try ${eq}. ${help.nudge}` },
+      help: { ...help, nudge: `${op === 'add' ? 'Joining together means add.' : 'Finding how many are left, or still needed, means take away.'} Try ${eq}. ${help.nudge}` },
     };
   }
   if (format === 'picture') {

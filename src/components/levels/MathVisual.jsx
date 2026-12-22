@@ -104,7 +104,7 @@ export function BlockSet({ n, counts = false }) {
 function Blocks({ numbers, counts }) {
   // Without counts this can be the question itself, so describe the blocks, not the number.
   const describe = (n) =>
-    PLACES.map((p) => [Math.floor(n / p.value) % 10, p.name]).filter(([c]) => c).map(([c, name]) => `${c} ${name}`).join(', ');
+    PLACES.map((p) => [Math.floor(n / p.value) % 10, p]).filter(([c]) => c).map(([c, p]) => `${c} ${c === 1 ? p.one : p.name}`).join(', ');
   return (
     <div className="mv-blockrows" role="img" aria-label={`Blocks: ${numbers.map(describe).join(' and ')}`}>
       {numbers.map((n, i) => (

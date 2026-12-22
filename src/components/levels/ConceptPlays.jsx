@@ -125,7 +125,7 @@ function TakePlay({ total, remove, onDone, onTap }) {
             type="button"
             className={`play-ball ${gone.includes(i) ? 'play-ball--gone' : ''}`}
             disabled={finished || gone.includes(i)}
-            aria-label="Take this ball away"
+            aria-label={gone.includes(i) ? 'Ball taken' : 'Take this ball away'}
             onClick={() => {
               onTap?.();
               setGone((g) => (g.includes(i) || g.length >= remove ? g : [...g, i]));

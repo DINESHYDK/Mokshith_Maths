@@ -1,13 +1,14 @@
 # Tasks for Gemini Helium
 
-**You are the helper.** Read `AGENTS.md` section 6 first. Do every task marked `READY`, top to bottom. If you can run subagents, H-02, H-03 and H-04 can run at the same time.
+**You are the helper.** Read `AGENTS.md` section 6 first. Do every task marked `READY` or `REDO`, top to bottom. If you can run subagents, H-02 and H-03 can run at the same time.
 
 | Task | What | Status |
 | --- | --- | --- |
 | H-01 | Three Baby Gully images | READY |
-| H-02 | Play World 1 and report problems | READY |
+| H-02 | Play World 1 from Level 6 and report problems | REDO |
 | H-03 | Research for World 2, times tables | READY |
-| H-04 | Check that every word is easy to read | READY |
+| H-04 | Check that every word is easy to read | DONE |
+| H-05 | Sleeping Gully image | READY |
 
 Status: `READY` (do it), `REVIEW` (Claude is checking), `DONE`, `REDO` (see the note under the task). Only Claude changes it.
 
@@ -77,10 +78,15 @@ Square 1:1 image, one character only, nothing cut off. Plain flat #161926 navy b
 
 ## H-02: Play World 1 and report problems
 
+**REDO note:** Levels 1 to 5 are done and their problems are fixed, so do not repeat them. Still needed: one practice round each in Levels 6, 7, 8 and 9, the whole boss, the three arcade modes, and the main screens at 360 x 640. Write a new report, `H-02b.md`.
+- If you cannot run the jump-ahead code, say so and stop at that point. Do not guess.
+- Move the mouse off a button before judging its colour.
+- Before you report a duplicate or missing object, count the objects before and after.
+
 **Why:** Claude's automated tests ran with animations off. Nobody has watched the game move yet.
 
 **Set up**
-1. Run `npm run dev -- --port 5188 --strictPort` and open `http://localhost:5188`. Use only this port, so the player's real progress is not touched.
+1. Run `npx vite --port 5188 --strictPort` and open `http://localhost:5188`. Use only this port, so the player's real progress is not touched.
 2. Use a phone-size screen, 390 x 844, with touch. Repeat the main screens at 360 x 640.
 3. Keep animations on (reduced motion off).
 4. First visit: go through the welcome questions using the made-up name "Test".
@@ -161,3 +167,23 @@ List only real problems. Do not rewrite lines that are already fine.
 ## Finished tasks
 
 None yet.
+
+---
+
+## H-05: Sleeping Gully image
+
+**Why:** the new welcome screen starts with Gully asleep. He taps her until she wakes up.
+
+**Steps:** attach `art/gully/stage-01/idle.png` as the reference. Save to `art/gully/drafts/stage-01/sleep.png`, at least 1024 x 1024. Compare it with the reference and redo it up to 3 times if a check fails. The rules in H-01 about having no image tool apply here too.
+
+```text
+Use the attached character exactly. Keep the same face, pale lime colour, fluff, curl, cream seams, peach cheeks, white mitten gloves, lighting, camera angle, body size and body position. Change only the expression and the gloves.
+
+Pose: fast asleep. Both eyes are fully closed, each shown as one soft, downward-curving line with tiny lashes, in exactly the same place as her open eyes. No white of the eye or pupil is visible. Her brows are relaxed. She has a tiny, peaceful, closed-mouth smile. Both mittens rest low at her sides, relaxed. She looks cosy, warm and safe, not sad, sick or unconscious.
+
+Do not add Z letters, a blanket, a pillow, a nightcap, a moon, stars or drool.
+
+Square 1:1 image, one character only, nothing cut off. Plain flat #161926 navy background. No floor, shadow, glow, text, logo, watermark or extra objects.
+```
+
+**Checks to report:** both eyes fully closed; same colour, size and position as the reference; no extra objects; nothing cut off.

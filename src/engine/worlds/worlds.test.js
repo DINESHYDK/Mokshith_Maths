@@ -4,6 +4,7 @@ import {
   getBossRun, getGullyStage,
   getQueue, getRecord, getWorldLevelStatus, inningsTimeMs, measurePace, planBoss, starsFor,
 } from '../index.js';
+import { makeQuestion } from './world1.js';
 
 function seeded(seed) {
   let s = seed >>> 0;
@@ -107,6 +108,25 @@ describe('World 1 questions', () => {
         }
       }
     }
+  });
+
+  it('only says "stay in the same ten" when the answer does', () => {
+    const nudge = (op, a, b) => makeQuestion({ skill: 5, fact: { skill: 5, op, a, b }, rng: seeded(1) }).help.nudge;
+    expect(nudge('add', 42, 5)).toMatch(/same ten/);
+    expect(nudge('sub', 47, 5)).toMatch(/same ten/);
+    for (const args of [['add', 48, 2], ['sub', 30, 1], ['add', 46, 7], ['sub', 52, 8]]) {
+      expect(nudge(...args), args.join(' ')).not.toMatch(/same ten/);
+    }
+  });
+
+  it('shows the carrying in the written working', () => {
+    const { help } = makeQuestion({ skill: 8, fact: { skill: 8, op: 'add', a: 346, b: 278 } });
+    expect(help.working).toBe('Ones: 6 + 8 = 14. Write 4, carry 1 ten. Tens: 4 + 7 + 1 carried = 12. Write 2, carry 1 hundred. Hundreds: 3 + 2 + 1 carried = 6. The answer is 624.');
+  });
+
+  it('mixes the question types in Level 4 Learn', () => {
+    const formats = generateRound({ level: WORLD_1_LEVELS[3], kind: 'learn', rng: seeded(3) }).map((q) => q.format);
+    expect(new Set(formats).size).toBeGreaterThan(3);
   });
 
   it('counts up using friendly stops', () => {

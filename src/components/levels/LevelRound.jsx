@@ -40,7 +40,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
   const lockRef = useRef(false);
   const typedRef = useRef('');
   const triesRef = useRef([]);
-  const assistedRef = useRef(false);
+  const assistedRef = useRef(null); // null | 'hint' | 'helped'
   const activeMsRef = useRef(0);
   const usedMsRef = useRef(0);
   const resultsRef = useRef([]);
@@ -91,7 +91,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
     }
     typedRef.current = '';
     triesRef.current = [];
-    assistedRef.current = false;
+    assistedRef.current = null;
     activeMsRef.current = 0;
     setTyped('');
     setTries([]);
@@ -109,6 +109,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
 
       if (value === q.answer) {
         const firstTry = triesRef.current.length === 0 && !assistedRef.current;
+        const hintOnly = triesRef.current.length === 0 && assistedRef.current === 'hint';
         runRef.current = firstTry ? runRef.current + 1 : 0;
         // The effect cleanup adds the last slice of time, so read it once the pause lands.
         setStatus('right');
@@ -118,7 +119,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
         timerRef.current = setTimeout(() => {
           resultsRef.current = [
             ...resultsRef.current,
-            { skill: q.skill, fact: q.fact, factKey: q.factKey, correctFirstTry: firstTry, responseMs: Math.round(activeMsRef.current) },
+            { skill: q.skill, fact: q.fact, factKey: q.factKey, correctFirstTry: firstTry, hintOnly, responseMs: Math.round(activeMsRef.current) },
           ];
           nextQuestion();
         }, 850);
@@ -180,7 +181,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
 
   const openHint = () => {
     if (lockRef.current) return;
-    assistedRef.current = true;
+    assistedRef.current ??= 'hint';
     setSheet('hint');
   };
 
@@ -189,7 +190,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
     const exclude = new Set(list.map((item) => item.factKey));
     const fresh = makeQuestion({ skill: q.skill, format: q.format, difficulty: q.difficulty, exclude, id: `${q.id}-again` });
     setList((items) => items.map((item, i) => (i === index ? fresh : item)));
-    assistedRef.current = true;
+    assistedRef.current = 'helped';
     setHelped(true);
     // A new question starts clean, or an old wrong answer could block the right choice.
     triesRef.current = [];

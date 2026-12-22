@@ -21,7 +21,7 @@ export const CONCEPTS = {
       { title: 'Your trick', text: 'Ready to try it?', visual: steps('Find the bigger number', 'Say it in your head', 'Count on the smaller number') },
     ],
     again: [
-      { title: 'Use a number line', text: 'Let us do 6 + 3. Stand on 6 and hop 3 times.', play: hop([6, 7, 8, 9]), done: '6 + 3 = 9.' },
+      { title: 'Use a number line', text: 'Now 6 + 3. Stand on 6 and hop 3 times.', play: hop([6, 7, 8, 9]), done: '6 + 3 = 9.' },
       { title: 'Watch the first hop', text: 'Do not count the 6 again. The first hop lands on 7.', visual: line([6, 7, 8, 9]) },
     ],
   },
@@ -57,15 +57,15 @@ export const CONCEPTS = {
   },
   4: {
     first: [
-      { title: 'Digits live in houses', text: 'In 347 the 3 is in the hundreds house, the 4 is in the tens house and the 7 is in the ones house.', visual: { type: 'houses', n: 347 } },
+      { title: 'Digits live in houses', text: 'Look at 347. The 3 lives in hundreds. The 4 lives in tens. The 7 lives in ones.', visual: { type: 'houses', n: 347 } },
       { title: 'What are they worth?', text: 'The 3 is worth 300. The 4 is worth 40. The 7 is worth 7.', visual: { type: 'blocks', numbers: [347], counts: true } },
-      { title: 'Build 235', text: 'Tap the blocks until you make 235.', play: { type: 'build', target: 235 }, done: '200 + 30 + 5 = 235. Well built!' },
+      { title: 'Build 235', text: 'Tap +100, +10 and +1 until you make 235.', play: { type: 'build', target: 235 }, done: '200 + 30 + 5 = 235. Well built!' },
       { title: 'Zero keeps the house', text: '608 has no tens. The 0 stays there, or the number would turn into 68!', visual: { type: 'houses', n: 608 } },
       { title: 'Your trick', text: 'Say the house, then say the worth.', visual: steps('Find the digit', 'Name its house', 'Say what it is worth') },
     ],
     again: [
       { title: 'Think of money', text: 'A big square is ₹100. A stick is ₹10. A small dot is ₹1. This is ₹253.', visual: { type: 'blocks', numbers: [253], counts: true } },
-      { title: 'Build 304', text: 'Which block will you not need?', play: { type: 'build', target: 304 }, done: 'No tens needed. 300 + 4 = 304.' },
+      { title: 'Build 304', text: 'Tap to make 304. One button is not needed. Which one?', play: { type: 'build', target: 304 }, done: 'No tens needed. 300 + 4 = 304.' },
     ],
   },
   5: {
@@ -86,7 +86,7 @@ export const CONCEPTS = {
       { title: 'Join them', text: '3 tens and 7 ones. So 23 + 14 = 37.', visual: { type: 'blocks', numbers: [37], counts: true } },
       { title: 'Now 38 + 25', text: 'That is 5 tens and 13 ones. 13 ones is too many for one house!', visual: { type: 'blocks', numbers: [38, 25] } },
       { title: 'Swap ten ones for a ten', text: 'Tap 10 ones. They will turn into 1 ten.', play: { type: 'trade', tens: 5, ones: 13 }, done: '6 tens and 3 ones. So 38 + 25 = 63.' },
-      { title: 'Your trick', text: 'That swap is called carrying.', visual: steps('Add the tens', 'Add the ones', 'Join them, and swap if you have 10 ones') },
+      { title: 'Your trick', text: 'That swap is called carrying.', visual: steps('Add the tens', 'Add the ones', 'Join them. Swap if you have 10 or more ones') },
     ],
     again: [
       { title: 'Make it friendly', text: '38 is nearly 40. So do 40 + 25 = 65.', visual: line([25, 65]) },
@@ -108,9 +108,9 @@ export const CONCEPTS = {
   },
   8: {
     first: [
-      { title: 'Line them up', text: 'For 346 + 278, put ones under ones, tens under tens and hundreds under hundreds.', visual: { type: 'column', a: 346, b: 278, op: 'add', show: 0 } },
+      { title: 'Line them up', text: 'This is 346 + 278. Put ones under ones, tens under tens and hundreds under hundreds.', visual: { type: 'column', a: 346, b: 278, op: 'add', show: 0 } },
       { title: 'Ones first', text: '6 + 8 = 14. Write 4 and carry 1 ten.', visual: { type: 'column', a: 346, b: 278, op: 'add', show: 1 } },
-      { title: 'Then the tens', text: '4 + 7 and the 1 you carried make 12. Write 2 and carry 1 hundred.', visual: { type: 'column', a: 346, b: 278, op: 'add', show: 2 } },
+      { title: 'Then the tens', text: '4 tens, 7 tens and the 1 you carried make 12 tens. Write 2. Carry 1 hundred.', visual: { type: 'column', a: 346, b: 278, op: 'add', show: 2 } },
       { title: 'Then the hundreds', text: '3 + 2 and the 1 you carried make 6. So 346 + 278 = 624.', visual: { type: 'column', a: 346, b: 278, op: 'add', show: 3 } },
       { title: 'Taking away: 503 − 186', text: 'Count up from 186 with friendly stops.', play: hop([186, 190, 200, 500, 503]), done: '4 + 10 + 300 + 3 = 317. So 503 − 186 = 317.' },
       { title: 'Your two tricks', text: 'Pick the one that suits the sign.', visual: steps('Adding: ones, tens, hundreds', 'Taking away: count up from the smaller number') },
@@ -123,7 +123,7 @@ export const CONCEPTS = {
   9: {
     first: [
       { title: 'All your tricks together', text: 'Every question here is one you have learned. Look at the sign first.', visual: steps('+ means join', '− means take away') },
-      { title: 'Pick a trick', text: 'You choose what works best for you.', visual: steps('Small sums: make ten', 'Big sums: tens, then ones', 'Big take aways: count up') },
+      { title: 'Pick a trick', text: 'You choose what works best for you.', visual: steps('Small sums: make ten', 'Big sums: tens, then ones', 'Taking away big numbers: count up') },
     ],
     again: [
       { title: 'Slow down and sort', text: 'Before you start, ask yourself two things.', visual: steps('What is the sign?', 'Which trick fits these numbers?') },
@@ -132,11 +132,11 @@ export const CONCEPTS = {
   10: {
     first: [
       { title: 'Captain Carry is waiting!', text: 'The match has 3 innings with 15 questions each. You can rest between them.', visual: steps('Innings 1: 15 questions', 'Innings 2: 15 questions', 'Innings 3: 15 questions') },
-      { title: 'How to win', text: 'Get 36 of the 45 right on the first try. You will see more of the skills that need practice.', visual: { type: 'big', value: '36', label: 'out of 45 to win' } },
+      { title: 'How to win', text: 'Get 36 of the 45 right on the first try. Tricky skills will come up more often.', visual: { type: 'big', value: '36', label: 'out of 45 to win' } },
       { title: 'The clock is a bonus', text: 'Beat it to earn the Speed Trophy. If it runs out, just keep playing. You can still win!', visual: { type: 'big', value: '🏆', label: 'Speed Trophy' } },
     ],
     again: [
-      { title: 'Team talk', text: 'Let us practise the parts that were tricky, then play again.', visual: steps('Practise 10 questions', 'Start a fresh match') },
+      { title: 'Team talk', text: 'Practise the tricky parts first. Then play again.', visual: steps('Practise 10 questions', 'Start a fresh match') },
     ],
   },
 };

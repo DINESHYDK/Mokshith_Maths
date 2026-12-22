@@ -38,7 +38,7 @@ const ROUND_LABELS = {
   learn: 'Learn',
   reteach: 'Learn again',
   practice: 'Net practice',
-  tuneup: 'Tune-up',
+  tuneup: 'Quick practice',
   goal: 'Goal match',
   innings: 'Boss innings',
   bosstune: 'Boss practice',

@@ -138,6 +138,15 @@ describe('Cloud-ready profile store updaters', () => {
     expect(profile.levelFacts[0]).toMatchObject({ factKey: 'add:1+1', skill: 1, misses: 1, slowHits: 0 });
     expect(profile.streak.current).toBe(1);
 
+    // Right after a hint: not a first try, but never listed as a miss.
+    const hinted = applyLevelRoundToProfile(start, {
+      level: WORLD_1_LEVELS[0],
+      kind: 'goal',
+      results: results.map((r, i) => (i === 0 ? { ...r, hintOnly: true } : r)),
+    });
+    expect(hinted.profile.levelFacts).toEqual([]);
+    expect(hinted.outcome.correct).toBe(9);
+
     const allWrong = applyLevelRoundToProfile(profile, {
       level: WORLD_1_LEVELS[1],
       kind: 'practice',

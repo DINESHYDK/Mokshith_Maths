@@ -11,6 +11,12 @@
   border-color: var(--border-sticker);
 }
 
+@media (hover: hover) {
+  .tactile-btn.lv-btn:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--w) 88%, white);
+  }
+}
+
 .tactile-btn.lv-btn:disabled {
   background-color: var(--surface-tile);
   color: var(--text-secondary);
@@ -179,16 +185,17 @@
 .mv-blocks__pile--o { grid-template-columns: repeat(3, auto); }
 .mv-block { display: block; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.45); }
 
+/* A 100 is ten 10s side by side, so it is as tall as a 10 and much wider. */
 .mv-block--h {
-  width: 32px;
-  height: 32px;
+  width: 46px;
+  height: 46px;
   background-color: var(--accent-peach);
   background-image: linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.2) 1px, transparent 1px);
-  background-size: 6px 6px;
+  background-size: 10% 10%;
 }
 
-.mv-block--t { width: 10px; height: 58px; background: repeating-linear-gradient(var(--accent-sky) 0 5px, #4aa8d6 5px 6px); }
-.mv-block--o { width: 14px; height: 14px; background: var(--accent-lime); }
+.mv-block--t { width: 8px; height: 46px; background: repeating-linear-gradient(var(--accent-sky) 0 calc(10% - 1px), #4aa8d6 calc(10% - 1px) 10%); }
+.mv-block--o { width: 12px; height: 12px; background: var(--accent-lime); }
 .mv-block--new { animation: lvPop 400ms var(--ease-bounce); outline: 3px solid var(--w); }
 
 .mv-houses { display: flex; gap: 10px; }
@@ -496,6 +503,9 @@
   .lv-question__text { font-size: 1.1rem; }
   .lv-stage .mv-ball { width: 22px; height: 22px; }
   .lv-stage .mv-ball--crossed::after { inset: 7px -4px; }
+  .lv-stage .mv-block--h { width: 30px; height: 30px; }
+  .lv-stage .mv-block--t { height: 30px; }
+  .lv-stage .mv-block--o { width: 9px; height: 9px; }
   .lv-message { min-height: 1.6em; }
   .lv-concept { padding-top: 14px; }
   .lv-concept h1 { font-size: 1.4rem; }
@@ -515,9 +525,9 @@
   .lv-stage .mv-ball--crossed::after { inset: 5px -4px; }
   .lv-question { gap: 4px; }
   .lv-question__text { font-size: 1rem; line-height: 1.25; }
-  .lv-stage .mv-block--h { width: 20px; height: 20px; }
-  .lv-stage .mv-block--t { width: 7px; height: 40px; }
-  .lv-stage .mv-block--o { width: 10px; height: 10px; }
+  .lv-stage .mv-block--h { width: 22px; height: 22px; }
+  .lv-stage .mv-block--t { width: 6px; height: 22px; }
+  .lv-stage .mv-block--o { width: 7px; height: 7px; }
   .lv-stage .mv-blocks { gap: 12px; }
   .mv-houses { gap: 2px; }
   .mv-house__roof { border-inline-width: 40px; }
@@ -526,5 +536,6 @@
   .lv-concept__stage { gap: 6px; padding: 4px 0; }
   .lv-concept__text { font-size: 1rem; margin-top: 4px; }
   .lv-concept__done { min-height: 2.6em; font-size: 1rem; }
-  .lv-concept .mv-block--t { height: 42px; }
+  .lv-concept .mv-block--h { width: 36px; height: 36px; }
+  .lv-concept .mv-block--t { height: 36px; }
 }

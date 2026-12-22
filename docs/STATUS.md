@@ -71,3 +71,8 @@
 ## Agent team
 - Added a helper workflow: Claude leads and reviews, and Gemini Helium does the tasks in `docs/agents/HELIUM_TASKS.md` (images, playtests, research, wording).
 - Rules are in `AGENTS.md` section 6 (copied in `CLAUDE.md`), with a short `GEMINI.md`. The helper writes only to `art/gully/drafts/` and `docs/agents/reports/`.
+
+## World 1 fixes from the first Helium playtest
+- Fixed the wrong "same ten" hint in Level 5, hints being listed as misses in Coach View, 100-blocks drawn smaller than 10-blocks, and level buttons going dark under a mouse.
+- Level 4 Learn now mixes question types, and unclear lesson and help wording is simpler. Written addition help now shows the carrying.
+- Still to playtest with animations on: Levels 6 to 9, the boss, arcade modes and small phones (H-02 redo).

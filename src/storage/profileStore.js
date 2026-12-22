@@ -314,6 +314,7 @@ export function applyLevelRoundToProfile(prev, { level, kind, extra, results, be
       correct: stat.correct + Number(r.correctFirstTry),
       totalMs: stat.totalMs + r.responseMs,
     };
+    if (r.hintOnly) continue; // right after a hint: not a first try, but not a miss either
     const change = recordNemesisAttempt(levelFacts, { ...r.fact, correctFirstTry: r.correctFirstTry, responseMs: 0 }, nowIso);
     levelFacts = change.nemesisFacts.map((f) => (f.skill ? f : { ...f, skill: r.skill }));
     if (change.status === 'defeated') defeated.push(change.defeatedFact);

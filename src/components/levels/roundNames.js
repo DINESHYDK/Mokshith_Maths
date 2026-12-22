@@ -4,7 +4,7 @@ const NAMES = {
   learn: 'Learn',
   reteach: 'Learn it another way',
   practice: 'Net practice',
-  tuneup: 'Tune-up',
+  tuneup: 'Quick practice',
   goal: 'Goal match',
   bosstune: 'Boss practice',
 };

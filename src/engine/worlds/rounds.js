@@ -178,7 +178,10 @@ export function generateRound({ level, kind, record = {}, tricky = [], skills = 
 
   const skill = level.num;
   const count = ROUND_SIZE[kind];
-  const formats = count === 5 ? Array(5).fill('straight') : placeFormats(formatsFor(skill, kind), rng);
+  let formats = Array(5).fill('straight');
+  if (count !== 5) formats = placeFormats(formatsFor(skill, kind), rng);
+  // Place value sums all look alike, so its lessons practise each idea a different way.
+  else if (skill === 4 && kind !== 'tuneup') formats = ['straight', 'choice', 'missing', 'picture', 'straight'];
   const slots = PACING[count].map((difficulty, i) => ({ skill, difficulty, format: formats[i] }));
   if (kind === 'tuneup') {
     missed.forEach((f, i) => {
