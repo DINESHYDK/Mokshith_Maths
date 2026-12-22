@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultPlayerProfile } from '../engine/index.js';
-import { applyPlacementToProfile, applyRoundToProfile } from './profileStore.js';
+import {
+  applyLevelProgressToProfile,
+  applyOnboardingToProfile,
+  applyPlacementToProfile,
+  applyRoundToProfile,
+} from './profileStore.js';
 
 describe('Cloud-ready profile store updaters', () => {
   it('updates Brain Score, personal best, session log, mood history, and Freeze Shield streak', () => {
@@ -76,5 +81,42 @@ describe('Cloud-ready profile store updaters', () => {
     expect(updated.totalSolved).toBe(15);
     expect(updated.streak.current).toBe(1);
     expect(updated.recentSessions[0].mode).toBe('placement');
+  });
+
+  it('saves onboarding answers, never lowers Brain Score on Warm-Up, and stores level stars', () => {
+    const base = createDefaultPlayerProfile('2026-12-21T10:00:00Z');
+    base.brainScore = 410;
+
+    const onboarded = applyOnboardingToProfile(base, {
+      name: 'Mokshith',
+      nickname: 'Moki',
+      classLevel: 5,
+      school: 'Oakridge',
+      dailyMinutes: 10,
+      missions: ['tables'],
+      toughSpot: 'mul',
+      defaultMood: 'turbo',
+      sparkyVisor: 'sky',
+    });
+    expect(onboarded.onboardingCompleted).toBe(true);
+    expect(onboarded.player.dailyGoalQuestions).toBe(30);
+    expect(onboarded.player.sparkyVisor).toBe('sky');
+    expect(onboarded.brainScore).toBe(410);
+
+    const afterWarmup = applyPlacementToProfile(onboarded, {
+      payload: {
+        totalQuestions: 15,
+        correctFirstTry: 6,
+        totalDurationMs: 60000,
+        results: [{ op: 'add', correctFirstTry: false, responseMs: 7000 }],
+      },
+    });
+    expect(afterWarmup.brainScore).toBeGreaterThanOrEqual(410);
+
+    const withLevel = applyLevelProgressToProfile(afterWarmup, 'w1-l1', {
+      accuracy: 0.95,
+      totalDurationMs: 12000,
+    });
+    expect(withLevel.levelProgress['w1-l1'].stars).toBe(3);
   });
 });

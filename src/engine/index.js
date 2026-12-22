@@ -8,3 +8,4 @@ export * from './questionGenerator.js';
 export * from './nemesis.js';
 export * from './adaptive.js';
 export * from './instantMatch.js';
+export * from './levels.js';

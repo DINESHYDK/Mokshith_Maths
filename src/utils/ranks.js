@@ -43,13 +43,20 @@ export function getBrainRank(brainScore = 300) {
 }
 
 export function getSolvedToday(recentSessions = [], now = new Date()) {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const todayKey = `${y}-${m}-${d}`;
+  const toLocalKey = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+  const todayKey = toLocalKey(now);
 
   return recentSessions.reduce((sum, session) => {
-    const ended = typeof session.endedAt === 'string' ? session.endedAt.slice(0, 10) : '';
-    return ended === todayKey ? sum + (session.totalQuestions ?? 0) : sum;
+    if (typeof session.endedAt !== 'string') return sum;
+    const parsed = new Date(session.endedAt);
+    const sessionKey = Number.isNaN(parsed.getTime())
+      ? session.endedAt.slice(0, 10)
+      : toLocalKey(parsed);
+    return sessionKey === todayKey ? sum + (session.totalQuestions ?? 0) : sum;
   }, 0);
 }

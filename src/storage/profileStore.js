@@ -6,6 +6,7 @@
 
 import {
   calibrateFromPlacement,
+  calcLevelStars,
   createDefaultPlayerProfile,
   createSessionLog,
   updateDailyStreak,
@@ -35,6 +36,17 @@ export function loadPlayerProfile() {
     return {
       ...defaults,
       ...parsed,
+      onboardingCompleted: Boolean(parsed.onboardingCompleted),
+      player: {
+        ...defaults.player,
+        ...(parsed.player ?? {}),
+        missions: Array.isArray(parsed.player?.missions)
+          ? parsed.player.missions
+          : defaults.player.missions,
+      },
+      levelProgress: {
+        ...(parsed.levelProgress ?? {}),
+      },
       skillRatings: {
         ...defaults.skillRatings,
         ...(parsed.skillRatings ?? {}),
@@ -186,7 +198,8 @@ export function applyPlacementToProfile(prev, { payload, mood = 'normal', now = 
   return {
     ...prev,
     updatedAt: nowIso,
-    brainScore: calibrated.brainScore,
+    // Never overwrite earned Brain Score downward if Warm-Up runs after other rounds
+    brainScore: Math.max(prev.brainScore ?? 0, calibrated.brainScore),
     totalSolved: prev.totalSolved + (payload.totalQuestions ?? 0),
     placementCompleted: true,
     skillRatings: calibrated.skillRatings,
@@ -207,5 +220,81 @@ export function applyPlacementToProfile(prev, { payload, mood = 'normal', now = 
       0,
       MAX_MOOD_HISTORY
     ),
+  };
+}
+
+/**
+ * Pure updater for completing the 6-step "Meet Sparky" onboarding flow.
+ * Sets starting tiers gently based on Class level and Tough Spot while preserving prior scores.
+ */
+export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) {
+  const nowIso = now.toISOString();
+  const classLevel = Number(playerAnswers.classLevel) || 5;
+  const baseTier = classLevel <= 3 ? 1 : classLevel === 4 ? 2 : classLevel === 5 ? 2 : 3;
+  const tough = playerAnswers.toughSpot ?? 'none';
+
+  const dailyMinutes = Number(playerAnswers.dailyMinutes) || 5;
+  const DAILY_GOAL_MAP = { 2: 10, 5: 20, 8: 25, 10: 30, 15: 40 };
+  const dailyGoalQuestions =
+    DAILY_GOAL_MAP[dailyMinutes] ?? Math.max(10, Math.round(dailyMinutes * 3));
+
+  const nextSkills = { ...prev.skillRatings };
+  if (!prev.placementCompleted) {
+    for (const op of ['add', 'sub', 'mul']) {
+      const tier = op === tough ? Math.max(1, baseTier - 1) : baseTier;
+      nextSkills[op] = {
+        ...nextSkills[op],
+        tier: op === 'mul' && classLevel <= 5 ? Math.max(1, Math.min(tier, 2)) : tier,
+      };
+    }
+  }
+
+  return {
+    ...prev,
+    updatedAt: nowIso,
+    onboardingCompleted: true,
+    player: {
+      ...prev.player,
+      name: (playerAnswers.name ?? '').trim() || 'Mokshith',
+      nickname: (playerAnswers.nickname ?? '').trim(),
+      classLevel,
+      school: (playerAnswers.school ?? '').trim(),
+      dailyMinutes,
+      dailyGoalQuestions,
+      missions:
+        Array.isArray(playerAnswers.missions) && playerAnswers.missions.length > 0
+          ? playerAnswers.missions
+          : ['faster'],
+      toughSpot: tough,
+      defaultMood: playerAnswers.defaultMood ?? 'normal',
+      sparkyVisor: playerAnswers.sparkyVisor ?? 'lime',
+    },
+    skillRatings: nextSkills,
+  };
+}
+
+/**
+ * Pure updater for completing a Level node on the Spark Island Level Map.
+ */
+export function applyLevelProgressToProfile(prev, levelId, payload, now = new Date()) {
+  const stars = calcLevelStars(payload.accuracy ?? 0);
+  const existing = prev.levelProgress?.[levelId];
+  const nextRecord = {
+    stars: Math.max(existing?.stars ?? 0, stars),
+    bestAccuracy: Math.max(existing?.bestAccuracy ?? 0, payload.accuracy ?? 0),
+    bestMs:
+      existing?.bestMs && existing.bestMs < (payload.totalDurationMs ?? Infinity)
+        ? existing.bestMs
+        : payload.totalDurationMs ?? 0,
+    plays: (existing?.plays ?? 0) + 1,
+    lastPlayedAt: now.toISOString(),
+  };
+
+  return {
+    ...prev,
+    levelProgress: {
+      ...(prev.levelProgress ?? {}),
+      [levelId]: nextRecord,
+    },
   };
 }

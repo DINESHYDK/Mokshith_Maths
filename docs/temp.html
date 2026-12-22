@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mokshith's Progress — Kids Check-In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #161926;
+      --surface: #202538;
+      --surface-2: #2a3047;
+      --border: rgba(255, 255, 255, 0.14);
+
+      --text: #f8f9ff;
+      --text-secondary: #cfd6eb;
+      --text-muted: #9aa4c4;
+
+      --lime: #b8f26a;
+      --lime-ink: #182606;
+      --sky: #7dd3fc;
+      --sky-ink: #082336;
+      --lavender: #d8b4fe;
+      --lavender-ink: #271042;
+      --peach: #fdba74;
+      --peach-ink: #381904;
+      --mint: #6ee7b7;
+      --sun: #fde047;
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(125, 211, 252, 0.14), transparent 60%),
+        radial-gradient(800px 400px at 90% 0%, rgba(216, 180, 254, 0.14), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Nunito", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    h1, h2, .font-kid {
+      font-family: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .page {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 28px) 60px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .btn--coach {
+      background: var(--lavender);
+      color: var(--lavender-ink);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Header */
+    .header { margin-bottom: 24px; }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: clamp(2.15rem, 4.8vw, 3.35rem);
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 62ch;
+      font-size: clamp(1rem, 1.45vw, 1.12rem);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* KPI Sticker Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi {
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi--lime { background: var(--lime); color: var(--lime-ink); }
+    .kpi--sky { background: var(--sky); color: var(--sky-ink); }
+    .kpi--lavender { background: var(--lavender); color: var(--lavender-ink); }
+    .kpi--peach { background: var(--peach); color: var(--peach-ink); }
+
+    .kpi__label {
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .kpi__value {
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(2rem, 3.2vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-top: 8px;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: clamp(18px, 2.5vw, 26px);
+      margin-bottom: 20px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .section__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section__title {
+      margin: 0;
+      font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+      font-weight: 700;
+    }
+
+    .section__meta {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Nemesis Facts */
+    .nemesis-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .nemesis-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .nemesis-left { display: flex; align-items: center; gap: 14px; }
+
+    .rank-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--sun);
+      color: #241b00;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .fact { font-family: "Fredoka", sans-serif; font-size: 1.25rem; font-weight: 600; }
+    .fact-meta { font-size: 0.9rem; color: var(--text-secondary); font-weight: 700; }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: rgba(110, 231, 183, 0.2);
+      color: var(--mint);
+      border: 1.5px solid rgba(110, 231, 183, 0.45);
+      white-space: nowrap;
+    }
+
+    /* Speed & Accuracy */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .op-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .op-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .op-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--lime);
+      color: var(--lime-ink);
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+
+    .tier-badge {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(216, 180, 254, 0.22);
+      color: var(--lavender);
+      border: 1.5px solid rgba(216, 180, 254, 0.45);
+    }
+
+    .op-name { font-family: "Fredoka", sans-serif; font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; }
+
+    .op-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .stat-k { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .stat-v { font-family: "Fredoka", sans-serif; font-size: 1.15rem; font-weight: 700; }
+
+    /* Bottom split */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .mood-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .mood-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.02rem;
+    }
+
+    .mood-count { font-size: 1.25rem; color: var(--mint); }
+
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .session-title { font-family: "Fredoka", sans-serif; font-size: 1.1rem; }
+    .session-sub { font-size: 0.92rem; color: var(--text-secondary); font-weight: 700; }
+    .session-score { font-family: "Fredoka", sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--mint); }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ops-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .nemesis-row, .session-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar" aria-label="Primary">
+      <a class="btn" href="#">← Hub</a>
+      <span class="btn btn--coach">Coach View</span>
+    </nav>
+
+    <header class="header">
+      <h1 class="title">Mokshith's Progress</h1>
+      <p class="subtitle">
+        Friendly check-in for cheering on Mokshith's streaks, moods, and tricky facts — never shown as a school test.
+      </p>
+    </header>
+
+    <section class="kpi-grid" aria-label="Key metrics">
+      <article class="kpi kpi--lime">
+        <span class="kpi__label">Brain Score</span>
+        <span class="kpi__value tabular">669</span>
+      </article>
+      <article class="kpi kpi--sky">
+        <span class="kpi__label">Sessions</span>
+        <span class="kpi__value tabular">1</span>
+      </article>
+      <article class="kpi kpi--lavender">
+        <span class="kpi__label">Streak</span>
+        <span class="kpi__value tabular">1d</span>
+      </article>
+      <article class="kpi kpi--peach">
+        <span class="kpi__label">Freeze Shield</span>
+        <span class="kpi__value">Ready</span>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Top 3 Nemesis Facts</h2>
+        <span class="section__meta">3 Active</span>
+      </div>
+      <div class="nemesis-list">
+        <div class="nemesis-row">
+          <div class="nemesis-left">
+            <span class="rank-badge tabular">#1</span>
+            <div>
+              <div class="fact tabular">9 + 4</div>
+              <div class="fact-meta tabular">1 miss • 0 slow (&gt;5s)</div>
+            </div>
+          </div>
+          <span class="pill tabular">0/3 fast</span>
+        </div>
+        <div class="nemesis-row">
+          <div class="nemesis-left">
+            <span class="rank-badge tabular">#2</span>
+            <div>
+              <div class="fact tabular">5 × 4</div>
+              <div class="fact-meta tabular">1 miss • 0 slow (&gt;5s)</div>
+            </div>
+          </div>
+          <span class="pill tabular">0/3 fast</span>
+        </div>
+        <div class="nemesis-row">
+          <div class="nemesis-left">
+            <span class="rank-badge tabular">#3</span>
+            <div>
+              <div class="fact tabular">5 + 3</div>
+              <div class="fact-meta tabular">1 miss • 0 slow (&gt;5s)</div>
+            </div>
+          </div>
+          <span class="pill tabular">0/3 fast</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Speed &amp; Accuracy (+, -, ×)</h2>
+        <span class="section__meta">Hidden Adaptive Tiers</span>
+      </div>
+      <div class="ops-grid">
+        <article class="op-card">
+          <div class="op-top">
+            <span class="op-icon">+</span>
+            <span class="tier-badge">Tier 6</span>
+          </div>
+          <div class="op-name">Addition</div>
+          <div class="op-stats tabular">
+            <div><div class="stat-k">Acc</div><div class="stat-v">87%</div></div>
+            <div><div class="stat-k">Avg</div><div class="stat-v">1.2s</div></div>
+            <div><div class="stat-k">Rank</div><div class="stat-v">462</div></div>
+          </div>
+        </article>
+        <article class="op-card">
+          <div class="op-top">
+            <span class="op-icon">−</span>
+            <span class="tier-badge">Tier 6</span>
+          </div>
+          <div class="op-name">Subtraction</div>
+          <div class="op-stats tabular">
+            <div><div class="stat-k">Acc</div><div class="stat-v">100%</div></div>
+            <div><div class="stat-k">Avg</div><div class="stat-v">1.1s</div></div>
+            <div><div class="stat-k">Rank</div><div class="stat-v">476</div></div>
+          </div>
+        </article>
+        <article class="op-card">
+          <div class="op-top">
+            <span class="op-icon">×</span>
+            <span class="tier-badge">Tier 6</span>
+          </div>
+          <div class="op-name">Multiplication</div>
+          <div class="op-stats tabular">
+            <div><div class="stat-k">Acc</div><div class="stat-v">93%</div></div>
+            <div><div class="stat-k">Avg</div><div class="stat-v">1.1s</div></div>
+            <div><div class="stat-k">Rank</div><div class="stat-v">432</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="bottom-grid">
+      <section class="section" style="margin-bottom:0;">
+        <div class="section__head">
+          <h2 class="section__title">Mood Check-Ins</h2>
+        </div>
+        <div class="mood-list tabular">
+          <div class="mood-row"><span>Chill</span><span class="mood-count">0</span></div>
+          <div class="mood-row"><span>Normal</span><span class="mood-count">1</span></div>
+          <div class="mood-row"><span>Turbo</span><span class="mood-count">0</span></div>
+        </div>
+      </section>
+
+      <section class="section" style="margin-bottom:0;">
+        <div class="section__head">
+          <h2 class="section__title">Recent Sessions</h2>
+        </div>
+        <div class="session-row">
+          <div>
+            <div class="session-title">60s Blitz • Normal</div>
+            <div class="session-sub tabular">40/43 first-try • 1.4s avg</div>
+          </div>
+          <div class="session-score tabular">+369</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

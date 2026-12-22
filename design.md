@@ -1,190 +1,133 @@
 # Design System Specification (design.md)
 
 **Project**: Kid-Friendly Matiks-Inspired Brain & Math Platform  
-**Aesthetic**: Neo-Brutalist Arcade / High-Contrast Bento / Tactile Play  
-**Target Audience**: Kids & Young Learners (Ages 7–14)
+**Aesthetic**: Twilight Arcade Stickers / High-Contrast Bento / Tactile Play  
+**Target Audience**: Kids & Young Learners (Ages 7–14) & Cheering Coaches/Parents
 
 ## 1. Core Design Philosophy
 
-- **High-Contrast Arcade Energy**: Deep, distraction-free dark canvases (`#000000`) make vibrant neon accents pop, helping kids focus directly on interactive elements and numbers without visual clutter.
-- **Chunky & Tactile (Neo-Brutalist Lite)**: Every interactive element feels like a physical toy or arcade button—featuring crisp borders, solid bottom-edge shadows, and satisfying press-down physics.
-- **Bento-Box Modularity**: Content is organized into clean, generously rounded geometric cards (`16px–24px` radius) with tight, uniform gutters so layouts feel structured, scannable, and playful.
-- **Friendly Mascot Presence**: Geometric, expressive characters (like the purple block-knight in the reference) soften the dark theme, celebrate wins, and reduce "math anxiety."
+- **Cozy Twilight Arcade Energy**: Instead of harsh `#000000` backgrounds and eye-strain halation, use a deep twilight-slate canvas (`#161926`) with soft ambient glows so neon/pastel stickers pop comfortably during longer sessions.
+- **Friendly & Tactile (Soft Neo-Brutalist)**: Keep the fun, chunky "toy button" feel—rounded corners, crisp translucent borders, and grounded offset shadows (`0px 4px–5px` depth)—without aggressive all-caps test vibes.
+- **Bento-Box Modularity**: Group stats, nemesis facts, and game modes into scannable cards with consistent `max-width: 1120px` centering and clean `14px–20px` gutters.
+- **Anxiety-Free Progress**: Frame tricky facts ("Nemesis Facts"), streaks, and moods as game mechanics rather than school grades.
 
 ## 2. Color Palette & CSS Tokens
 
 ```css
 :root {
-  /* Base Canvas & Surfaces */
-  --bg-canvas: #000000;          /* Pure black primary background */
-  --surface-tile: #2E2E2E;       /* Dark charcoal for flip-counter tiles & dark cards */
-  --surface-tile-hover: #3A3A3A; /* Slightly lighter charcoal on hover */
-  --surface-white: #FFFFFF;      /* Crisp white for secondary bento tiles (socials, stats) */
-  --surface-dark-btn: #18181B;   /* Deep ink for primary dark buttons */
+  /* Base Canvas & Surfaces (Cozy Twilight Slate) */
+  --bg-canvas: #161926;          /* Primary twilight background */
+  --surface-card: #202538;       /* Elevated section/bento container */
+  --surface-tile: #2A3047;       /* Inner row/card surface */
+  --surface-tile-hover: #343C59; /* Hover surface */
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-sticker: rgba(255, 255, 255, 0.25);
 
-  /* Brand & Accent Colors */
-  --accent-lime: #A8F550;        /* Electric Lime — primary CTA cards, counter digits, highlights */
-  --accent-lime-hover: #B8FA6B;  /* Brighter lime for hover states */
-  --accent-lavender: #B79CFF;    /* Pastel Lavender — footer, mascot accents, secondary badges */
-  --accent-lavender-dark: #9B78FF; /* Deeper lavender for shadows/active states */
+  /* Sticker / KPI Accents */
+  --accent-lime: #B8F26A;        /* Brain Score / primary CTA */
+  --accent-lime-ink: #182606;
+  --accent-sky: #7DD3FC;         /* Sessions / info highlights */
+  --accent-sky-ink: #082336;
+  --accent-lavender: #D8B4FE;    /* Streak / Coach View / tiers */
+  --accent-lavender-ink: #271042;
+  --accent-peach: #FDBA74;       /* Freeze Shield / bonus cards */
+  --accent-peach-ink: #381904;
 
-  /* Kid-Friendly Semantic Feedback Colors */
-  --feedback-success: #4ADE80;   /* Correct answer / streak active */
-  --feedback-warning: #FACC15;   /* Hint / timer running low / combo multiplier */
-  --feedback-error: #FF5C5C;     /* Gentle coral-red for wrong answers (never harsh) */
-  --feedback-info: #38BDF8;      /* Sky blue for tips and tutorial callouts */
+  /* Kid-Friendly Semantic Feedback */
+  --feedback-success: #6EE7B7;   /* Fast pills, positive deltas, streaks */
+  --feedback-warning: #FDE047;   /* Rank badges (#1, #2, #3), combos */
+  --feedback-error: #FDA4AF;     /* Soft coral-rose for misses (never harsh red) */
+  --feedback-info: #7DD3FC;      /* Tips & hints */
 
   /* Typography Colors */
-  --text-on-dark: #FFFFFF;
-  --text-on-lime: #000000;
-  --text-on-lavender: #000000;
-  --text-muted: #A1A1AA;
+  --text-primary: #F8F9FF;
+  --text-secondary: #CFD6EB;
+  --text-muted: #9AA4C4;
 
-  /* Borders & Shadows */
-  --border-dark: #000000;
-  --shadow-tactile-sm: 0px 4px 0px #000000;
-  --shadow-tactile-md: 0px 6px 0px #000000;
-  --shadow-tactile-pressed: 0px 1px 0px #000000;
+  /* Shadows */
+  --shadow-sticker: 0 5px 0 rgba(0, 0, 0, 0.35);
+  --shadow-btn: 0 3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-pressed: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 ```
 
-### Color Usage Rules
+### Color & Contrast Rules
 
-- **60% Pure Black (`#000000`)**: Main page background and negative space.
-- **25% Vibrant Accents (`#A8F550` Lime & `#B79CFF` Lavender)**: Hero bento cards, active game boards, and footer anchor.
-- **15% High-Contrast Neutrals (`#FFFFFF` & `#2E2E2E`)**: Utility tiles, flip counters, and dark buttons.
-- **Contrast Check**: Always use `#000000` text on `#A8F550` (Lime) and `#B79CFF` (Lavender) to guarantee WCAG AAA readability for young readers.
+- **Ground vs. Cards**: Layer `#161926` (canvas) → `#202538` (sections) → `#2A3047` (rows/cards) so hierarchy is obvious without heavy black outer boxes.
+- **Sticker KPIs**: Use dark ink tokens (`--accent-lime-ink`, `--accent-sky-ink`, `--accent-lavender-ink`, `--accent-peach-ink`) on bright sticker cards for high legibility.
+- **Muted Labels**: Keep secondary/meta copy at `#CFD6EB` or `#9AA4C4`—avoid low-luminance dark grays or dark purple text on dark surfaces.
+- **Tabular Numbers**: Always apply `font-variant-numeric: tabular-nums` to scores, streaks, timers, ranks, and equation stats.
 
 ## 3. Typography System
 
 ### Font Families
 
-- **Display / Headlines & Numbers**: `'Anton'`, `'Impact'`, or `'Bebas Neue'` (Condensed, Ultra-Bold, All-Caps). Used for hero headlines (`"LET'S SEE WHAT YOUR BRAIN CAN DO"`), flip-counter digits, and game scores.
-- **UI / Buttons / Navigation**: `'Space Grotesk'` or `'Plus Jakarta Sans'` (Bold/ExtraBold, geometric, wide tracking). Used for buttons, footer links, and kid-friendly instructions.
-- **Monospace (Optional for Equations)**: `'JetBrains Mono'` or `'Fredoka'` (for friendly rounded math symbols).
+- **Display / Headings / Badges / KPIs**: `'Fredoka'` (rounded, warm, bouncy) with system rounded fallbacks (`ui-rounded, system-ui, sans-serif`).
+- **Body / Meta / Descriptions**: `'Nunito'` (soft, high-legibility kid/parent sans) with `tabular-nums` for mixed stats.
 
-### Type Scale
+### Type Scale (Fluid)
 
-| Element | Font Family | Size (Desktop / Mobile) | Weight | Line Height | Letter Spacing | Transform |
-| --- | --- | --- | --- | --- | --- | --- |
-| Counter Digits | Display | `64px / 40px` | 900 | 1.0 | `0.02em` | Uppercase |
-| Hero Headline | Display | `48px / 32px` | 900 | 0.95 | `0.01em` | Uppercase |
-| Card Title | Display | `28px / 22px` | 800 | 1.1 | `0.02em` | Uppercase |
-| Button Label | UI | `14px / 13px` | 800 | 1.0 | `0.08em` | Uppercase |
-| Footer Links | UI | `14px / 13px` | 800 | 1.4 | `0.06em` | Uppercase |
-| Body / Hints | UI | `16px / 15px` | 600 | 1.5 | `0em` | Sentence |
+| Element | Font Family | Size (Clamp / Target) | Weight | Line Height | Transform |
+| --- | --- | --- | --- | --- | --- |
+| Page Title | Fredoka | `clamp(2.15rem, 4.8vw, 3.35rem)` | 700 | 1.05 | Title/Sentence |
+| KPI Value | Fredoka | `clamp(2rem, 3.2vw, 2.55rem)` | 700 | 1.05 | Tabular |
+| Section Title | Fredoka | `clamp(1.1rem, 1.7vw, 1.32rem)` | 700 | 1.2 | Title/Caps |
+| Fact / Row Title | Fredoka | `1.1rem – 1.25rem` | 600 | 1.25 | Normal |
+| Button / Pill | Fredoka | `0.85rem – 0.95rem` | 600 | 1.0 | Pill/Badge |
+| Subtitle / Meta | Nunito | `0.9rem – 1.12rem` | 600–800 | 1.45–1.5 | Sentence |
 
-## 4. Layout & Bento Grid Architecture
+## 4. Layout, Width & Grid Architecture
 
-### Page Structure
-
-- **Top Counter Stage**: Centered horizontally with generous vertical breathing room (`64px–96px` top/bottom padding) on the `#000000` canvas.
-- **Central Bento Hub**: Max-width `960px` (or `1040px`), centered.
-  - **Desktop Grid**: 12-column CSS Grid with `12px–16px` gap.
-  - **Reference Split**: Left 4 cols (2×2 grid of square white utility/mode tiles) + Right 8 cols (Large Lime Hero CTA Card).
-- **Floating Rounded Footer**: Full-width container with `12px–16px` outer margin from viewport edges, `24px` border radius, `#B79CFF` background, `40px 48px` internal padding.
+- **Container**: Centered `max-width: 1120px` with `clamp(16px, 3vw, 28px)` horizontal padding and `clamp(18px, 3vw, 34px)` top padding.
+- **KPI Row**: 4-column CSS Grid (`repeat(4, minmax(0, 1fr))`), `16px` gap, equal minimum height (`~118px`).
+- **Sections**: `24px` rounded containers (`--radius-xl`), `20px` vertical spacing.
+- **Bottom Split**: Asymmetric 2-column grid (`330px minmax(0, 1fr)` on desktop) for `Mood Check-Ins` + `Recent Sessions`.
 
 ### Border Radius Tokens
 
-- **Flip-Counter Tiles**: `12px`
-- **Buttons**: `10px`
-- **Bento Cards (White & Lime)**: `20px`
-- **Footer Container**: `24px`
+- **Section Containers**: `24px`
+- **KPI Cards & Operation Cards**: `18px`
+- **Rows & Inner Tiles**: `12px–14px`
+- **Pills & Buttons**: `999px`
 
 ## 5. Component Specifications
 
-### A. Live Rolling Flip-Counter (Top Section)
+### A. Sticker KPI Cards
 
-- **Visual**: Row of 7 individual dark charcoal tiles (`#2E2E2E`), each `~68px × 92px` on desktop (`44px × 64px` on mobile), gap: `8px`.
-- **Digits**: Electric Lime (`#A8F550`), centered, Display font.
-- **Kid-Friendly Purpose**: Displays live total problems solved globally, player's total XP, or a countdown timer.
-- **Subtle Depth**: Optional `1px solid rgba(255,255,255,0.08)` top inner highlight to give tiles a physical plastic keycap look.
+- Colored fill (`lime`, `sky`, `lavender`, `peach`), `2px` translucent border, bottom offset shadow, uppercase Fredoka label, bold tabular value.
 
-### B. Tactile 3D Arcade Buttons
+### B. Nemesis Fact Rows
 
-All primary buttons use a "push-down" neo-brutalist style:
+- Left `#1 / #2 / #3` rounded sun badge (`#FDE047`), equation in Fredoka, miss/slow summary in Nunito, right mint status pill (`0/3 fast`).
 
-- **Primary Dark Button (`DOWNLOAD APP` / `START GAME`)**:
-  - Background: `#18181B`
-  - Text: `#A8F550`
-  - Border: `2px solid #000000`
-  - Shadow: `0px 4px 0px #000000`
-- **Secondary Outlined Button (`PLAY ON BROWSER` / `PRACTICE`)**:
-  - Background: `transparent` (or `#A8F550`)
-  - Text: `#000000`
-  - Border: `1.5px solid #000000`
-  - Shadow: `0px 4px 0px #000000`
-- **Minimum Tap Target (Kids)**: Height `>= 48px`, generous horizontal padding (`24px–32px`).
+### C. Speed & Accuracy Cards (`+`, `−`, `×`)
 
-### C. White Square Bento Tiles (2×2 Grid)
+- Top row with operation icon badge + translucent tier pill (`Tier 6`), operation title, and a 3-column bottom stat strip (`ACC`, `AVG`, `RANK`).
 
-- **Visual**: Pure white (`#FFFFFF`), `aspect-ratio: 1 / 1`, `border-radius: 20px`.
-- **Content**: Centered bold black icon (`32px–40px`).
-- **Kid-Friendly Adaptation**: Can be used for Game Modes (e.g., Speed Math, Math Maze, Memory, Daily Puzzle) or Social/Community links.
+### D. Mood Check-Ins & Recent Sessions
 
-### D. Mascot Character Container
-
-- **Style**: Flat geometric vector illustration with bold shapes, expressive eyes, and playful accessories (e.g., purple square knight with a crest/spear).
-- **Placement**: Anchored to the right side of the Lime Hero Card, slightly overlapping or standing near the headline to create personality without blocking text.
-
-### E. Lavender Footer
-
-- **Left**: Brand logo mark (bold geometric icon + MATIKS-style condensed wordmark in `#000000`).
-- **Right**: Right-aligned vertical stack of links with diagonal arrow icons (`↗`), e.g.:
-  - `BACK TO TOP ↗`
-  - `PARENTS & SAFETY ↗`
-  - `PRIVACY POLICY ↗`
+- Compact horizontal rows with clear right-aligned counts/deltas (`+369`) in `--feedback-success`.
 
 ## 6. Animations & Micro-Interactions
 
-All animations should feel snappy, bouncy, and arcade-like—never sluggish.
-
-### Standard Easing Curves
-
 ```css
---ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); /* Playful spring overshoot */
---ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);    /* Crisp mechanical feel */
+--ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+--ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
 ```
 
-1. **Tactile Button Press**:
-   - Hover: `transform: translateY(-2px); box-shadow: 0px 6px 0px #000000;` (`150ms var(--ease-snappy)`)
-   - Active (Click/Tap): `transform: translateY(3px); box-shadow: 0px 1px 0px #000000;` (`60ms linear`)
-2. **Flip-Counter Digit Roll**:
-   - When a number increments, the old digit slides up and fades out while the new digit slides in from the bottom with a slight bounce (`300ms var(--ease-bounce)`).
-   - On page load, stagger each of the 7 tiles by `50ms` for a cascading "slot-machine" entrance.
-3. **Bento Tile Hover & Pop**:
-   - White Square Tiles: On hover, scale up slightly (`scale(1.03)`), tilt subtly (`rotate(-1.5deg)`), and swap background to `#B79CFF` (Lavender) or `#A8F550` (Lime) with a `200ms var(--ease-bounce)` transition.
-   - Icon inside tile: Pops slightly larger (`scale(1.15)`).
-4. **Mascot Idle & Reaction Animations**:
-   - Idle Float: Gentle vertical bobbing (`translateY(0)` to `translateY(-8px)` over `2.4s ease-in-out infinite`).
-   - Hover/Click Easter Egg: Clicking the mascot triggers a quick squash-and-stretch jump (`scale(1.1, 0.9) → scale(0.95, 1.1) → scale(1, 1)`) and a cheerful speech bubble (e.g., `"READY?!"` or `"LET'S GO!"`).
-   - Correct Answer: Mascot jumps with confetti burst in `#A8F550`, `#B79CFF`, and `#FFFFFF`.
-   - Wrong Answer: Gentle horizontal shake (`translateX(-6px) ↔ translateX(6px)`, `300ms`)—never punishing.
-5. **Footer Link Arrow Hover**:
-   - On hover, the `↗` arrow translates diagonally (`transform: translate(3px, -3px);`) with `150ms var(--ease-snappy)`.
-6. **Reduced Motion Accessibility**:
-   Always respect user preferences:
-   ```css
-   @media (prefers-reduced-motion: reduce) {
-     *, *::before, *::after {
-       animation-duration: 0.01ms !important;
-       transition-duration: 0.01ms !important;
-     }
-   }
-   ```
+- **Button / Sticker Press**: Lift `translateY(-2px)` on hover; press down `translateY(2px)` with reduced shadow on active.
+- **Reduced Motion**: Honor `prefers-reduced-motion: reduce` by collapsing transitions/animations.
 
 ## 7. Kid-Friendly UX & Accessibility Rules
 
-- **Zero Clutter**: Limit each screen to 1 primary action (e.g., Play) and 2–4 secondary options (Bento tiles).
-- **Large Interactive Zones**: All clickable cards, number pad keys, and buttons must be at least `48px × 48px` with `8px–12px` spacing to prevent accidental taps on tablets/phones.
-- **Positive Reinforcement**: Use streaks, combo counters, and encouraging micro-copy (`"AWESOME!"`, `"BRAIN BOOST!"`, `"TRY AGAIN!"`) rather than harsh red `"FAIL"` screens.
-- **Optional Sound Effects (Toggleable)**: Pair visual animations with light, muted-by-default arcade pops (soft click on button press, ascending chime on correct answers).
-- **Keyboard Navigation**: Support full keyboard play (number keys `0–9`, `Enter` to submit, `Backspace` to clear) for kids playing on laptops or Chromebooks.
+- **Tap Targets**: `>= 48px` height for buttons/interactive rows; generous spacing on touch screens.
+- **Non-Punitive Copy**: Keep check-ins encouraging ("never shown as a school test") and avoid harsh red error states.
+- **Keyboard Support**: Full keyboard navigation and focus-visible rings on links/buttons.
 
 ## 8. Responsive Breakpoints
 
 | Breakpoint | Width | Layout Adjustments |
 | --- | --- | --- |
-| Desktop | `>= 1024px` | Full 12-col bento grid (2×2 white tiles left, Lime Hero card right); 7-tile counter at `64px` font. |
-| Tablet | `768px – 1023px` | Stack Lime Hero card on top, 4 white tiles in a single horizontal 4-column row underneath. |
-| Mobile | `< 768px` | Full-width stacked layout; 7-tile counter scales down (`40px` font, `4px` gap); Hero buttons stack vertically (`100%` width); Footer centers logo and links. |
+| Desktop | `> 900px` | 4-col KPI grid, 3-col operations grid, `330px + 1fr` bottom split. |
+| Tablet | `541px – 900px` | 2-col KPI grid, 1-col operations & bottom split. |
+| Mobile | `<= 540px` | 1-col KPI stack; nemesis & session rows stack vertically. |

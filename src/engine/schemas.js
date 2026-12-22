@@ -92,9 +92,25 @@ export function computeAnswer(op, a, b) {
  */
 export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     createdAt: nowIso,
     updatedAt: nowIso,
+    onboardingCompleted: false,
+    player: {
+      name: 'Mokshith',
+      nickname: '',
+      classLevel: 5,
+      school: '',
+      dailyMinutes: 5,
+      dailyGoalQuestions: 20,
+      missions: ['faster'], // 'faster' | 'tables' | 'accuracy' | 'fun'
+      toughSpot: 'none',    // 'add' | 'sub' | 'mul' | 'none'
+      defaultMood: 'normal',
+      sparkyVisor: 'lime',  // 'lime' | 'sky' | 'peach'
+    },
+    levelProgress: {
+      // e.g. { 'w1-l1': { stars: 3, bestAccuracy: 1, bestMs: 14200, plays: 1 } }
+    },
     brainScore: THRESHOLDS.STARTING_BRAIN_SCORE,
     totalSolved: 0,
     placementCompleted: false,

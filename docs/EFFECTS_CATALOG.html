@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MokshithSpark — Effects &amp; Dopamine Catalog (FX-01 to FX-26)</title>
+  <style>
+    :root {
+      --bg: #161926;
+      --surface: #202538;
+      --card: #2A3047;
+      --tile: #343C59;
+      --border: rgba(255, 255, 255, 0.16);
+      --lime: #B8F26A;
+      --lavender: #D8B4FE;
+      --success: #6EE7B7;
+      --warning: #FDE047;
+      --error: #FDA4AF;
+      --info: #7DD3FC;
+      --text: #F8F9FF;
+      --muted: #CFD6EB;
+      --dim: #9AA4C4;
+      --font-sans: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --sidebar-w: 288px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Layout Shell */
+    .shell {
+      display: flex;
+      min-height: 100dvh;
+      position: relative;
+    }
+
+    /* Collapsible Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 2px solid #27272A;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      transition: width 220ms var(--ease-snappy), transform 220ms var(--ease-snappy);
+      z-index: 40;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      border-right-width: 0;
+      overflow: hidden;
+    }
+
+    .sb-head {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid #27272A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 5;
+    }
+
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sb-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--lime);
+      color: #000000;
+      border: 2px solid #000000;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .sb-search-wrap {
+      padding: 10px 12px;
+      border-bottom: 1px solid #27272A;
+    }
+
+    .sb-search {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #0D0D0F;
+      color: #FFFFFF;
+      border: 1.5px solid #34343B;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .sb-search:focus { outline: 2px solid var(--lime); border-color: transparent; }
+
+    .sb-nav {
+      padding: 8px 10px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sb-overview-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #34343B;
+      background: #232329;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .sb-overview-btn.active {
+      background: var(--lime);
+      color: #000000;
+      border-color: #000000;
+    }
+
+    .sb-cat-header {
+      margin-top: 10px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--lavender);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sb-item {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #D4D4D8;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 100ms ease, color 100ms ease;
+    }
+
+    .sb-item:hover { background: #232329; color: #FFFFFF; }
+    .sb-item.active {
+      background: var(--lime);
+      color: #000000;
+      font-weight: 800;
+      border-color: #000000;
+    }
+
+    .sb-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #0D0D0F;
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .sb-item.active .sb-id { background: #000000; color: var(--lime); }
+
+    .sb-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Area */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(168, 245, 80, 0.08) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      padding: 12px 18px;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid #27272A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: #1C1C20;
+      color: #FFFFFF;
+      border: 1.5px solid #34343B;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #000000;
+    }
+
+    .icon-btn:hover { background: #27272E; }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000000; }
+    .icon-btn.primary { background: var(--lime); color: #000000; border-color: #000000; }
+    .icon-btn.lav { background: var(--lavender); color: #000000; border-color: #000000; }
+
+    .crumb {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crumb strong { color: #FFFFFF; }
+
+    .content {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 18px 64px;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tag-lime { background: rgba(168,245,80,0.14); color: var(--lime); border-color: rgba(168,245,80,0.4); }
+    .tag-lav { background: rgba(183,156,255,0.16); color: var(--lavender); border-color: rgba(183,156,255,0.4); }
+    .tag-warn { background: rgba(250,204,21,0.15); color: var(--warning); border-color: rgba(250,204,21,0.4); }
+    .tag-err { background: rgba(255,92,92,0.15); color: var(--error); border-color: rgba(255,92,92,0.4); }
+    .tag-ok { background: rgba(74,222,128,0.15); color: var(--success); border-color: rgba(74,222,128,0.4); }
+    .tag-info { background: rgba(56,189,248,0.15); color: var(--info); border-color: rgba(56,189,248,0.4); }
+
+    /* Overview View */
+    .hero {
+      background: var(--lime);
+      color: #000000;
+      border: 3px solid #000000;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 6px 0 #000000;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 0.98;
+      text-transform: uppercase;
+    }
+
+    .hero p { margin: 10px 0 0; font-size: 14.5px; font-weight: 600; max-width: 66ch; }
+
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .rule-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .rule-card h3 { margin: 0 0 6px; font-size: 14.5px; }
+    .rule-card p { margin: 0; font-size: 13px; color: #D4D4D8; line-height: 1.5; }
+
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 12px;
+    }
+
+    .fx-mini {
+      text-align: left;
+      background: var(--card);
+      color: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform 140ms var(--ease-snappy), border-color 140ms ease;
+    }
+
+    .fx-mini:hover { transform: translateY(-2px); border-color: var(--lime); }
+    .fx-mini-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .fx-mini-title { font-weight: 800; font-size: 14px; }
+    .fx-mini-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* Individual Effect Detail View */
+    .detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .detail-head h1 {
+      margin: 6px 0 4px;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.015em;
+    }
+
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .stage {
+      background: #0D0D10;
+      border: 2.5px solid #34343B;
+      border-radius: 20px;
+      min-height: 280px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .stage-label {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      z-index: 4;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .spec-box {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .spec-box .k {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      margin-bottom: 5px;
+    }
+
+    .spec-box .v { font-size: 13.5px; color: #E4E4E7; line-height: 1.45; }
+
+    .code-card {
+      background: #0D0D0F;
+      border: 1.5px solid #323238;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: #18181B;
+      border-bottom: 1px solid #27272A;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #E4E4E7;
+      overflow-x: auto;
+    }
+
+    .pager {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Overlay for mobile sidebar */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 35;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 280px;
+        transform: translateX(0);
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.8);
+      }
+      .sidebar.collapsed {
+        width: 280px;
+        transform: translateX(-100%);
+      }
+      .backdrop.show { display: block; }
+    }
+
+    /* ============ LIVE DEMO ANIMATIONS ============ */
+    /* FX-01: Numpad Ripple */
+    .demo-pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
+    .demo-key {
+      height: 56px; border-radius: 14px; border: 2px solid #000000;
+      background: #2E2E2E; color: #FFFFFF; font-family: var(--font-display);
+      font-size: 24px; box-shadow: 0 4px 0 #000000; position: relative; overflow: hidden;
+      transition: transform 80ms ease, box-shadow 80ms ease, border-color 140ms ease;
+    }
+    .demo-key.popped {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 1px 0 #000000;
+      border-color: var(--lime);
+    }
+    .demo-key .rip {
+      position: absolute; inset: 0; background: radial-gradient(circle, rgba(168,245,80,0.45) 0%, transparent 70%);
+      animation: ripFade 320ms ease-out forwards; pointer-events: none;
+    }
+    @keyframes ripFade { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.8); } }
+
+    /* FX-02: Digit Fly-In */
+    .demo-slot {
+      min-width: 150px; height: 66px; border-radius: 14px; background: #000000;
+      border: 2.5px solid var(--lime); display: flex; align-items: center; justify-content: center;
+      gap: 4px; font-family: var(--font-display); font-size: 42px; color: var(--lime); overflow: hidden;
+    }
+    .fly-digit { display: inline-block; animation: digitFly 220ms var(--ease-bounce); }
+    @keyframes digitFly { 0% { opacity: 0; transform: translateY(24px) scale(0.65); } 65% { transform: translateY(-3px) scale(1.1); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* FX-03: Haptic Visual Pulse */
+    .haptic-phone {
+      width: 96px; height: 148px; border-radius: 20px; border: 3px solid var(--lime);
+      background: #1C1C20; display: grid; place-items: center; font-family: var(--font-mono);
+      font-size: 11px; color: var(--lime); font-weight: 700;
+    }
+    .haptic-phone.buzz-light { animation: buzzS 120ms ease; }
+    .haptic-phone.buzz-strong { animation: buzzL 360ms ease; border-color: var(--error); color: var(--error); }
+    @keyframes buzzS { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-2px,1px)} 75%{transform:translate(2px,-1px)} }
+    @keyframes buzzL { 0%,100%{transform:translate(0,0)} 15%{transform:translate(-7px,2px)} 35%{transform:translate(7px,-2px)} 55%{transform:translate(-6px,1px)} 75%{transform:translate(5px,-1px)} }
+
+    /* FX-04: Speed Stamp */
+    .stamp-pop {
+      position: absolute; top: 52px; font-family: var(--font-display); font-size: 28px;
+      padding: 4px 14px; border-radius: 10px; border: 2px solid #000000;
+      animation: stampUp 760ms var(--ease-bounce) forwards; pointer-events: none; z-index: 6;
+    }
+    @keyframes stampUp {
+      0% { opacity: 0; transform: translateY(18px) scale(0.6) rotate(-6deg); }
+      25% { opacity: 1; transform: translateY(-6px) scale(1.12) rotate(-3deg); }
+      100% { opacity: 0; transform: translateY(-44px) scale(0.95) rotate(-1deg); }
+    }
+
+    /* FX-05: Floating Score Popper */
+    .xp-badge {
+      padding: 6px 14px; border-radius: 999px; background: var(--lime); color: #000000;
+      border: 2px solid #000000; font-family: var(--font-display); font-size: 20px;
+      transition: transform 180ms var(--ease-bounce);
+    }
+    .xp-badge.pulse { transform: scale(1.22); }
+    .xp-float {
+      position: absolute; font-family: var(--font-display); font-size: 22px;
+      padding: 2px 10px; border-radius: 999px; border: 2px solid #000000;
+      animation: xpArc 700ms var(--ease-snappy) forwards; pointer-events: none; z-index: 6;
+    }
+    @keyframes xpArc {
+      0% { opacity: 1; transform: translate(0, 60px) scale(0.8); }
+      55% { opacity: 1; transform: translate(0, -10px) scale(1.1); }
+      100% { opacity: 0; transform: translate(0, -56px) scale(0.85); }
+    }
+
+    /* FX-06: Shockwave Ring */
+    .eq-card-demo {
+      width: 240px; height: 112px; border-radius: 18px; background: #2E2E2E;
+      border: 2.5px solid #000000; display: grid; place-items: center;
+      font-family: var(--font-display); font-size: 40px; position: relative; z-index: 2;
+    }
+    .shock-ring {
+      position: absolute; width: 120px; height: 120px; border-radius: 50%;
+      border: 5px solid var(--lime); pointer-events: none; z-index: 1;
+      animation: ringExpand 380ms ease-out forwards;
+    }
+    @keyframes ringExpand { from { opacity: 0.9; transform: scale(0.7); } to { opacity: 0; transform: scale(2.8); } }
+
+    /* FX-07: Equation Slide-Whip */
+    .whip-frame { width: 250px; height: 100px; overflow: hidden; border-radius: 16px; background: #1C1C20; border: 2px solid #34343B; display: grid; place-items: center; position: relative; }
+    .whip-out { animation: whipOut 180ms ease-in forwards; }
+    .whip-in { animation: whipIn 220ms var(--ease-bounce) forwards; }
+    @keyframes whipOut { to { opacity: 0; transform: translateX(-110%) rotate(-3deg); } }
+    @keyframes whipIn { from { opacity: 0; transform: translateX(110%) rotate(3deg); } to { opacity: 1; transform: translateX(0) rotate(0); } }
+
+    /* FX-08: True/False Card Swipe */
+    .tf-card {
+      width: 220px; height: 112px; border-radius: 18px; background: #2E2E2E;
+      border: 2.5px solid #000000; display: grid; place-items: center;
+      font-family: var(--font-display); font-size: 32px; box-shadow: 0 5px 0 #000000;
+    }
+    .swipe-r { animation: swR 340ms ease-out forwards; }
+    .swipe-l { animation: swL 340ms ease-out forwards; }
+    @keyframes swR { to { opacity: 0; transform: translateX(130px) rotate(14deg); } }
+    @keyframes swL { to { opacity: 0; transform: translateX(-130px) rotate(-14deg); } }
+
+    /* FX-09 & FX-12: Momentum Bar & Ghost */
+    .m-track {
+      width: 100%; max-width: 380px; height: 18px; border-radius: 999px;
+      background: #232329; border: 2px solid #000000; position: relative; overflow: visible;
+    }
+    .m-fill {
+      height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4ADE80, #A8F550);
+      position: relative; transition: width 320ms var(--ease-bounce);
+    }
+    .m-spark {
+      position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+      width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF;
+      box-shadow: 0 0 12px #A8F550, 0 0 22px #4ADE80;
+    }
+    .ghost-dot {
+      position: absolute; top: -10px; width: 16px; height: 34px; border-radius: 6px;
+      background: var(--lavender); border: 2px solid #000000; transform: translateX(-50%);
+      transition: left 250ms linear; display: grid; place-items: center; font-size: 9px; font-weight: 900; color: #000000;
+    }
+
+    /* FX-10: Flame Aura */
+    .aura-2x { border-color: var(--warning) !important; box-shadow: 0 0 24px rgba(250,204,21,0.55); animation: auraP 900ms ease-in-out infinite; }
+    .aura-3x { border-color: var(--lime) !important; box-shadow: 0 0 30px rgba(168,245,80,0.7); animation: auraP 550ms ease-in-out infinite; }
+    @keyframes auraP { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+    /* FX-13: Timed Red Flash vs Untimed Gentle Hint */
+    .stage.red-flash { animation: redEdge 420ms ease-out; }
+    @keyframes redEdge {
+      0% { box-shadow: inset 0 0 0 8px rgba(253,164,175,0.85), 0 0 28px rgba(253,164,175,0.45); border-color: var(--error); }
+      100% { box-shadow: none; border-color: rgba(255,255,255,0.16); }
+    }
+    .gentle-wobble { animation: wobble 320ms ease; }
+    @keyframes wobble { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 45%{transform:translateX(7px)} 70%{transform:translateX(-4px)} 90%{transform:translateX(4px)} }
+    .hint-note {
+      padding: 8px 14px; border-radius: 12px; background: rgba(250,204,21,0.16);
+      border: 1.5px solid var(--warning); color: var(--warning); font-size: 13px; font-weight: 700;
+      animation: noteUp 280ms var(--ease-bounce);
+    }
+    @keyframes noteUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* FX-14: Hint Idle Pulse */
+    .hint-pulse-btn {
+      padding: 10px 18px; border-radius: 12px; background: #2E2E2E; color: var(--warning);
+      border: 2px solid var(--warning); font-weight: 800; font-size: 13px;
+      animation: hintGlow 900ms ease-in-out infinite;
+    }
+    @keyframes hintGlow { 0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.5);transform:scale(1)} 50%{box-shadow:0 0 0 10px rgba(250,204,21,0);transform:scale(1.06)} }
+
+    /* Confetti / Shards */
+    .confetti-bit {
+      position: absolute; width: 10px; height: 10px; border: 1.5px solid #000000;
+      border-radius: 2px; pointer-events: none; z-index: 8;
+      animation: bitFly 760ms var(--ease-snappy) forwards;
+    }
+    @keyframes bitFly {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.8); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.1); }
+    }
+
+    /* FX-18: Rank Slam */
+    .rank-slam {
+      background: var(--lavender); color: #000000; border: 3px solid #000000;
+      border-radius: 18px; padding: 18px 26px; text-align: center;
+      box-shadow: 0 6px 0 #000000; animation: slamIn 480ms var(--ease-bounce);
+    }
+    @keyframes slamIn { 0%{opacity:0;transform:scale(1.6) rotate(-6deg)} 60%{opacity:1;transform:scale(0.95) rotate(2deg)} 100%{transform:scale(1) rotate(0)} }
+
+    /* FX-19: Trophy Drop */
+    .trophy-drop {
+      background: var(--warning); color: #000000; border: 3px solid #000000;
+      border-radius: 16px; padding: 14px 22px; font-family: var(--font-display);
+      font-size: 26px; box-shadow: 0 5px 0 #000000; animation: tDrop 520ms var(--ease-bounce);
+    }
+    @keyframes tDrop { 0%{opacity:0;transform:translateY(-80px) rotate(-18deg)} 60%{opacity:1;transform:translateY(8px) rotate(6deg)} 100%{transform:translateY(0) rotate(0)} }
+
+    /* FX-23: Flip Counter Demo */
+    .flip-row { display: flex; gap: 6px; }
+    .flip-tile {
+      width: 42px; height: 58px; border-radius: 10px; background: #2E2E2E;
+      border: 1.5px solid #444; display: grid; place-items: center; overflow: hidden;
+      font-family: var(--font-display); font-size: 34px; color: var(--lime); position: relative;
+    }
+    .flip-tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,0.45); }
+    .flip-roll { display: inline-block; animation: digitFly 300ms var(--ease-bounce); }
+
+    /* FX-25: Flame Flicker & Shield Shimmer */
+    .flame-pill {
+      padding: 10px 16px; border-radius: 999px; background: #2E2E2E; border: 2px solid var(--warning);
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: var(--warning);
+    }
+    .flame-svg { animation: flk 600ms ease-in-out infinite alternate; transform-origin: center bottom; }
+    @keyframes flk { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.12) rotate(3deg); } }
+    .shield-sweep {
+      position: relative; overflow: hidden; padding: 10px 18px; border-radius: 999px;
+      background: var(--lavender); color: #000000; border: 2px solid #000000; font-weight: 800;
+    }
+    .shield-sweep::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.7) 50%, transparent 80%);
+      transform: translateX(-100%);
+    }
+    .shield-sweep.run::after { animation: sweep 700ms ease-out; }
+    @keyframes sweep { to { transform: translateX(100%); } }
+
+    /* Sparky Float */
+    .sparky-bob { animation: sBob 2.2s ease-in-out infinite; }
+    @keyframes sBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="backdrop" class="backdrop"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Effects navigation">
+      <div class="sb-head">
+        <div class="sb-brand">
+          <span class="sb-logo">FX</span>
+          <span>Effects Catalog</span>
+        </div>
+        <button id="btn-close-sb" class="icon-btn" style="min-height:30px;padding:0 9px;" aria-label="Collapse sidebar">←</button>
+      </div>
+      <div class="sb-search-wrap">
+        <input id="sb-search" class="sb-search" type="search" placeholder="Search FX-16, confetti, hint..." aria-label="Search effects" />
+      </div>
+      <nav id="sb-nav" class="sb-nav"></nav>
+    </aside>
+
+    <!-- Main Pane -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sb" class="icon-btn" aria-label="Toggle sidebar">☰ Menu</button>
+          <span id="crumb" class="crumb"><strong>All 26 Effects</strong> &bull; Overview</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-audio-toggle" class="icon-btn" aria-pressed="true">Sound: On</button>
+          <button id="btn-go-overview" class="icon-btn lav">All Effects</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Overview View -->
+        <div id="view-overview">
+          <div class="hero">
+            <h1>MokshithSpark Effects &amp; Dopamine Catalog</h1>
+            <p>
+              All <strong>26 finalized effects</strong> (<code>FX-01</code> to <code>FX-26</code>) in one living specification. Click any item in the collapsible sidebar—or a card below—to inspect it <strong>individually</strong> with a live playable demo, exact timings, mode rules, and copy-ready code notes. Companion fast-lookup file: <code>docs/EFFECTS.md</code>.
+            </p>
+          </div>
+
+          <div class="rule-grid">
+            <div class="rule-card">
+              <h3><span class="tag tag-warn">Rule 1</span> &nbsp;Question-Limited Only (<code>FX-09</code>)</h3>
+              <p>Momentum bar glow &amp; spark trail (<code>FX-09</code>) and Ghost marker (<code>FX-12</code>) appear <strong>only</strong> on fixed-count rounds (<code>Quick 10</code>, <code>Placement</code>, <code>True/False</code>). Never render on open-ended modes like <code>60s Blitz</code>.</p>
+            </div>
+            <div class="rule-card">
+              <h3><span class="tag tag-err">Rule 2</span> &nbsp;Timed vs. Untimed Wrong Answers</h3>
+              <p><strong>Untimed / Learning:</strong> NO edge flash—gentle wobble + mental-math trick/hint. <strong>Timed / Competitive:</strong> Stronger vibration + soft coral-rose edge flash (<code>#FDA4AF</code>) + negative score popup (finalize marking scheme before coding).</p>
+            </div>
+            <div class="rule-card">
+              <h3><span class="tag tag-ok">Rule 3</span> &nbsp;Reduced Motion &amp; Audio Defaults</h3>
+              <p>All effects obey <code>prefers-reduced-motion</code> (instant swap / opacity only). Web Audio starts muted inside the real app; enabled here only when you click demos.</p>
+            </div>
+          </div>
+
+          <div id="overview-grid" class="fx-grid"></div>
+        </div>
+
+        <!-- Individual Effect View -->
+        <div id="view-detail" class="hidden"></div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ---- Sound helper for live FX-26 / celebration previews ----
+    let audioCtx = null;
+    let audioOn = true;
+    const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+    let chimeStep = 0;
+
+    function playTone(freq, dur = 0.11, type = 'triangle', delay = 0, gain = 0.08) {
+      if (!audioOn) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const t = audioCtx.currentTime + delay;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+
+    function spawnConfetti(container, count = 18, palette = ['#A8F550', '#B79CFF', '#FFFFFF', '#FACC15']) {
+      for (let i = 0; i < count; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti-bit';
+        bit.style.background = palette[i % palette.length];
+        bit.style.left = '50%';
+        bit.style.top = '50%';
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 60 + Math.random() * 95;
+        bit.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
+        bit.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist - 20)}px`);
+        bit.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 320)}deg`);
+        container.appendChild(bit);
+        setTimeout(() => bit.remove(), 800);
+      }
+    }
+
+    function sparkySvg({ eyes = 'normal', hat = 'none', size = 104 } = {}) {
+      const eyeMarkup = eyes === 'stars'
+        ? `<polygon points="46,54 48,59 53,59 49,62 50,67 46,64 42,67 43,62 39,59 44,59" fill="#A8F550"/>
+           <polygon points="66,54 68,59 73,59 69,62 70,67 66,64 62,67 63,62 59,59 64,59" fill="#A8F550"/>`
+        : eyes === 'squint'
+          ? `<line x1="40" y1="60" x2="52" y2="60" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+             <line x1="60" y1="60" x2="72" y2="60" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>`
+          : eyes === 'wink'
+            ? `<circle cx="46" cy="60" r="5" fill="#A8F550"/>
+               <path d="M61 61C63 57 69 57 71 61" stroke="#A8F550" stroke-width="4" stroke-linecap="round"/>`
+            : `<circle cx="46" cy="60" r="5" fill="#A8F550"/>
+               <circle cx="66" cy="60" r="5" fill="#A8F550"/>`;
+
+      const hatMarkup = hat === 'ninja'
+        ? `<rect x="19" y="40" width="74" height="10" rx="3" fill="#FF5C5C" stroke="#000" stroke-width="3"/>
+           <path d="M93 42L108 38L104 49L93 48Z" fill="#FF5C5C" stroke="#000" stroke-width="2.5"/>`
+        : hat === 'plume'
+          ? `<path d="M56 12C68 2 84 14 70 28C63 32 54 32 54 20Z" fill="#A8F550" stroke="#000" stroke-width="3.5"/>`
+          : hat === 'wizard'
+            ? `<polygon points="32,36 56,4 80,36" fill="#38BDF8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+               <circle cx="56" cy="18" r="4" fill="#FACC15"/>`
+            : `<polygon points="44,34 56,12 68,34" fill="#18181B" stroke="#000" stroke-width="4" stroke-linejoin="round"/>`;
+
+      return `<svg class="sparky-bob" width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+        <line x1="100" y1="24" x2="100" y2="96" stroke="#18181B" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="100,12 90,28 110,28" fill="#A8F550" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+        ${hatMarkup}
+        <rect x="20" y="34" width="72" height="62" rx="14" fill="#B79CFF" stroke="#000" stroke-width="5"/>
+        <rect x="31" y="49" width="50" height="22" rx="7" fill="#18181B" stroke="#000" stroke-width="3"/>
+        ${eyeMarkup}
+        <path d="M46 80C52 87 60 87 66 80" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+        <rect x="34" y="95" width="16" height="12" rx="5" fill="#18181B" stroke="#000" stroke-width="4"/>
+        <rect x="62" y="95" width="16" height="12" rx="5" fill="#18181B" stroke="#000" stroke-width="4"/>
+      </svg>`;
+    }
+
+    // ---- Master Registry of All 26 Approved Effects ----
+    const EFFECTS = [
+      { id:'FX-01', cat:'A. Tactile Feel', name:'Numpad Key Ripple + Spring Pop', mode:'Keypad modes', timing:'80ms press / 320ms ripple', status:'Planned',
+        use:'Makes flat phone glass feel like real chunky arcade buttons on every thumb tap.',
+        trigger:'onPointerDown on any key inside ThumbNumpad.jsx',
+        reduced:'Instant border color flash; skip scale overshoot.',
+        spec:`.numpad__key:active { transform: translateY(3px) scale(0.95); box-shadow: 0 1px 0 #000; border-color: var(--accent-lime); }\n@keyframes keyRipple { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.8); } }`,
+        mount(stage) {
+          stage.innerHTML = `<div class="demo-pad">${['1','2','3','4','5','6'].map(n=>`<button class="demo-key">${n}</button>`).join('')}</div><span style="font-size:12px;color:#A1A1AA">Tap any key above</span>`;
+          stage.querySelectorAll('.demo-key').forEach(k => k.addEventListener('pointerdown', () => {
+            k.classList.remove('popped'); void k.offsetWidth; k.classList.add('popped');
+            const r = document.createElement('span'); r.className = 'rip'; k.appendChild(r);
+            playTone(300, 0.045, 'triangle', 0, 0.06);
+            setTimeout(() => { k.classList.remove('popped'); r.remove(); }, 320);
+          }));
+        }
+      },
+      { id:'FX-02', cat:'A. Tactile Feel', name:'Answer Slot Digit Fly-In', mode:'Keypad modes', timing:'220ms cubic-bezier(0.34,1.56,0.64,1)', status:'Planned',
+        use:'Instant proof that each tap registered inside the answer slot before Instant-Match fires.',
+        trigger:'Each new digit appended to typed string',
+        reduced:'Render digit immediately at opacity 1.',
+        spec:`@keyframes digitFly {\n  0% { opacity: 0; transform: translateY(24px) scale(0.65); }\n  65% { transform: translateY(-3px) scale(1.1); }\n  100% { opacity: 1; transform: translateY(0) scale(1); }\n}`,
+        mount(stage) {
+          let val = '';
+          stage.innerHTML = `<div class="demo-slot" id="d-slot"><span style="color:#52525B;font-size:20px">—</span></div><div class="stage-controls"><button class="icon-btn primary" id="d-add">Type Random Digit</button><button class="icon-btn" id="d-clr">Clear</button></div>`;
+          const render = (ch) => {
+            const s = stage.querySelector('#d-slot');
+            if (!val) { s.innerHTML = `<span style="color:#52525B;font-size:20px">—</span>`; return; }
+            s.innerHTML = val.split('').map((c,i)=>`<span class="${i===val.length-1&&ch?'fly-digit':''}">${c}</span>`).join('');
+          };
+          stage.querySelector('#d-add').onclick = () => { if (val.length >= 4) val = ''; const d = String(Math.floor(Math.random()*10)); val += d; playTone(380, 0.05); render(d); };
+          stage.querySelector('#d-clr').onclick = () => { val = ''; render(); };
+        }
+      },
+      { id:'FX-03', cat:'A. Tactile Feel', name:'Mobile Haptic Micro-Buzz', mode:'All modes (Android Chrome, toggleable)', timing:'8ms tap / [18,40,18]ms ok / [60,40,80]ms timed miss', status:'Planned',
+        use:'Physical thumb sensation on phones even when sound effects are muted.',
+        trigger:'Key press, correct accept, Nemesis defeat, wrong answer (gentle vs strong)',
+        reduced:'Safe no-op when navigator.vibrate is unsupported or muted.',
+        spec:`export const HAPTICS = {\n  tap: () => navigator.vibrate?.(8),\n  correct: () => navigator.vibrate?.([14, 30, 14]),\n  defeat: () => navigator.vibrate?.([20, 35, 20, 35, 45]),\n  missTimed: () => navigator.vibrate?.([60, 40, 80]), // strong buzz in timed mode\n  missUntimed: () => navigator.vibrate?.(18),         // gentle nudge in chill mode\n};`,
+        mount(stage) {
+          stage.innerHTML = `<div id="hp" class="haptic-phone">READY</div><div class="stage-controls"><button class="icon-btn" id="hb1">Key Tap (8ms)</button><button class="icon-btn primary" id="hb2">Correct</button><button class="icon-btn" style="border-color:var(--error);color:var(--error)" id="hb3">Timed Miss (Strong)</button></div>`;
+          const fire = (cls, txt, pat) => {
+            navigator.vibrate?.(pat);
+            const p = stage.querySelector('#hp'); p.className = 'haptic-phone ' + cls; p.textContent = txt;
+            setTimeout(() => { p.className = 'haptic-phone'; p.textContent = 'READY'; }, 420);
+          };
+          stage.querySelector('#hb1').onclick = () => fire('buzz-light', '8ms TICK', 8);
+          stage.querySelector('#hb2').onclick = () => fire('buzz-light', 'DOUBLE OK', [14,30,14]);
+          stage.querySelector('#hb3').onclick = () => fire('buzz-strong', 'STRONG BUZZ', [60,40,80]);
+        }
+      },
+      { id:'FX-04', cat:'B. Per-Question', name:'Speed Tier Flash Stamps', mode:'All modes', timing:'760ms bounce float', status:'Planned',
+        use:'Rewards reflex speed immediately ("LIGHTNING!" <1.5s, "FAST!" <2.5s, "SOLID!" ≤5s).',
+        trigger:'On correct answer based on responseMs threshold',
+        reduced:'Show static pill for 600ms instead of rising drift.',
+        spec:`const stamp = responseMs < 1500 ? { text: 'LIGHTNING!', bg: '#FACC15' }\n  : responseMs < 2500 ? { text: 'FAST!', bg: '#A8F550' }\n  : { text: 'SOLID!', bg: '#B79CFF' };`,
+        mount(stage) {
+          stage.innerHTML = `<div class="eq-card-demo">8 × 7 = 56</div><div class="stage-controls"><button class="icon-btn" style="background:var(--warning);color:#000;border-color:#000" data-s="LIGHTNING!" data-c="#FACC15">Lightning (&lt;1.5s)</button><button class="icon-btn primary" data-s="FAST!" data-c="#A8F550">Fast (&lt;2.5s)</button><button class="icon-btn lav" data-s="SOLID!" data-c="#B79CFF">Solid (≤5s)</button></div>`;
+          stage.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+            const el = document.createElement('div'); el.className = 'stamp-pop'; el.textContent = b.dataset.s;
+            el.style.background = b.dataset.c; el.style.color = '#000'; stage.appendChild(el);
+            playTone(620, 0.1); setTimeout(() => el.remove(), 780);
+          });
+        }
+      },
+      { id:'FX-05', cat:'B. Per-Question', name:'Floating +Brain / -Pts Score Poppers', mode:'All modes (negative only in Timed)*', timing:'700ms upward arc + badge pulse', status:'Planned',
+        use:'Visually connects each solved question to Brain Score moving. Negative poppers apply only to Timed mode once marking scheme is finalized.',
+        trigger:'calculateScoreDelta() returns delta on answer accept / timed miss',
+        reduced:'Pulse badge opacity briefly; show text inline.',
+        spec:`// Positive: lime pill (+7, +12) floats toward HUD Brain badge.\n// Timed miss (pending marking scheme): coral pill (-pts) drifts down.`,
+        mount(stage) {
+          let score = 391;
+          stage.innerHTML = `<div id="xpb" class="xp-badge">BRAIN ${score}</div><div class="stage-controls"><button class="icon-btn primary" id="xp-p">+7 Fast Win</button><button class="icon-btn lav" id="xp-b">+15 Nemesis</button><button class="icon-btn" style="border-color:var(--error);color:var(--error)" id="xp-m">−5 Timed Miss (Draft)</button></div>`;
+          const pop = (delta, bg) => {
+            score = Math.max(100, score + delta);
+            const f = document.createElement('span'); f.className = 'xp-float';
+            f.textContent = delta > 0 ? `+${delta}` : `−${Math.abs(delta)}`;
+            f.style.background = bg; f.style.color = '#000'; stage.appendChild(f);
+            setTimeout(() => {
+              const b = stage.querySelector('#xpb'); b.textContent = `BRAIN ${score}`;
+              b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 180);
+            }, 260);
+            setTimeout(() => f.remove(), 720);
+          };
+          stage.querySelector('#xp-p').onclick = () => pop(7, '#A8F550');
+          stage.querySelector('#xp-b').onclick = () => pop(15, '#B79CFF');
+          stage.querySelector('#xp-m').onclick = () => pop(-5, '#FDA4AF');
+        }
+      },
+      { id:'FX-06', cat:'B. Per-Question', name:'Correct-Answer Shockwave Ring', mode:'All modes', timing:'380ms ease-out ring expand', status:'Planned',
+        use:'Crisp arcade satisfaction beat behind the equation card with zero input delay.',
+        trigger:'Instant-Match accepts the correct answer',
+        reduced:'Subtle border highlight flash only.',
+        spec:`@keyframes ringExpand {\n  from { opacity: 0.9; transform: scale(0.7); }\n  to { opacity: 0; transform: scale(2.8); }\n}`,
+        mount(stage) {
+          stage.innerHTML = `<div class="eq-card-demo">9 + 7</div><div class="stage-controls"><button class="icon-btn primary" id="ring-go">Trigger Shockwave</button></div>`;
+          stage.querySelector('#ring-go').onclick = () => {
+            const r = document.createElement('span'); r.className = 'shock-ring'; stage.appendChild(r);
+            playTone(587, 0.12); setTimeout(() => r.remove(), 400);
+          };
+        }
+      },
+      { id:'FX-07', cat:'B. Per-Question', name:'Equation Slide-Whip Transition', mode:'Keypad modes', timing:'180ms out + 220ms bounce in', status:'Planned',
+        use:'Keeps arcade momentum flowing between equations without feeling static.',
+        trigger:'Advancing from question i to i + 1',
+        reduced:'Instant text swap.',
+        spec:`@keyframes whipOut { to { opacity: 0; transform: translateX(-110%) rotate(-3deg); } }\n@keyframes whipIn { from { opacity: 0; transform: translateX(110%) rotate(3deg); } to { opacity: 1; transform: translateX(0); } }`,
+        mount(stage) {
+          const qs = ['8 × 7', '14 − 6', '9 + 8', '6 × 9']; let i = 0;
+          stage.innerHTML = `<div class="whip-frame"><div id="wf-txt" style="font-family:var(--font-display);font-size:40px">${qs[0]}</div></div><div class="stage-controls"><button class="icon-btn primary" id="whip-go">Next Equation</button></div>`;
+          stage.querySelector('#whip-go').onclick = () => {
+            const t = stage.querySelector('#wf-txt'); t.className = 'whip-out';
+            setTimeout(() => { i = (i + 1) % qs.length; t.textContent = qs[i]; t.className = 'whip-in'; }, 180);
+          };
+        }
+      },
+      { id:'FX-08', cat:'B. Per-Question', name:'True/False Card Swipe-Tilt', mode:'True / False mode only', timing:'340ms ease-out swipe', status:'Planned',
+        use:'Turns the low-energy evening mode into tactile card swiping (TRUE → right, FALSE → left).',
+        trigger:'Tapping TRUE or FALSE button (or T/F arrow keys)',
+        reduced:'Simple fade swap.',
+        spec:`TRUE  → transform: translateX(130px) rotate(14deg); opacity: 0;\nFALSE → transform: translateX(-130px) rotate(-14deg); opacity: 0;`,
+        mount(stage) {
+          const stmts = ['9 + 7 = 16', '8 × 6 = 46', '15 − 7 = 8', '7 × 7 = 48']; let i = 0;
+          stage.innerHTML = `<div id="tfc" class="tf-card">${stmts[0]}</div><div class="stage-controls"><button class="icon-btn lav" id="tf-f">← FALSE</button><button class="icon-btn primary" id="tf-t">TRUE →</button></div>`;
+          const swipe = (cls) => {
+            const c = stage.querySelector('#tfc'); c.className = 'tf-card ' + cls;
+            setTimeout(() => { i = (i + 1) % stmts.length; c.textContent = stmts[i]; c.className = 'tf-card whip-in'; }, 340);
+          };
+          stage.querySelector('#tf-f').onclick = () => swipe('swipe-l');
+          stage.querySelector('#tf-t').onclick = () => swipe('swipe-r');
+        }
+      },
+      { id:'FX-09', cat:'C. Streaks & Flow', name:'Momentum Bar Glow + Spark Trail', mode:'FIXED-COUNT modes ONLY (never Blitz)', timing:'320ms bounce fill + glowing tip', status:'Planned',
+        use:'Pulls eyes forward on bounded rounds (Quick 10, Placement, True/False 12Q). Excluded from unlimited-question rounds like 60s Blitz.',
+        trigger:'Advancing question progress bar',
+        reduced:'Static width update without glowing spark.',
+        spec:`// Guard: if (isUnlimitedMode) return null;\nbackground: linear-gradient(90deg, #4ADE80, #A8F550);\n/* Leading tip: 12px white dot with lime box-shadow glow */`,
+        mount(stage) {
+          let pct = 30;
+          stage.innerHTML = `<div class="m-track"><div id="mf" class="m-fill" style="width:${pct}%"><span class="m-spark"></span></div></div><div class="stage-controls"><button class="icon-btn primary" id="m-inc">Advance +10%</button><button class="icon-btn" id="m-rst">Reset</button></div>`;
+          stage.querySelector('#m-inc').onclick = () => { pct = Math.min(100, pct + 10); stage.querySelector('#mf').style.width = pct + '%'; };
+          stage.querySelector('#m-rst').onclick = () => { pct = 10; stage.querySelector('#mf').style.width = pct + '%'; };
+        }
+      },
+      { id:'FX-10', cat:'C. Streaks & Flow', name:'Combo Flame Ignition (2× / 3× Aura)', mode:'Normal / Turbo / Blitz', timing:'900ms (2×) / 550ms (3×) pulse', status:'Planned',
+        use:'Builds exciting "on fire!" flow state at 3 and 6 consecutive fast wins.',
+        trigger:'combo >= 3 (yellow 2×) and combo >= 6 (lime 3×)',
+        reduced:'Static colored border only.',
+        spec:`.aura-2x { border-color: #FACC15; box-shadow: 0 0 24px rgba(250,204,21,0.55); }\n.aura-3x { border-color: #A8F550; box-shadow: 0 0 30px rgba(168,245,80,0.7); }`,
+        mount(stage) {
+          stage.innerHTML = `<div id="au" class="eq-card-demo">7 × 8</div><div class="stage-controls"><button class="icon-btn" id="au0">Off</button><button class="icon-btn" style="background:var(--warning);color:#000;border-color:#000" id="au2">2× Flame</button><button class="icon-btn primary" id="au3">3× Blazing</button></div>`;
+          const set = (c) => stage.querySelector('#au').className = 'eq-card-demo ' + c;
+          stage.querySelector('#au0').onclick = () => set('');
+          stage.querySelector('#au2').onclick = () => set('aura-2x');
+          stage.querySelector('#au3').onclick = () => set('aura-3x');
+        }
+      },
+      { id:'FX-11', cat:'C. Streaks & Flow', name:'Combo Milestone Micro-Burst', mode:'All modes with streaks', timing:'760ms burst at 5 / 10 / 15', status:'Planned',
+        use:'Rewards consistency mid-round without interrupting typing.',
+        trigger:'combo % 5 === 0 && combo > 0',
+        reduced:'Brief text badge "5 STREAK!" only.',
+        spec:`if (nextCombo > 0 && nextCombo % 5 === 0) spawnConfetti(comboPillRef, 12);`,
+        mount(stage) {
+          stage.innerHTML = `<div class="xp-badge" style="background:var(--warning)">5 IN A ROW!</div><div class="stage-controls"><button class="icon-btn primary" id="mb-go">Burst Milestone</button></div>`;
+          stage.querySelector('#mb-go').onclick = () => { spawnConfetti(stage, 14, ['#FACC15', '#A8F550', '#FFFFFF']); playTone(784, 0.14); };
+        }
+      },
+      { id:'FX-12', cat:'C. Streaks & Flow', name:'Ghost Pace Marker (Quick 10)', mode:'Quick 10 only (when prior best exists)', timing:'Continuous linear glide', status:'Planned',
+        use:'Turns "Race Your Ghost" into a live visual race against Mokshith\'s own best time.',
+        trigger:'quick10Ms !== null during Quick 10',
+        reduced:'Keep static marker jumping per question.',
+        spec:`ghostPct = Math.min(100, (elapsedRoundMs / previousBestMs) * 100);`,
+        mount(stage) {
+          let you = 20, ghost = 10, t = null;
+          stage.innerHTML = `<div class="m-track"><div id="g-you" class="m-fill" style="width:20%"></div><div id="g-dot" class="ghost-dot" style="left:10%">G</div></div><span id="g-lbl" style="font-size:12px;color:#A1A1AA">Lavender G = previous best pace</span><div class="stage-controls"><button class="icon-btn primary" id="g-race">Simulate Race</button></div>`;
+          stage.querySelector('#g-race').onclick = () => {
+            clearInterval(t); you = 0; ghost = 0;
+            t = setInterval(() => {
+              you = Math.min(100, you + 12); ghost = Math.min(100, ghost + 8);
+              stage.querySelector('#g-you').style.width = you + '%';
+              stage.querySelector('#g-dot').style.left = ghost + '%';
+              if (you >= 100) clearInterval(t);
+            }, 260);
+          };
+        }
+      },
+      { id:'FX-13', cat:'D. Recovery / Errors', name:'Mode-Aware Error Feedback (13U / 13T)', mode:'Split: Untimed Hint vs Timed Flash*', timing:'320ms wobble / 420ms red edge flash', status:'Planned',
+        use:'UNTIMED / LEARNING (13U): Zero edge flash—gentle wobble + mental-math trick/hint. TIMED / COMPETITIVE (13T): Soft coral-rose edge flash (#FDA4AF, kid-friendly) + strong haptic + negative score (pending marking scheme).',
+        trigger:'evaluateInstantMatch() === "mismatch" or wrong T/F tap',
+        reduced:'Show hint/border color without shake or flashing.',
+        spec:`// Untimed: card.classList.add('gentle-wobble') + showHintSlideIn()\n// Timed*:  stage.classList.add('red-flash') + HAPTICS.missTimed() + pop(-penalty)`,
+        mount(stage) {
+          stage.innerHTML = `<div id="err-card" class="eq-card-demo">8 × 7</div><div id="err-hint" class="hint-note hidden">Trick: 7 × 7 = 49, plus 7 = 56</div><div class="stage-controls"><button class="icon-btn lav" id="err-u">Untimed Miss (13U Hint)</button><button class="icon-btn" style="background:var(--error);color:#000;border-color:#000" id="err-t">Timed Miss (13T Flash)</button></div>`;
+          stage.querySelector('#err-u').onclick = () => {
+            const c = stage.querySelector('#err-card'), h = stage.querySelector('#err-hint');
+            c.classList.remove('gentle-wobble'); void c.offsetWidth; c.classList.add('gentle-wobble');
+            h.classList.remove('hidden'); playTone(230, 0.12, 'sine');
+          };
+          stage.querySelector('#err-t').onclick = () => {
+            const c = stage.querySelector('#err-card'), h = stage.querySelector('#err-hint');
+            h.classList.add('hidden');
+            stage.classList.remove('red-flash'); void stage.offsetWidth; stage.classList.add('red-flash');
+            c.classList.remove('gentle-wobble'); void c.offsetWidth; c.classList.add('gentle-wobble');
+            navigator.vibrate?.([60,40,80]); playTone(165, 0.16, 'sawtooth', 0, 0.06);
+          };
+        }
+      },
+      { id:'FX-14', cat:'D. Recovery / Errors', name:'Hint Highlight Pulse (> 6s Idle)', mode:'Chill / Normal / Placement', timing:'900ms soft pulse loop', status:'Planned',
+        use:'Gently nudges a stuck kid toward a mental-math trick before frustration sets in.',
+        trigger:'No input for > 6000ms on current question',
+        reduced:'Static yellow border.',
+        spec:`@keyframes hintGlow {\n  0%,100% { box-shadow: 0 0 0 0 rgba(250,204,21,0.5); }\n  50% { box-shadow: 0 0 0 10px rgba(250,204,21,0); }\n}`,
+        mount(stage) {
+          stage.innerHTML = `<button class="hint-pulse-btn" id="hp-b">Need a Quick Trick?</button><span id="hp-t" style="font-size:13px;color:#FACC15"></span>`;
+          stage.querySelector('#hp-b').onclick = () => stage.querySelector('#hp-t').textContent = '14 − 4 = 10, minus 2 = 8!';
+        }
+      },
+      { id:'FX-15', cat:'D. Recovery / Errors', name:'Bounce-Back Bonus Banner', mode:'All modes', timing:'480ms pop', status:'Planned',
+        use:'Celebrates resilience when Mokshith nails a question right after missing it once.',
+        trigger:'!wasFirstTry && matched correctly',
+        reduced:'Static text badge.',
+        spec:`if (!wasFirstTry) showBanner('BOUNCED BACK!', 'lime');`,
+        mount(stage) {
+          stage.innerHTML = `<div id="bb" class="hint-note" style="background:var(--lime);color:#000;border-color:#000">BOUNCED BACK! +0 Shakes Left</div><div class="stage-controls"><button class="icon-btn primary" id="bb-go">Replay Pop</button></div>`;
+          stage.querySelector('#bb-go').onclick = () => { const b = stage.querySelector('#bb'); b.style.animation='none'; void b.offsetWidth; b.style.animation=''; playTone(523,0.1); };
+        }
+      },
+      { id:'FX-16', cat:'E. Celebrations', name:'Nemesis Defeated Boss Shatter', mode:'All modes', timing:'820ms celebration + fanfare', status:'Planned',
+        use:'Turns his hardest dreaded facts (like 7 × 8) into unforgettable mini-boss victories.',
+        trigger:'recordNemesisAttempt().status === "defeated" (3/3 fast)',
+        reduced:'Show lime banner without shard confetti.',
+        spec:`spawnConfetti(stage, 24, ['#A8F550', '#B79CFF', '#FFFFFF', '#FACC15']);\nplayNemesisFanfare(); // C5 -> E5 -> G5 -> C6`,
+        mount(stage) {
+          stage.innerHTML = `<div class="rank-slam" style="background:var(--lime)"><strong>NEMESIS DEFEATED!</strong><div style="font-size:13px;margin-top:4px">8 × 7 cleared (3/3 fast) • +8 Brain</div></div><div class="stage-controls"><button class="icon-btn primary" id="nf-go">Defeat Boss</button></div>`;
+          stage.querySelector('#nf-go').onclick = () => {
+            spawnConfetti(stage, 24);
+            [523,659,784,1046].forEach((f,i)=>playTone(f,0.13,'triangle',i*0.08));
+          };
+        }
+      },
+      { id:'FX-17', cat:'E. Celebrations', name:'Round Clear Confetti + Count-Up', mode:'All modes (Summary)', timing:'450ms number roll-up + confetti', status:'Planned',
+        use:'Makes finishing every 60-second round feel like clearing a real arcade stage.',
+        trigger:'Summary screen mounts',
+        reduced:'Render final numbers directly.',
+        spec:`// requestAnimationFrame counts 0 -> target in 450ms easeOutCubic`,
+        mount(stage) {
+          stage.innerHTML = `<div style="display:flex;gap:14px"><div class="xp-badge" id="cu-b">0 Brain</div><div class="xp-badge" style="background:#FFF" id="cu-a">0%</div></div><div class="stage-controls"><button class="icon-btn primary" id="cu-go">Launch Summary</button></div>`;
+          stage.querySelector('#cu-go').onclick = () => {
+            spawnConfetti(stage, 22);
+            const start = performance.now();
+            const step = (now) => {
+              const p = Math.min(1, (now - start) / 480);
+              const e = 1 - Math.pow(1 - p, 3);
+              stage.querySelector('#cu-b').textContent = `+${Math.round(e * 48)} Brain`;
+              stage.querySelector('#cu-a').textContent = `${Math.round(e * 90)}%`;
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          };
+        }
+      },
+      { id:'FX-18', cat:'E. Celebrations', name:'Brain Rank Level-Up Celebration', mode:'All modes (on rank crossing)', timing:'480ms badge slam', status:'Planned',
+        use:'High-dopamine long-term milestone when climbing from Number Ninja → Speed Knight.',
+        trigger:'getBrainRank(nextScore).level > getBrainRank(prevScore).level',
+        reduced:'Simple fade-in card.',
+        spec:`@keyframes slamIn { 0%{opacity:0;transform:scale(1.6) rotate(-6deg)} 60%{transform:scale(0.95) rotate(2deg)} 100%{transform:scale(1)} }`,
+        mount(stage) {
+          stage.innerHTML = `<div id="rs" class="rank-slam"><div style="font-size:11px;font-weight:800;letter-spacing:.08em">LEVEL UP!</div><div style="font-family:var(--font-display);font-size:30px">LV.3 SPEED KNIGHT</div></div><div class="stage-controls"><button class="icon-btn lav" id="rs-go">Replay Level-Up</button></div>`;
+          stage.querySelector('#rs-go').onclick = () => {
+            const el = stage.querySelector('#rs'); el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+            spawnConfetti(stage, 20, ['#B79CFF', '#A8F550', '#FFFFFF']);
+            [440, 554, 659, 880].forEach((f,i)=>playTone(f,0.12,'triangle',i*0.07));
+          };
+        }
+      },
+      { id:'FX-19', cat:'E. Celebrations', name:'New Personal Best Trophy Drop', mode:'Quick 10 / Blitz / True-False', timing:'520ms drop + bounce', status:'Planned',
+        use:'Fuels "One more round — I can beat it!" replayability against his own past best.',
+        trigger:'payload.isNewBest === true on summary screen',
+        reduced:'Static yellow trophy badge.',
+        spec:`@keyframes tDrop { 0%{opacity:0;transform:translateY(-80px) rotate(-18deg)} 60%{transform:translateY(8px) rotate(6deg)} 100%{transform:translateY(0)} }`,
+        mount(stage) {
+          stage.innerHTML = `<div id="td" class="trophy-drop">NEW BEST! −2.1s</div><div class="stage-controls"><button class="icon-btn" style="background:var(--warning);color:#000;border-color:#000" id="td-go">Drop Trophy</button></div>`;
+          stage.querySelector('#td-go').onclick = () => {
+            const el = stage.querySelector('#td'); el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+            playTone(659, 0.14); playTone(987, 0.18, 'triangle', 0.1);
+          };
+        }
+      },
+      { id:'FX-20', cat:'F. Sparky Mascot', name:'Dynamic Sparky Moods', mode:'All modes + Hub', timing:'Live SVG expression swap', status:'Planned',
+        use:'Gives Mokshith a lively buddy reacting beside him (normal, star eyes on 3×, squint >5s, wink).',
+        trigger:'Combo state, idle timer >5s, victory, Hub hover',
+        reduced:'Expression swap still works without floating bob.',
+        spec:`<Mascot expression="normal | stars | squint | wink" />`,
+        mount(stage) {
+          stage.innerHTML = `<div id="sp-box">${sparkySvg({ eyes:'normal' })}</div><div class="stage-controls"><button class="icon-btn" data-e="normal">Normal</button><button class="icon-btn primary" data-e="stars">3× Stars</button><button class="icon-btn" data-e="squint">Thinking (&gt;5s)</button><button class="icon-btn lav" data-e="wink">Wink</button></div>`;
+          stage.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { stage.querySelector('#sp-box').innerHTML = sparkySvg({ eyes: b.dataset.e }); });
+        }
+      },
+      { id:'FX-21', cat:'F. Sparky Mascot', name:'Sparky Peek & Wave on Return', mode:'Home Hub', timing:'1.4s welcome bubble', status:'Planned',
+        use:'Warm emotional hook whenever Mokshith opens the app or completes his daily 10/10.',
+        trigger:'App mount after gap day OR crossing 10 solved today',
+        reduced:'Show speech bubble immediately.',
+        spec:`const msg = solvedToday >= 10 ? '10/10 TODAY, MOKSHITH!' : 'WELCOME BACK, MOKSHITH!';`,
+        mount(stage) {
+          stage.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px"><div id="wb" class="hint-note" style="background:#FFF;color:#000;border-color:#000">WELCOME BACK, MOKSHITH!</div>${sparkySvg({ eyes:'wink', size:96 })}</div><div class="stage-controls"><button class="icon-btn primary" id="wb-go">Wave Again</button></div>`;
+          stage.querySelector('#wb-go').onclick = () => { const b = stage.querySelector('#wb'); b.style.animation='none'; void b.offsetWidth; b.style.animation=''; };
+        }
+      },
+      { id:'FX-22', cat:'F. Sparky Mascot', name:'Unlockable Sparky Hats / Visors', mode:'Home Hub + Summary', timing:'Cosmetic SVG layer', status:'Planned',
+        use:'Zero-money, skill-earned rewards (Ninja Headband Lv.2, Knight Plume Lv.3, Wizard Hat Lv.4).',
+        trigger:'Unlocked by Brain Rank level (or Nemesis defeats)',
+        reduced:'Always visible (static SVG accessory).',
+        spec:`const hatByLevel = { 1: 'none', 2: 'ninja', 3: 'plume', 4: 'wizard', 5: 'wizard' };`,
+        mount(stage) {
+          stage.innerHTML = `<div id="hat-box">${sparkySvg({ hat:'ninja' })}</div><div class="stage-controls"><button class="icon-btn" data-h="none">Lv.1 Default</button><button class="icon-btn" style="border-color:var(--error)" data-h="ninja">Lv.2 Ninja</button><button class="icon-btn primary" data-h="plume">Lv.3 Knight</button><button class="icon-btn" style="border-color:var(--info)" data-h="wizard">Lv.4 Wizard</button></div>`;
+          stage.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { stage.querySelector('#hat-box').innerHTML = sparkySvg({ hat: b.dataset.h }); });
+        }
+      },
+      { id:'FX-23', cat:'G. Hub & Habit', name:'7-Tile Flip Counter Roll-Up', mode:'Home Hub', timing:'300ms staggered digit bounce', status:'Planned',
+        use:'Makes lifetime problems solved visibly flip up like a mechanical arcade scoreboard.',
+        trigger:'Returning to Home Hub after completing a round',
+        reduced:'Display new number instantly.',
+        spec:`// Animate prevTotal -> nextTotal with 50ms stagger per changed tile.`,
+        mount(stage) {
+          let n = 10;
+          const render = (v) => String(v).padStart(7,'0').split('').map(d=>`<div class="flip-tile"><span class="flip-roll">${d}</span></div>`).join('');
+          stage.innerHTML = `<div class="flip-row" id="fr">${render(n)}</div><div class="stage-controls"><button class="icon-btn primary" id="fr-go">Complete +10 Round</button></div>`;
+          stage.querySelector('#fr-go').onclick = () => { n += 10; stage.querySelector('#fr').innerHTML = render(n); playTone(523, 0.08); };
+        }
+      },
+      { id:'FX-24', cat:'G. Hub & Habit', name:'Daily Goal Star Stamp (10/10)', mode:'Home Hub', timing:'420ms stamp pop + confetti', status:'Planned',
+        use:'Gives a crisp daily finish cue so Mokshith stops proud and wants to come back tomorrow.',
+        trigger:'Crossing solvedToday >= 10 for the first time today',
+        reduced:'Show completed pill statically.',
+        spec:`if (prevToday < 10 && nextToday >= 10) triggerDailyGoalStamp();`,
+        mount(stage) {
+          stage.innerHTML = `<div id="dg" class="rank-slam" style="background:var(--warning);padding:12px 22px;font-family:var(--font-display);font-size:24px">TODAY 10 / 10 COMPLETE!</div><div class="stage-controls"><button class="icon-btn primary" id="dg-go">Stamp 10/10</button></div>`;
+          stage.querySelector('#dg-go').onclick = () => { const el = stage.querySelector('#dg'); el.style.animation='none'; void el.offsetWidth; el.style.animation=''; spawnConfetti(stage, 14, ['#FACC15','#A8F550','#FFF']); };
+        }
+      },
+      { id:'FX-25', cat:'G. Hub & Habit', name:'Streak Flame Flicker & Shield Shimmer', mode:'Home Hub', timing:'600ms flicker / 700ms sweep', status:'Planned',
+        use:'Celebrates active daily streaks and visually reassures him when the 1-day Freeze Shield rescues a missed school day.',
+        trigger:'Streak > 0 (flicker) & shieldSavedStreak === true (sweep)',
+        reduced:'Static flame & shield badge.',
+        spec:`@keyframes sweep { to { transform: translateX(100%); } }`,
+        mount(stage) {
+          stage.innerHTML = `<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><div class="flame-pill"><svg class="flame-svg" width="18" height="18" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 2c1 4-1 5 2 8 2 2 4 1 4-2 2 2 3 5 3 7a9 9 0 1 1-18 0c0-4 3-7 5-9-1 3 1 4 2 4 0-3 1-6 2-8z"/></svg> 7-DAY STREAK</div><div id="sh" class="shield-sweep">SHIELD SAVED STREAK</div></div><div class="stage-controls"><button class="icon-btn lav" id="sh-go">Replay Shield Sweep</button></div>`;
+          stage.querySelector('#sh-go').onclick = () => { const s = stage.querySelector('#sh'); s.classList.remove('run'); void s.offsetWidth; s.classList.add('run'); playTone(659, 0.14); };
+        }
+      },
+      { id:'FX-26', cat:'H. Audio (Muted Default)', name:'Pitch-Climbing Combo Chime', mode:'All modes (muted by default)', timing:'110ms ascending pentatonic note', status:'Planned',
+        use:'Classic game dopamine secret: kids hear their streak climbing C→D→E→G→A→C\' and chase the next note.',
+        trigger:'playComboChime(combo) when soundEnabled === true',
+        reduced:'Audio-only; always respects soundEnabled toggle.',
+        spec:`const PENTATONIC = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];\nplayTone(PENTATONIC[Math.min(combo, PENTATONIC.length - 1)]);`,
+        mount(stage) {
+          stage.innerHTML = `<div class="xp-badge" id="ch-lbl">Streak Note: 0</div><div class="stage-controls"><button class="icon-btn primary" id="ch-up">Hit Next Combo Note</button><button class="icon-btn" id="ch-rst">Reset</button></div>`;
+          stage.querySelector('#ch-up').onclick = () => {
+            const note = SCALE[Math.min(chimeStep, SCALE.length - 1)];
+            playTone(note, 0.16, 'triangle', 0, 0.11);
+            chimeStep = Math.min(SCALE.length, chimeStep + 1);
+            stage.querySelector('#ch-lbl').textContent = `Streak Note: ${chimeStep} (${Math.round(note)} Hz)`;
+          };
+          stage.querySelector('#ch-rst').onclick = () => { chimeStep = 0; stage.querySelector('#ch-lbl').textContent = 'Streak Note: 0'; };
+        }
+      },
+    ];
+
+    // ---- Navigation & Rendering ----
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    const sbNav = document.getElementById('sb-nav');
+    const viewOverview = document.getElementById('view-overview');
+    const viewDetail = document.getElementById('view-detail');
+    const crumb = document.getElementById('crumb');
+    let activeId = null;
+
+    function isMobile() { return window.innerWidth <= 820; }
+    if (isMobile()) sidebar.classList.add('collapsed');
+
+    function toggleSidebar(force) {
+      const willCollapse = typeof force === 'boolean' ? force : !sidebar.classList.contains('collapsed');
+      sidebar.classList.toggle('collapsed', willCollapse);
+      backdrop.classList.toggle('show', !willCollapse && isMobile());
+    }
+
+    document.getElementById('btn-toggle-sb').onclick = () => toggleSidebar();
+    document.getElementById('btn-close-sb').onclick = () => toggleSidebar(true);
+    backdrop.onclick = () => toggleSidebar(true);
+
+    document.getElementById('btn-audio-toggle').onclick = (e) => {
+      audioOn = !audioOn;
+      e.target.textContent = audioOn ? 'Sound: On' : 'Sound: Off';
+      e.target.setAttribute('aria-pressed', String(audioOn));
+    };
+
+    function buildSidebar(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = EFFECTS.filter(f =>
+        !q || f.id.toLowerCase().includes(q) || f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q) || f.use.toLowerCase().includes(q)
+      );
+
+      let html = `<button class="sb-overview-btn ${activeId === null ? 'active' : ''}" id="sb-all-btn"><span>All 26 Effects</span><span>${EFFECTS.length}</span></button>`;
+      const cats = [...new Set(filtered.map(f => f.cat))];
+      cats.forEach(cat => {
+        const items = filtered.filter(f => f.cat === cat);
+        html += `<div class="sb-cat-header"><span>${cat}</span><span>${items.length}</span></div>`;
+        items.forEach(f => {
+          html += `<button class="sb-item ${activeId === f.id ? 'active' : ''}" data-fx="${f.id}">
+            <span class="sb-id">${f.id}</span>
+            <span class="sb-title">${f.name}</span>
+          </button>`;
+        });
+      });
+      sbNav.innerHTML = html;
+
+      sbNav.querySelector('#sb-all-btn').onclick = () => showOverview();
+      sbNav.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => {
+        showEffect(b.dataset.fx);
+        if (isMobile()) toggleSidebar(true);
+      });
+    }
+
+    function buildOverviewGrid() {
+      document.getElementById('overview-grid').innerHTML = EFFECTS.map(f => `
+        <button class="fx-mini" data-open="${f.id}">
+          <div class="fx-mini-top">
+            <span class="tag tag-lime">${f.id}</span>
+            <span class="tag tag-lav">${f.cat.split('.')[0]}</span>
+          </div>
+          <div class="fx-mini-title">${f.name}</div>
+          <div class="fx-mini-desc">${f.use}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => showEffect(b.dataset.open));
+    }
+
+    function showOverview() {
+      activeId = null;
+      history.replaceState(null, '', '#overview');
+      viewOverview.classList.remove('hidden');
+      viewDetail.classList.add('hidden');
+      crumb.innerHTML = `<strong>All 26 Effects</strong> &bull; Overview`;
+      buildSidebar(document.getElementById('sb-search').value);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showEffect(id) {
+      const idx = EFFECTS.findIndex(f => f.id === id);
+      if (idx === -1) return showOverview();
+      const fx = EFFECTS[idx];
+      activeId = fx.id;
+      history.replaceState(null, '', '#' + fx.id.toLowerCase());
+      viewOverview.classList.add('hidden');
+      viewDetail.classList.remove('hidden');
+      crumb.innerHTML = `${fx.cat} &bull; <strong>${fx.id} ${fx.name}</strong>`;
+
+      const prev = EFFECTS[idx - 1];
+      const next = EFFECTS[idx + 1];
+
+      viewDetail.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <div class="detail-tags">
+              <span class="tag tag-lime">${fx.id}</span>
+              <span class="tag tag-lav">${fx.cat}</span>
+              <span class="tag tag-info">${fx.status}</span>
+            </div>
+            <h1>${fx.name}</h1>
+          </div>
+          <span class="tag tag-warn">${fx.mode}</span>
+        </div>
+
+        <div class="stage" id="live-stage">
+          <span class="stage-label">Interactive Preview &bull; ${fx.id}</span>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-box"><div class="k">Use Case</div><div class="v">${fx.use}</div></div>
+          <div class="spec-box"><div class="k">Trigger</div><div class="v">${fx.trigger}</div></div>
+          <div class="spec-box"><div class="k">Timing &amp; Easing</div><div class="v">${fx.timing}</div></div>
+          <div class="spec-box"><div class="k">Reduced-Motion Fallback</div><div class="v">${fx.reduced}</div></div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>Implementation Spec</span>
+            <button id="btn-copy-spec" class="icon-btn" style="min-height:28px;padding:0 10px;font-size:11px">Copy Spec</button>
+          </div>
+          <pre id="spec-pre"></pre>
+        </div>
+
+        <div class="pager">
+          ${prev ? `<button class="icon-btn" id="pg-prev">← ${prev.id} ${prev.name}</button>` : `<span></span>`}
+          ${next ? `<button class="icon-btn primary" id="pg-next">${next.id} ${next.name} →</button>` : `<span></span>`}
+        </div>
+      `;
+
+      viewDetail.querySelector('#spec-pre').textContent = fx.spec;
+      viewDetail.querySelector('#btn-copy-spec').onclick = async (e) => {
+        try { await navigator.clipboard.writeText(fx.spec); e.target.textContent = 'Copied!'; setTimeout(() => e.target.textContent = 'Copy Spec', 1400); } catch {}
+      };
+      if (prev) viewDetail.querySelector('#pg-prev').onclick = () => showEffect(prev.id);
+      if (next) viewDetail.querySelector('#pg-next').onclick = () => showEffect(next.id);
+
+      const stage = viewDetail.querySelector('#live-stage');
+      fx.mount(stage);
+
+      buildSidebar(document.getElementById('sb-search').value);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btn-go-overview').onclick = showOverview;
+    document.getElementById('sb-search').addEventListener('input', (e) => buildSidebar(e.target.value));
+
+    buildOverviewGrid();
+    const initialHash = location.hash.replace('#', '').toUpperCase();
+    if (EFFECTS.some(f => f.id === initialHash)) showEffect(initialHash);
+    else showOverview();
+  </script>
+</body>
+</html>

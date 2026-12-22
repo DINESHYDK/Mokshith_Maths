@@ -17,7 +17,7 @@ import './CoachView.css';
 
 const OP_LABELS = {
   add: { name: 'Addition', symbol: '+' },
-  sub: { name: 'Subtraction', symbol: '-' },
+  sub: { name: 'Subtraction', symbol: '−' },
   mul: { name: 'Multiplication', symbol: '×' },
 };
 
@@ -35,11 +35,12 @@ const MODE_LABELS = {
 };
 
 /**
- * Private Coach View (for older brother / parent).
- * Surfaces recent mood check-ins, session count, + / - / × speed & accuracy trends,
- * and Top 3 Nemesis facts so you can cheer him on in real life.
+ * Private Coach View (1120px responsive Twilight Arcade Stickers dashboard).
+ * Built for laptop check-ins while remaining cleanly responsive on tablet & phone.
  */
-export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile }) {
+export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, onResetProfile }) {
+  const player = profile.player ?? {};
+  const playerName = player.name || 'Mokshith';
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -48,7 +49,6 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
     [profile.nemesisFacts]
   );
 
-  // Aggregate speed & accuracy across recent sessions + current rolling skill window
   const opTrends = useMemo(() => {
     return OPERATIONS.map((op) => {
       let total = 0;
@@ -130,25 +130,27 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
         </header>
 
         <section className="coach-hero">
-          <h1 className="coach-hero__title">Mokshith&apos;s Progress</h1>
+          <h1 className="coach-hero__title">{playerName}&apos;s Progress</h1>
           <p className="coach-hero__sub">
-            Private check-in for cheering on Mokshith&apos;s streaks, moods, and tricky facts — never shown as a school test.
+            Class {player.classLevel || 5}
+            {player.school ? ` • ${player.school}` : ''} • Daily goal:{' '}
+            {player.dailyMinutes || 5} min ({player.dailyGoalQuestions || 20}Q) — private check-in, never shown as a school test.
           </p>
         </section>
 
-        {/* Overview KPI Row */}
+        {/* 4-Column Sticker KPI Row */}
         <section className="coach-kpi-grid" aria-label="Overview stats">
           <BentoCard tone="lime" className="coach-kpi">
             <span className="coach-kpi__label">
-              <Zap size={13} strokeWidth={2.75} fill="currentColor" aria-hidden="true" />
+              <Zap size={14} strokeWidth={2.6} aria-hidden="true" />
               Brain Score
             </span>
             <span className="coach-kpi__value">{profile.brainScore}</span>
           </BentoCard>
 
-          <BentoCard tone="white" className="coach-kpi">
+          <BentoCard tone="sky" className="coach-kpi">
             <span className="coach-kpi__label">
-              <Sparkles size={13} strokeWidth={2.75} aria-hidden="true" />
+              <Sparkles size={14} strokeWidth={2.6} aria-hidden="true" />
               Sessions
             </span>
             <span className="coach-kpi__value">{profile.recentSessions?.length ?? 0}</span>
@@ -156,18 +158,18 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
 
           <BentoCard tone="lavender" className="coach-kpi">
             <span className="coach-kpi__label">
-              <Flame size={13} strokeWidth={2.75} aria-hidden="true" />
+              <Flame size={14} strokeWidth={2.6} aria-hidden="true" />
               Streak
             </span>
             <span className="coach-kpi__value">{profile.streak?.current ?? 0}d</span>
           </BentoCard>
 
-          <BentoCard tone="dark" className="coach-kpi">
-            <span className="coach-kpi__label coach-kpi__label--light">
-              <Shield size={13} strokeWidth={2.75} aria-hidden="true" />
+          <BentoCard tone="peach" className="coach-kpi">
+            <span className="coach-kpi__label">
+              <Shield size={14} strokeWidth={2.6} aria-hidden="true" />
               Freeze Shield
             </span>
-            <span className="coach-kpi__value coach-kpi__value--lime">
+            <span className="coach-kpi__value">
               {profile.streak?.freezeShieldAvailable ? 'Ready' : 'Used'}
             </span>
           </BentoCard>
@@ -208,10 +210,10 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
           )}
         </BentoCard>
 
-        {/* Operation Speed & Accuracy Trends */}
+        {/* Speed & Accuracy Cards (+, −, ×) */}
         <BentoCard tone="dark" className="coach-section">
           <div className="coach-section__head">
-            <h2 className="coach-section__title">Speed &amp; Accuracy (+, -, ×)</h2>
+            <h2 className="coach-section__title">Speed &amp; Accuracy (+, −, ×)</h2>
             <span className="coach-section__meta">Hidden adaptive tiers</span>
           </div>
 
@@ -219,7 +221,7 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
             {opTrends.map((t) => (
               <div key={t.op} className="coach-op-card">
                 <div className="coach-op-card__top">
-                  <span className="coach-op-symbol">{t.symbol}</span>
+                  <span className={`coach-op-symbol coach-op-symbol--${t.op}`}>{t.symbol}</span>
                   <span className="coach-op-tier">Tier {t.tier}</span>
                 </div>
                 <div className="coach-op-name">{t.name}</div>
@@ -246,7 +248,7 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
           </div>
         </BentoCard>
 
-        {/* Mood Check-Ins & Recent Sessions */}
+        {/* Asymmetric Split: Mood Check-Ins (330px) + Recent Sessions (1fr) */}
         <div className="coach-split">
           <BentoCard tone="dark" className="coach-section">
             <div className="coach-section__head">
@@ -280,7 +282,11 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
                         {s.correctFirstTry}/{s.totalQuestions} first-try • {(s.avgMs / 1000).toFixed(1)}s avg
                       </div>
                     </div>
-                    <span className="coach-session-delta">
+                    <span
+                      className={`coach-session-delta ${
+                        s.brainScoreDelta < 0 ? 'coach-session-delta--neg' : ''
+                      }`}
+                    >
                       {s.brainScoreDelta >= 0 ? `+${s.brainScoreDelta}` : s.brainScoreDelta}
                     </span>
                   </div>
@@ -290,22 +296,27 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
           </BentoCard>
         </div>
 
-        {/* Cloud-Ready Controls */}
+        {/* Coach Controls */}
         <section className="coach-actions" aria-label="Coach controls">
+          <TactileButton variant="lime" onClick={onEditProfile}>
+            <Sparkles size={16} strokeWidth={2.6} aria-hidden="true" />
+            Edit Profile / Onboarding
+          </TactileButton>
+
           <TactileButton variant="lavender" onClick={onRerunPlacement}>
-            <RotateCcw size={16} strokeWidth={2.75} aria-hidden="true" />
+            <RotateCcw size={16} strokeWidth={2.6} aria-hidden="true" />
             Re-run Warm-Up
           </TactileButton>
 
           <TactileButton variant="outline-dark" onClick={handleCopyJson}>
             {copied ? (
               <>
-                <Check size={16} strokeWidth={2.75} aria-hidden="true" />
+                <Check size={16} strokeWidth={2.6} aria-hidden="true" />
                 Copied JSON
               </>
             ) : (
               <>
-                <Copy size={16} strokeWidth={2.75} aria-hidden="true" />
+                <Copy size={16} strokeWidth={2.6} aria-hidden="true" />
                 Copy Data JSON
               </>
             )}
@@ -315,7 +326,7 @@ export function CoachView({ profile, onBack, onRerunPlacement, onResetProfile })
             variant={confirmReset ? 'lime' : 'outline-dark'}
             onClick={handleReset}
           >
-            <Trash2 size={16} strokeWidth={2.5} aria-hidden="true" />
+            <Trash2 size={16} strokeWidth={2.4} aria-hidden="true" />
             {confirmReset ? 'Tap Again to Reset' : 'Reset Local Data'}
           </TactileButton>
         </section>

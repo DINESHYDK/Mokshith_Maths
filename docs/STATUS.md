@@ -36,3 +36,18 @@
 - Enhanced Home Hub with Brain Rank progress bar, daily `Today X/10` star pill, colored icon badges on Bento mode tiles, friendly mood sub-labels (`No timer` / `Balanced` / `Bonus pts`), subtle retro lime dot-grid canvas, and fixed desktop Bento grid overlap (`App.css`).
 - Simplified Home Hub to a single centered lime panel (removed the left 2×2 white tile grid), placed compact `Quick 10` / `60s Blitz` / `True / False` launcher chips inside the panel (with Coach View in the footer), and replaced all emojis with crisp `lucide-react` icons (`ranks.js`, `App.jsx`, `App.css`).
 - Made `Start Warm-Up` / primary Play CTA full width, aligned the 3 mood pills in an even 3-column grid matching the Brain Rank bar and mode chips, matched footer width to `720px`, and removed irrelevant footer links (`Back to Top`, `Parents & Safety`), keeping only a crisp tactile `Coach View` pill (`AppFooter.jsx`, `base.css`).
+
+## Design Refresh: Twilight Arcade Stickers (`design.md` v2)
+- Migrated fonts (`Fredoka` + `Nunito`), PWA colors (`#161926` / `#B8F26A`), and all CSS tokens/surfaces (`#161926 → #202538 → #2A3047`, lime/sky/lavender/peach stickers with dark ink pairs, `#FDA4AF` soft coral-rose, `999px` pill buttons, soft shadows) across `index.html`, `public/`, `tokens.css`, `base.css`, `App.css`, `Gameplay.css`, `Modes.css`, and `Mascot.jsx`.
+- Upgraded `CoachView` (`1120px` laptop-first responsive bento) with 4 colored sticker KPI cards, `#FDE047` sun rank badges, mint `0/3 fast` pills, 3-col operations grid, and `330px + 1fr` bottom split; kept Home Hub at the cozy `720px` centered panel.
+- Added `docs/ARCHITECTURE.html`, `docs/EFFECTS.md`, and `docs/EFFECTS_CATALOG.html` (synced to Twilight palette & `#FDA4AF` soft coral-rose); verified `npm test` (18/18 passed) and `npm run build` (5.49s).
+
+## Onboarding v1 & Spark Island Level Map Dashboard
+- Added `OnboardingFlow.jsx` (Welcome Start Page + 6-step "Meet Sparky" flow: name/nickname, class/school, daily time goal, mission chips, tough spot, mood + Sparky visor + sound test, Warm-Up handoff).
+- Added pure `src/engine/levels.js` (World 1: Spark Island, 12 winding levels with Mini-Boss L6 & Boss L12, 1–3 star scoring, sequential unlocking) and `LevelMapDashboard.jsx` (SVG S-curve path, Sparky on active node, inline Play Level card, quick arcade strip).
+- Fixed placement Brain Score overwrite (`Math.max`) and `getSolvedToday()` local-date check; added `Edit Profile / Onboarding` in `CoachView`.
+- Saved next-session onboarding polish notes (Class dial, Time dial, Superpower border lighting + icons + multi-select label) in `docs/NEXT_SESSION.md`.
+
+## Onboarding Dials & Mission Glow Polish
+- Built reusable touch-draggable rotary `GamifiedDial.jsx` (`+/-` nudges, keyboard arrows, stop pills, lit tick marks) for both **Step 2 (Class 3–7)** and **Step 3 (Daily Goal: 2/5/8/10/15m → 10–40Q)**.
+- Upgraded **Step 4 (Superpower Missions)** with rotating conic-gradient border lighting on selected cards, relevant icons (`Gauge`, `Grid3x3`, `Target`, `Gamepad2`), check badges, and explicit **"Pick as many as you want!"** multi-select copy.

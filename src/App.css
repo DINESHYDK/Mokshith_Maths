@@ -1,4 +1,4 @@
-/* App Shell & Responsive Bento Hub Layout (design.md Section 4 & 8) */
+/* Home Hub — Single Centered Twilight Arcade Panel (720px max) */
 
 .app-page {
   min-height: 100dvh;
@@ -6,22 +6,19 @@
   flex-direction: column;
   justify-content: space-between;
   padding:
-    calc(16px + var(--safe-top))
-    calc(12px + var(--safe-right))
-    calc(16px + var(--safe-bottom))
-    calc(12px + var(--safe-left));
-  gap: 28px;
-  /* Subtle retro arcade dot-grid texture using design.md lime token */
-  background-image: radial-gradient(rgba(168, 245, 80, 0.11) 1.25px, transparent 1.25px);
-  background-size: 24px 24px;
+    calc(18px + var(--safe-top))
+    calc(clamp(16px, 3vw, 28px) + var(--safe-right))
+    calc(24px + var(--safe-bottom))
+    calc(clamp(16px, 3vw, 28px) + var(--safe-left));
+  gap: 24px;
 }
 
 /* Top Counter Stage */
 .counter-stage {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--hub-max);
   margin: 0 auto;
-  padding: 24px 0 8px;
+  padding: 16px 0 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -41,269 +38,61 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background-color: var(--surface-tile);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text-on-dark);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-card);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-btn);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .counter-stage__pill--lime {
   background-color: var(--accent-lime);
-  color: #000000;
-  border: 2px solid #000000;
+  color: var(--accent-lime-ink);
+  border-color: var(--border-sticker);
 }
 
 .counter-stage__pill--lavender {
-  background-color: var(--accent-lavender);
-  color: #000000;
-  border: 2px solid #000000;
+  background-color: var(--accent-peach);
+  color: var(--accent-peach-ink);
+  border-color: var(--border-sticker);
 }
 
-.bento-tile__sub {
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.6);
-  text-align: center;
-  line-height: 1.1;
-}
-
-/* Colored kid-friendly icon badges on Bento mode tiles (design.md palette) */
-.tile-icon-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  border: 2px solid #000000;
-  box-shadow: 0 3px 0 #000000;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #000000;
-}
-
-.tile-icon-badge--quick-10 {
-  background-color: var(--accent-lime);
-}
-
-.tile-icon-badge--blitz {
-  background-color: var(--feedback-warning);
-}
-
-.tile-icon-badge--true-false {
-  background-color: var(--accent-lavender);
-}
-
-.tile-icon-badge--coach {
-  background-color: var(--feedback-info);
-}
-
-/* Kid-friendly Brain Rank Bar inside the Hero card */
-.rank-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background-color: rgba(255, 255, 255, 0.68);
-  border: 2px solid #000000;
-}
-
-.rank-bar__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #000000;
-}
-
-.rank-bar__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.rank-bar__icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background-color: var(--accent-lavender);
-  border: 1.5px solid #000000;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #000000;
-}
-
-.rank-bar__next {
-  font-size: 11px;
-  font-weight: 700;
-  color: rgba(0, 0, 0, 0.72);
-  font-variant-numeric: tabular-nums;
-}
-
-.rank-bar__track {
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background-color: #18181b;
-  border: 1.5px solid #000000;
-  overflow: hidden;
-}
-
-.rank-bar__fill {
-  height: 100%;
-  border-radius: 999px;
-  background-color: var(--accent-lavender);
-  transition: width 320ms var(--ease-bounce);
-}
-
-/* Friendly Mood Vibe Pills with mini helper subtitle */
-.mood-pill__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.1;
-  padding: 6px 0;
-}
-
-.mood-pill__title {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.mood-pill__sub {
-  margin-top: 2px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: none;
-  opacity: 0.78;
-}
-
-/* Inline Game Mode Chips inside the single centered panel */
-.mode-strip {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-
-@media (min-width: 560px) {
-  .mode-strip {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.mode-chip {
-  min-height: 58px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 2px solid #000000;
-  background-color: var(--surface-white);
-  color: var(--text-on-lime);
-  box-shadow: var(--shadow-tactile-sm);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  transition: transform 120ms var(--ease-snappy), box-shadow 120ms var(--ease-snappy);
-}
-
-@media (hover: hover) {
-  .mode-chip:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-tactile-md);
-  }
-}
-
-.mode-chip:active {
-  transform: translateY(3px);
-  box-shadow: var(--shadow-tactile-pressed);
-}
-
-.mode-chip__icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1.5px solid #000000;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #000000;
-}
-
-.mode-chip__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mode-chip__title {
+.counter-stage__caption {
+  margin: 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 0.92rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
-}
-
-.mode-chip__sub {
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.65);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-secondary);
 }
 
 .shield-toast {
-  max-width: var(--container-max);
+  max-width: var(--hub-max);
   margin: 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background-color: var(--accent-lavender);
-  color: var(--text-on-lavender);
-  border: 2px solid #000000;
-  box-shadow: var(--shadow-tactile-sm);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.counter-stage__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--feedback-success);
-}
-
-.counter-stage__caption {
-  margin: 0;
-  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-peach);
+  color: var(--accent-peach-ink);
+  border: 2px solid var(--border-sticker);
+  box-shadow: var(--shadow-btn);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
   font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
 }
 
-/* Central Single Panel Hub */
+/* Single Centered Lime Hero Panel */
 .bento-hub {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--hub-max);
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
@@ -311,16 +100,15 @@
 }
 
 .bento-hub--single {
-  max-width: 720px;
+  max-width: var(--hub-max);
 }
 
-/* Lime Hero Card */
 .hero-card {
-  padding: 28px 24px 24px;
+  padding: 28px 22px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 
 .hero-card__top {
@@ -340,42 +128,262 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 12px;
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
   background-color: var(--accent-lavender);
-  border: 1.5px solid var(--border-dark);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-on-lavender);
+  border: 1.5px solid rgba(39, 16, 66, 0.22);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-lavender-ink);
 }
 
 .hero-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--text-on-lime);
+  font-size: clamp(1.95rem, 4.8vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--accent-lime-ink);
 }
 
 .hero-card__subtitle {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: rgba(0, 0, 0, 0.8);
-  max-width: 34ch;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.48;
+  color: rgba(24, 38, 6, 0.82);
+  max-width: 38ch;
 }
 
 .hero-card__mascot {
   flex-shrink: 0;
   align-self: flex-end;
-  padding-top: 12px;
+  padding-top: 8px;
+}
+
+/* Brain Rank Progress Card inside Hero */
+.rank-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: var(--radius-card);
+  background-color: rgba(248, 249, 255, 0.72);
+  border: 2px solid rgba(24, 38, 6, 0.16);
+  box-shadow: 0 3px 0 rgba(24, 38, 6, 0.12);
+}
+
+.rank-bar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent-lime-ink);
+}
+
+.rank-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rank-bar__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background-color: var(--accent-lavender);
+  border: 1.5px solid rgba(39, 16, 66, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-lavender-ink);
+}
+
+.rank-bar__next {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: rgba(24, 38, 6, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-bar__track {
+  width: 100%;
+  height: 11px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-card);
+  border: 1.5px solid rgba(24, 38, 6, 0.2);
+  overflow: hidden;
+}
+
+.rank-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-lavender);
+  transition: width 320ms var(--ease-bounce);
+}
+
+/* 1-Tap Mood Selector Pills — equal 3-column grid */
+.mood-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mood-pill {
+  min-height: 52px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 2px solid rgba(24, 38, 6, 0.16);
+  background-color: rgba(248, 249, 255, 0.72);
+  color: var(--accent-lime-ink);
+  box-shadow: 0 3px 0 rgba(24, 38, 6, 0.18);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: transform 120ms var(--ease-snappy), background-color 150ms ease, box-shadow 120ms ease;
+}
+
+@media (hover: hover) {
+  .mood-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(24, 38, 6, 0.2);
+  }
+}
+
+.mood-pill--active {
+  background-color: var(--surface-card);
+  color: var(--accent-lime);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.mood-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(24, 38, 6, 0.2);
+}
+
+.mood-pill__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.mood-pill__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mood-pill__sub {
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* Inline Game Mode Chips inside the centered panel */
+.mode-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .mode-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mode-chip {
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  border: 2px solid rgba(24, 38, 6, 0.14);
+  background-color: var(--surface-white);
+  color: var(--accent-lime-ink);
+  box-shadow: 0 4px 0 rgba(24, 38, 6, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: transform 140ms var(--ease-snappy), box-shadow 140ms var(--ease-snappy);
+}
+
+@media (hover: hover) {
+  .mode-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 rgba(24, 38, 6, 0.2);
+  }
+}
+
+.mode-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(24, 38, 6, 0.2);
+}
+
+.mode-chip__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-icon-badge--quick-10 {
+  background-color: var(--accent-lime);
+  color: var(--accent-lime-ink);
+}
+
+.tile-icon-badge--blitz {
+  background-color: var(--accent-peach);
+  color: var(--accent-peach-ink);
+}
+
+.tile-icon-badge--true-false {
+  background-color: var(--accent-lavender);
+  color: var(--accent-lavender-ink);
+}
+
+.tile-icon-badge--coach {
+  background-color: var(--accent-sky);
+  color: var(--accent-sky-ink);
+}
+
+.mode-chip__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mode-chip__title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mode-chip__sub {
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: rgba(24, 38, 6, 0.66);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hero-card__actions {
@@ -384,225 +392,29 @@
   gap: 12px;
 }
 
-/* 1-Tap Mood Selector Pills — evenly aligned 3-up grid */
-.mood-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.mood-pill {
-  min-height: var(--tap-min);
-  width: 100%;
-  padding: 0 10px;
-  border-radius: var(--radius-btn);
-  border: 2px solid #000000;
-  background-color: rgba(255, 255, 255, 0.72);
-  color: var(--text-on-lime);
-  box-shadow: var(--shadow-tactile-sm);
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: transform 100ms var(--ease-snappy), background-color 150ms ease, box-shadow 100ms ease;
-}
-
-.mood-pill--active {
-  background-color: var(--surface-dark-btn);
-  color: var(--accent-lime);
-}
-
-.mood-pill:active {
-  transform: translateY(3px);
-  box-shadow: var(--shadow-tactile-pressed);
-}
-
-/* 2x2 White Utility / Mode Tiles */
-.tile-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--gutter-md);
-}
-
-/* Design Token Strip (Milestone 1 check) */
-.palette-strip {
-  width: 100%;
-  max-width: var(--container-max);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.swatch-pill {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background-color: var(--surface-tile);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.swatch-pill__chip {
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
-  border: 1.5px solid #000000;
-  flex-shrink: 0;
-}
-
-.swatch-pill__meta {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.swatch-pill__name {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-on-dark);
-}
-
-.swatch-pill__hex {
-  font-family: var(--font-math);
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* =========================================================
-   Play-Shell Preview (Verifies 100dvh, zero scroll, thumb zone)
-   ========================================================= */
-.play-preview__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.play-preview__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background-color: var(--surface-tile);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-lime);
-}
-
-.play-preview__stage {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  text-align: center;
-  padding: 12px;
-}
-
-.play-preview__equation {
-  font-family: var(--font-math);
-  font-size: 56px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--text-on-dark);
-}
-
-.play-preview__hint {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-muted);
-  max-width: 30ch;
-}
-
-.play-preview__thumbzone {
-  height: 40%;
-  min-height: 220px;
-  max-height: 320px;
-  border-radius: var(--radius-card);
-  background-color: var(--surface-tile);
-  border: 2px dashed rgba(168, 245, 80, 0.45);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 16px;
-  text-align: center;
-}
-
-.play-preview__thumbzone-title {
-  font-family: var(--font-display);
-  font-size: 24px;
-  letter-spacing: 0.02em;
-  color: var(--accent-lime);
-  text-transform: uppercase;
-}
-
-.play-preview__thumbzone-sub {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-/* =========================================================
-   Responsive Breakpoints (design.md Section 8)
-   ========================================================= */
-
-/* Tablet: 768px - 1023px — Hero on top, 4 tiles in single row below */
 @media (min-width: 768px) {
-  .app-page {
-    padding: 24px 20px;
-    gap: 40px;
-  }
-
   .counter-stage {
-    padding: 48px 0 12px;
+    padding: 36px 0 8px;
   }
 
   .hero-card {
-    padding: 36px;
-  }
-
-  .hero-card__title {
-    font-size: 48px;
-  }
-
-  .hero-card__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .tile-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--gutter-lg);
-  }
-
-  .palette-strip {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    padding: 34px 36px 30px;
   }
 }
 
-/* Desktop: >= 1024px — Single centered hero panel */
-@media (min-width: 1024px) {
-  .counter-stage {
-    padding: 56px 0 20px;
+@media (max-width: 540px) {
+  .mood-row {
+    gap: 8px;
   }
 
-  .hero-card--centered {
-    padding: 40px 44px;
+  .mood-pill {
+    font-size: 0.8rem;
+    padding: 6px 6px;
+  }
+
+  .rank-bar__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }

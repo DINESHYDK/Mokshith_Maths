@@ -1,4 +1,4 @@
-/* Global Base Styles & Reusable Neo-Brutalist Arcade Primitives */
+/* Global Base Styles & Reusable Twilight Arcade Sticker Primitives */
 
 *,
 *::before,
@@ -14,7 +14,7 @@ body {
   width: 100%;
   min-height: 100dvh;
   background-color: var(--bg-canvas);
-  color: var(--text-on-dark);
+  color: var(--text-primary);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -23,6 +23,12 @@ body {
 
 body {
   overflow-x: hidden;
+  /* Soft ambient twilight glows so neon/pastel stickers pop gently */
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(216, 180, 254, 0.14), transparent 38%),
+    radial-gradient(circle at 88% 8%, rgba(184, 242, 106, 0.11), transparent 36%),
+    radial-gradient(circle at 50% 96%, rgba(125, 211, 252, 0.08), transparent 40%);
+  background-attachment: fixed;
 }
 
 button,
@@ -75,7 +81,7 @@ a:focus-visible {
 }
 
 /* =========================================================
-   Tactile 3D Arcade Buttons
+   Tactile Pill Arcade Buttons
    ========================================================= */
 .tactile-btn {
   display: inline-flex;
@@ -85,16 +91,15 @@ a:focus-visible {
   min-height: var(--tap-min);
   min-width: var(--tap-min);
   padding: 12px 24px;
-  border-radius: var(--radius-btn);
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 700;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  border: 2px solid var(--border-dark);
-  box-shadow: var(--shadow-tactile-sm);
+  border: 2px solid var(--border-sticker);
+  box-shadow: var(--shadow-btn);
   transition:
     transform 150ms var(--ease-snappy),
     box-shadow 150ms var(--ease-snappy),
@@ -104,13 +109,13 @@ a:focus-visible {
 @media (hover: hover) {
   .tactile-btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-tactile-md);
+    box-shadow: var(--shadow-sticker);
   }
 }
 
 .tactile-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: var(--shadow-tactile-pressed);
+  transform: translateY(2px);
+  box-shadow: var(--shadow-pressed);
   transition-duration: 60ms;
   transition-timing-function: linear;
 }
@@ -127,25 +132,25 @@ a:focus-visible {
 .tactile-btn--lg {
   min-height: 54px;
   padding: 14px 28px;
-  font-size: 14px;
+  font-size: 1.02rem;
 }
 
 .tactile-btn--dark {
   background-color: var(--surface-dark-btn);
   color: var(--accent-lime);
-  border-color: var(--border-dark);
+  border-color: rgba(24, 38, 6, 0.35);
 }
 
 @media (hover: hover) {
   .tactile-btn--dark:hover:not(:disabled) {
-    background-color: #27272A;
+    background-color: var(--surface-tile-hover);
   }
 }
 
 .tactile-btn--lime {
   background-color: var(--accent-lime);
-  color: var(--text-on-lime);
-  border-color: var(--border-dark);
+  color: var(--accent-lime-ink);
+  border-color: var(--border-sticker);
 }
 
 @media (hover: hover) {
@@ -156,117 +161,79 @@ a:focus-visible {
 
 .tactile-btn--lavender {
   background-color: var(--accent-lavender);
-  color: var(--text-on-lavender);
-  border-color: var(--border-dark);
+  color: var(--accent-lavender-ink);
+  border-color: var(--border-sticker);
 }
 
 @media (hover: hover) {
   .tactile-btn--lavender:hover:not(:disabled) {
-    background-color: #C7B1FF;
+    background-color: #E3C6FE;
   }
 }
 
 .tactile-btn--outline {
-  background-color: transparent;
-  color: var(--text-on-lime);
-  border: 1.5px solid var(--border-dark);
+  background-color: rgba(255, 255, 255, 0.48);
+  color: var(--accent-lime-ink);
+  border: 2px solid rgba(24, 38, 6, 0.25);
 }
 
 .tactile-btn--outline-dark {
   background-color: var(--surface-tile);
-  color: var(--text-on-dark);
-  border: 2px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+  border: 2px solid var(--border-subtle);
+}
+
+@media (hover: hover) {
+  .tactile-btn--outline-dark:hover:not(:disabled) {
+    background-color: var(--surface-tile-hover);
+  }
 }
 
 /* =========================================================
-   Bento Cards
+   Bento Sticker Cards
    ========================================================= */
 .bento-card {
-  border-radius: var(--radius-card);
-  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--border-subtle);
   position: relative;
   overflow: hidden;
+  box-shadow: var(--shadow-sticker);
 }
 
 .bento-card--lime {
   background-color: var(--accent-lime);
-  color: var(--text-on-lime);
+  color: var(--accent-lime-ink);
+  border-color: var(--border-sticker);
 }
 
-.bento-card--white {
-  background-color: var(--surface-white);
-  color: var(--text-on-lime);
-}
-
-.bento-card--dark {
-  background-color: var(--surface-tile);
-  color: var(--text-on-dark);
-  border-color: rgba(255, 255, 255, 0.08);
+.bento-card--sky {
+  background-color: var(--accent-sky);
+  color: var(--accent-sky-ink);
+  border-color: var(--border-sticker);
 }
 
 .bento-card--lavender {
   background-color: var(--accent-lavender);
-  color: var(--text-on-lavender);
+  color: var(--accent-lavender-ink);
+  border-color: var(--border-sticker);
 }
 
-.bento-tile {
-  aspect-ratio: 1 / 1;
-  min-height: var(--tap-min);
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--radius-card);
-  border: 2px solid var(--border-dark);
+.bento-card--peach {
+  background-color: var(--accent-peach);
+  color: var(--accent-peach-ink);
+  border-color: var(--border-sticker);
+}
+
+.bento-card--white {
   background-color: var(--surface-white);
-  color: var(--text-on-lime);
-  box-shadow: var(--shadow-tactile-sm);
-  transition:
-    transform 200ms var(--ease-bounce),
-    background-color 200ms var(--ease-bounce),
-    box-shadow 150ms var(--ease-snappy);
+  color: var(--accent-lime-ink);
+  border-color: var(--border-sticker);
 }
 
-.bento-tile__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 200ms var(--ease-bounce);
-}
-
-.bento-tile__label {
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 1.15;
-}
-
-@media (hover: hover) {
-  .bento-tile:hover {
-    transform: scale(1.03) rotate(-1.5deg);
-    background-color: var(--accent-lavender);
-    box-shadow: var(--shadow-tactile-md);
-  }
-
-  .bento-tile--hover-lime:hover {
-    background-color: var(--accent-lime);
-  }
-
-  .bento-tile:hover .bento-tile__icon {
-    transform: scale(1.15);
-  }
-}
-
-.bento-tile:active {
-  transform: translateY(3px) scale(0.98);
-  box-shadow: var(--shadow-tactile-pressed);
-  transition-duration: 60ms;
+.bento-card--dark {
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
 }
 
 /* =========================================================
@@ -276,19 +243,19 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .flip-counter__tile {
   position: relative;
   width: 44px;
-  height: 64px;
+  height: 62px;
   border-radius: var(--radius-counter);
-  background-color: var(--surface-tile);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--surface-card);
+  border: 1.5px solid var(--border-subtle);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 4px 0 rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    var(--shadow-btn);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -297,7 +264,6 @@ a:focus-visible {
   animation-delay: calc(var(--tile-index, 0) * 50ms);
 }
 
-/* Midline split accent for mechanical flip-card feel */
 .flip-counter__tile::after {
   content: '';
   position: absolute;
@@ -305,16 +271,16 @@ a:focus-visible {
   right: 0;
   top: 50%;
   height: 1px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.25);
   pointer-events: none;
 }
 
 .flip-counter__digit {
   font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 400; /* Anton is natively ultra-bold at 400 */
+  font-size: 38px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--accent-lime);
   display: inline-block;
   animation: digitRollIn 300ms var(--ease-bounce);
@@ -323,7 +289,7 @@ a:focus-visible {
 @keyframes counterEntrance {
   0% {
     opacity: 0;
-    transform: translateY(18px) scale(0.92);
+    transform: translateY(16px) scale(0.92);
   }
   100% {
     opacity: 1;
@@ -348,12 +314,12 @@ a:focus-visible {
   }
 
   .flip-counter__tile {
-    width: 68px;
-    height: 92px;
+    width: 64px;
+    height: 86px;
   }
 
   .flip-counter__digit {
-    font-size: 64px;
+    font-size: 56px;
   }
 }
 
@@ -388,21 +354,20 @@ a:focus-visible {
 
 .mascot__bubble {
   position: absolute;
-  top: -14px;
+  top: -12px;
   left: 50%;
   transform: translate(-50%, -100%);
   background-color: var(--surface-white);
-  color: var(--text-on-lime);
-  border: 2px solid var(--border-dark);
-  border-radius: 12px;
+  color: var(--accent-lavender-ink);
+  border: 2px solid rgba(39, 16, 66, 0.25);
+  border-radius: 14px;
   padding: 6px 12px;
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: var(--shadow-tactile-sm);
+  box-shadow: var(--shadow-btn);
   pointer-events: none;
   animation: bubblePop 220ms var(--ease-bounce);
   z-index: 4;
@@ -417,8 +382,8 @@ a:focus-visible {
   width: 10px;
   height: 10px;
   background-color: var(--surface-white);
-  border-right: 2px solid var(--border-dark);
-  border-bottom: 2px solid var(--border-dark);
+  border-right: 2px solid rgba(39, 16, 66, 0.25);
+  border-bottom: 2px solid rgba(39, 16, 66, 0.25);
 }
 
 @keyframes mascotFloat {
@@ -474,7 +439,6 @@ a:focus-visible {
   }
 }
 
-/* Confetti dots around mascot on celebrations */
 .mascot__confetti {
   position: absolute;
   inset: 0;
@@ -483,10 +447,10 @@ a:focus-visible {
 
 .confetti-dot {
   position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  border: 1.5px solid #000000;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(24, 38, 6, 0.45);
   top: 50%;
   left: 50%;
   animation: confettiBurst 580ms var(--ease-snappy) forwards;
@@ -508,13 +472,14 @@ a:focus-visible {
    ========================================================= */
 .app-footer {
   width: 100%;
-  max-width: 720px;
+  max-width: var(--hub-max);
   margin: 0 auto;
-  border-radius: var(--radius-footer);
+  border-radius: var(--radius-xl);
   background-color: var(--accent-lavender);
-  color: var(--text-on-lavender);
-  border: 2px solid var(--border-dark);
-  padding: 22px 24px;
+  color: var(--accent-lavender-ink);
+  border: 2px solid var(--border-sticker);
+  box-shadow: var(--shadow-sticker);
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -531,30 +496,30 @@ a:focus-visible {
 .app-footer__mark {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background-color: var(--border-dark);
+  border-radius: 14px;
+  background-color: var(--surface-card);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--accent-lime);
+  border: 2px solid rgba(39, 16, 66, 0.25);
 }
 
 .app-footer__wordmark {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 26px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--text-on-lavender);
+  letter-spacing: 0.01em;
+  color: var(--accent-lavender-ink);
 }
 
 .app-footer__tagline {
   margin-top: 4px;
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  color: rgba(0, 0, 0, 0.72);
+  color: rgba(39, 16, 66, 0.78);
 }
 
 .app-footer__links {
@@ -567,33 +532,38 @@ a:focus-visible {
 .app-footer__link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-height: var(--tap-min);
-  padding: 4px 8px;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  color: var(--text-on-lavender);
+  color: var(--accent-lavender-ink);
   background: transparent;
   border: none;
 }
 
 .app-footer__link--pill {
-  padding: 0 18px;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-pill);
   background-color: var(--surface-white);
-  border: 2px solid var(--border-dark);
-  box-shadow: var(--shadow-tactile-sm);
-  transition: transform 120ms var(--ease-snappy), box-shadow 120ms var(--ease-snappy);
+  border: 2px solid rgba(39, 16, 66, 0.2);
+  box-shadow: var(--shadow-btn);
+  transition: transform 140ms var(--ease-snappy), box-shadow 140ms var(--ease-snappy);
+}
+
+@media (hover: hover) {
+  .app-footer__link--pill:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sticker);
+  }
 }
 
 .app-footer__link--pill:active {
-  transform: translateY(3px);
-  box-shadow: var(--shadow-tactile-pressed);
+  transform: translateY(2px);
+  box-shadow: var(--shadow-pressed);
 }
 
 .app-footer__arrow {
@@ -612,17 +582,12 @@ a:focus-visible {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 24px 32px;
+    padding: 22px 28px;
     text-align: left;
   }
 
   .app-footer__links {
     align-items: flex-end;
-    gap: 4px;
-  }
-
-  .app-footer__link {
-    font-size: 14px;
   }
 }
 
@@ -634,7 +599,7 @@ a:focus-visible {
 }
 
 /* =========================================================
-   Reduced Motion Accessibility (design.md Section 6.6)
+   Reduced Motion Accessibility
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   *,
