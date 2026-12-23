@@ -27,7 +27,7 @@ function describeArc(cx, cy, r, startDeg, endDeg) {
 
 /**
  * Reusable tactile rotary/arc dial for kid-friendly onboarding pickers.
- * Supports: dragging the dial face, tapping any stop pill, keyboard arrows, and -/+ buttons.
+ * Supports: dragging the dial face, tapping the arc, keyboard arrows, and -/+ buttons.
  */
 export function GamifiedDial({
   options,
@@ -37,7 +37,6 @@ export function GamifiedDial({
   valueLabel,
   subLabel,
   accent = 'lime',
-  formatStop = (v) => String(v),
 }) {
   const svgRef = useRef(null);
   const draggingRef = useRef(false);
@@ -187,19 +186,6 @@ export function GamifiedDial({
         </button>
       </div>
 
-      {/* Quick-tap stop pills below the dial */}
-      <div className="gd__stops">
-        {options.map((opt) => (
-          <button
-            key={opt}
-            type="button"
-            className={`gd__stop ${opt === value ? 'gd__stop--active' : ''}`}
-            onClick={() => onChange?.(opt)}
-          >
-            {formatStop(opt)}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

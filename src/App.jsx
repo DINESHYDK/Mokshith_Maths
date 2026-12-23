@@ -10,7 +10,7 @@ import {
 } from './storage/profileStore.js';
 import { getGameModeById } from './modes/index.js';
 import { PlacementMode } from './modes/PlacementMode.jsx';
-import { OnboardingFlow } from './components/onboarding/OnboardingFlow.jsx';
+import { WelcomeFlow } from './components/onboarding/WelcomeFlow.jsx';
 import { Home } from './components/home/Home.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
@@ -32,8 +32,7 @@ export default function App() {
   const launchMode = (modeId) => {
     setShieldBanner(false);
     setActiveLevel(null);
-    if (activeView === 'onboarding') replace({ view: modeId });
-    else open({ view: modeId });
+    open({ view: modeId });
     setSessionKey((k) => k + 1);
   };
 
@@ -56,19 +55,11 @@ export default function App() {
     return outcome;
   };
 
-  const handleFinishOnboarding = (answers, { launchWarmup } = {}) => {
-    setProfile((prev) => {
-      const next = applyOnboardingToProfile(prev, answers);
-      savePlayerProfile(next);
-      return next;
-    });
-    setMood(answers.defaultMood || 'normal');
-
-    if (launchWarmup) {
-      launchMode('placement');
-    } else if (activeView === 'onboarding') {
-      home();
-    }
+  const handleFinishOnboarding = (answers) => {
+    const next = applyOnboardingToProfile(profile, answers);
+    savePlayerProfile(next);
+    setProfile(next);
+    home();
   };
 
   const handleModeComplete = (modeId, payload) => {
@@ -114,11 +105,15 @@ export default function App() {
     home();
   };
 
-  // New user OR editing profile → Start Page + 6-Step "Meet Gully" Onboarding
+  // New player, or a grown-up editing his answers from Coach View
   if (!profile.onboardingCompleted || activeView === 'onboarding') {
     return (
-      <OnboardingFlow
-        initialPlayer={profile.player}
+      <WelcomeFlow
+        player={profile.player}
+        editing={profile.onboardingCompleted}
+        step={activeView === 'onboarding' ? nav.step ?? 0 : 0}
+        onStep={(step) => open({ view: 'onboarding', step })}
+        onBack={back}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onFinish={handleFinishOnboarding}
@@ -136,7 +131,7 @@ export default function App() {
       <CoachView
         profile={profile}
         onBack={back}
-        onEditProfile={() => open({ view: 'onboarding' })}
+        onEditProfile={() => open({ view: 'onboarding', step: 0 })}
         onRerunPlacement={() => launchMode('placement')}
         onResetProfile={handleResetProfile}
       />

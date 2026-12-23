@@ -99,6 +99,9 @@ describe('Cloud-ready profile store updaters', () => {
       sparkyVisor: 'sky',
     });
     expect(onboarded.onboardingCompleted).toBe(true);
+    // Editing a few answers later keeps everything else.
+    const edited = applyOnboardingToProfile(onboarded, { classLevel: 6, dailyMinutes: 10 });
+    expect(edited.player).toMatchObject({ ...onboarded.player, classLevel: 6, dailyMinutes: 10, dailyGoalQuestions: 30 });
     expect(onboarded.player.dailyGoalQuestions).toBe(30);
     expect(onboarded.player.sparkyVisor).toBe('sky');
     expect(onboarded.brainScore).toBe(410);

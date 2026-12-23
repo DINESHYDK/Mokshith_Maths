@@ -22,7 +22,7 @@ export function PlacementMode({
       questions={questions}
       mood={mood}
       modeLabel="Warm-Up"
-      summaryTitle="Ready, Mokshith!"
+      summaryTitle={`Ready, ${profile.player?.nickname || profile.player?.name || 'champ'}!`}
       initialBrainScore={profile.brainScore}
       initialNemesisFacts={profile.nemesisFacts}
       previousBestMs={null}

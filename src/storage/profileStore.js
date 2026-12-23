@@ -237,7 +237,8 @@ export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) 
   const nowIso = now.toISOString();
   const classLevel = Number(playerAnswers.classLevel) || 5;
   const baseTier = classLevel <= 3 ? 1 : classLevel === 4 ? 2 : classLevel === 5 ? 2 : 3;
-  const tough = playerAnswers.toughSpot ?? 'none';
+  const was = prev.player ?? {};
+  const tough = playerAnswers.toughSpot ?? was.toughSpot ?? 'none';
 
   const dailyMinutes = Number(playerAnswers.dailyMinutes) || 5;
   const DAILY_GOAL_MAP = { 2: 10, 5: 20, 8: 25, 10: 30, 15: 40 };
@@ -261,19 +262,19 @@ export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) 
     onboardingCompleted: true,
     player: {
       ...prev.player,
-      name: (playerAnswers.name ?? '').trim() || 'Mokshith',
-      nickname: (playerAnswers.nickname ?? '').trim(),
+      name: (playerAnswers.name ?? was.name ?? '').trim() || 'Mokshith',
+      nickname: (playerAnswers.nickname ?? was.nickname ?? '').trim(),
       classLevel,
-      school: (playerAnswers.school ?? '').trim(),
+      school: (playerAnswers.school ?? was.school ?? '').trim(),
       dailyMinutes,
       dailyGoalQuestions,
       missions:
         Array.isArray(playerAnswers.missions) && playerAnswers.missions.length > 0
           ? playerAnswers.missions
-          : ['faster'],
+          : was.missions ?? ['faster'],
       toughSpot: tough,
-      defaultMood: playerAnswers.defaultMood ?? 'normal',
-      sparkyVisor: playerAnswers.sparkyVisor ?? 'lime',
+      defaultMood: playerAnswers.defaultMood ?? was.defaultMood ?? 'normal',
+      sparkyVisor: playerAnswers.sparkyVisor ?? was.sparkyVisor ?? 'lime',
     },
     skillRatings: nextSkills,
   };

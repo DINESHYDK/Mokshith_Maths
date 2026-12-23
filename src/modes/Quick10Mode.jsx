@@ -33,7 +33,7 @@ export function Quick10Mode({
       questions={questions}
       mood={mood}
       modeLabel="Quick 10"
-      summaryTitle="Nice, Mokshith!"
+      summaryTitle={`Nice, ${profile.player?.nickname || profile.player?.name || 'champ'}!`}
       initialBrainScore={profile.brainScore}
       initialNemesisFacts={profile.nemesisFacts}
       previousBestMs={profile.personalBests.quick10Ms}

@@ -35,8 +35,9 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-07 | Play World 1 from Level 6 | DONE |
 | C-08 | Times tables research | DONE |
 | **Batch 4: growing up** | | |
-| C-09 | Gully stages 3, 4 and 5 | READY |
-| C-10 | Gully stages 6 to 10 | WAIT, until the user approves C-09 |
+| C-11 | Give Gully a real cricket bat (4 pictures). **Do this first** | READY |
+| C-09 | Gully stages 3, 4 and 5 | DONE, apart from the bats in C-11 |
+| C-10 | Gully stages 6 to 10 | READY, after C-11 |
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
 
@@ -311,7 +312,34 @@ After these three, make `art/gully/drafts/lineup.png`: stages 1 to 5 side by sid
 
 In the report, answer: does she look a little older at every step? Is stage 3 clearly older than stage 2?
 
-## C-10: Stages 6 to 10 (WAIT)
+## C-11: Give Gully a real cricket bat
+
+**Why:** in four pictures her bat is round like a baseball bat. The player loves cricket and will notice.
+
+Redo only these four. Attach **two** pictures: the draft itself, and `art/gully/stage-02/idle.png` to show the right kind of bat. Save over the draft.
+
+- `art/gully/drafts/stage-02/thinking.png`
+- `art/gully/drafts/stage-02/oops.png`
+- `art/gully/drafts/stage-03/idle.png`
+- `art/gully/drafts/stage-05/idle.png`
+
+```text
+Edit the first attached picture. Keep everything exactly as it is: face, expression, body, gloves, shoes, clothes, position, size, lighting and background. Change only the bat.
+
+Replace it with a proper cricket bat, like the one in the second picture: a long, wide, flat rectangular wooden blade with straight parallel sides, square shoulders where the blade meets the handle, a nearly square bottom edge, and a short thin round handle with a grip. The flat face of the blade is turned towards the viewer so its width is easy to see. It is not a baseball bat: not round, not tapered, no knob at the end. Same place, same angle and about the same length as before. The whole bat is visible.
+```
+
+Add END after it (for stage 3, without the word "teeth"). Then make `lineup.png` again with stages 1 to 5.
+
+**Checks:** at 64 x 64 the bat still reads as a flat cricket bat; nothing else changed.
+
+**Every later stage needs this same flat cricket bat too.** Add this line to each C-10 prompt that has a bat:
+
+```text
+The bat is a real cricket bat: a long, wide, flat rectangular blade with straight sides, square shoulders and a thin round handle. Never round or tapered like a baseball bat.
+```
+
+## C-10: Stages 6 to 10
 
 **Stage 6, Street Star**
 ```text

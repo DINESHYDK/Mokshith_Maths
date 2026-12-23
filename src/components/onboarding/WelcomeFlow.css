@@ -1,0 +1,214 @@
+/* Meet Gully: the lane goes from night to morning while he answers */
+
+.welcome {
+  --size: 176px;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #0B0E1C;
+  color: var(--text-primary);
+}
+
+.welcome h1, .welcome h2, .welcome p { margin: 0; text-wrap: balance; }
+.welcome button { touch-action: manipulation; }
+.welcome img { user-select: none; pointer-events: none; }
+.welcome--name, .welcome--dream, .welcome--class, .welcome--time, .welcome--warm.is-done { --size: 150px; }
+.welcome--warm { --size: 116px; }
+
+/* The pictures are lined up by where their ground starts, just behind Gully */
+.wel-scene {
+  --h: max(880px, 145dvh - 290px); /* always reaches the top of the screen */
+  --ground: 0.33;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--h);
+  bottom: calc(var(--sheet, 250px) + 72px - var(--ground) * var(--h));
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.wel-scene--stadium { --ground: 0.41; }
+.wel-scene.is-on { opacity: 1; }
+.welcome--wake { --sheet: 170px; }
+.welcome--name { --sheet: 190px; }
+.welcome--dream { --sheet: 240px; }
+.welcome--class { --sheet: 280px; }
+.welcome--time { --sheet: 310px; }
+.welcome--warm { --sheet: 440px; }
+.welcome--warm.is-done { --sheet: 170px; }
+
+.wel-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + var(--safe-top)) 14px 0;
+}
+
+.wel-gap { width: 48px; }
+
+.wel-icon-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  border: 2px solid var(--border-subtle);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+}
+
+.wel-dots { display: flex; gap: 7px; padding: 9px 12px; border-radius: var(--radius-pill); background: rgba(14, 16, 25, 0.45); }
+.wel-dots i { width: 9px; height: 9px; border-radius: 9px; background: rgba(255, 255, 255, 0.35); transition: width 300ms var(--ease-snappy); }
+.wel-dots .is-on { background: var(--text-primary); }
+.wel-dots .is-me { width: 26px; background: var(--accent-lime); }
+
+.wel-lane {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 22px;
+}
+
+.welcome .wel-say {
+  position: relative;
+  max-width: 320px;
+  margin: 0 18px 26px;
+  padding: 13px 20px;
+  border-radius: 24px;
+  background: var(--surface-white);
+  color: var(--bg-canvas);
+  font: 600 1.3rem/1.25 var(--font-display);
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: welPop 300ms var(--ease-bounce);
+}
+
+.wel-say::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 9px);
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.wel-gully { position: relative; width: var(--size); height: var(--size); padding: 0; border: 0; background: none; flex: none; }
+
+.wel-gully::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -8px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(6, 8, 16, 0.5);
+  filter: blur(4px);
+}
+
+.wel-gully__body { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 100%; animation: mascotFloat 2.4s ease-in-out infinite; }
+.wel-gully__body img { position: absolute; inset: -14%; width: 128%; height: 128%; max-width: none; opacity: 0; }
+.wel-gully__body .is-on { opacity: 1; }
+.wel-gully__body.is-jump { animation: mascotJump 460ms var(--ease-bounce), mascotFloat 2.4s 460ms ease-in-out infinite; }
+.welcome--wake .wel-gully__body { filter: brightness(var(--awake)); animation: welBreathe 3s ease-in-out infinite; }
+.welcome--wake .wel-gully__body.is-wobble { animation: gentleShake 320ms var(--ease-snappy), welBreathe 3s 320ms ease-in-out infinite; }
+
+.wel-zzz { position: absolute; z-index: 2; right: -22px; top: -12px; font: 700 1.6rem var(--font-display); color: var(--accent-sky); animation: mascotFloat 2.4s ease-in-out infinite; }
+
+@keyframes welPop { from { transform: scale(0.8); opacity: 0; } }
+@keyframes welBreathe { 50% { transform: scale(1.04, 0.96); } }
+
+.wel-sheet {
+  position: relative;
+  z-index: 2;
+  padding: 20px 18px calc(20px + var(--safe-bottom));
+  border-radius: 32px 32px 0 0;
+  background: var(--surface-card);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.wel-sheet h2 { font: 600 1.3rem/1.15 var(--font-display); }
+.wel-sheet p { font: 700 1rem/1.4 var(--font-ui); color: var(--text-secondary); }
+.wel-sheet .tactile-btn { min-height: 56px; font-size: 1.12rem; }
+.wel-sheet .tactile-btn:disabled { background: var(--surface-tile); color: var(--text-muted); opacity: 1; }
+.wel-form { width: 100%; display: grid; gap: 14px; }
+
+.wel-name {
+  width: 100%;
+  height: 68px;
+  border-radius: 22px;
+  border: 3px solid var(--border-sticker);
+  background: var(--surface-tile);
+  color: var(--text-primary);
+  text-align: center;
+  font: 600 1.7rem var(--font-display);
+}
+
+.wel-name:focus { outline: none; border-color: var(--accent-lime); }
+.wel-name::placeholder { color: var(--text-muted); }
+.wel-wake { display: flex; gap: 8px; padding: 4px 0 6px; }
+.wel-wake i { width: 30px; height: 10px; border-radius: 9px; background: var(--surface-tile); }
+.wel-wake .is-on { background: var(--feedback-warning); }
+
+.wel-grow { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding-top: 6px; }
+.wel-grow .gully-face { position: relative; display: block; }
+.wel-grow img { position: absolute; inset: -14%; width: 128%; height: 128%; max-width: none; }
+.wel-grow .gully-face:not(:first-child) img { filter: brightness(0) invert(0.42) sepia(0.3) hue-rotate(190deg); }
+
+.wel-sum { display: flex; align-items: center; gap: 10px; font: 700 2.2rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.wel-sum span { min-width: 88px; height: 58px; padding: 0 12px; border-radius: 20px; border: 3px solid var(--accent-lime); display: grid; place-items: center; }
+.wel-sum .is-right { background: var(--feedback-success); border-color: var(--feedback-success); color: #08291E; }
+.wel-pad { width: 100%; height: 256px; }
+/* Answers are accepted at once here, so there is no check key */
+.wel-pad .numpad__key--check { visibility: hidden; }
+.wel-skip { min-height: 48px; padding: 0 24px; border-radius: var(--radius-pill); border: 2px solid var(--border-subtle); background: none; color: var(--text-secondary); font: 600 1rem var(--font-display); }
+
+@media (max-height: 700px) {
+  .welcome { --size: 150px; }
+  .welcome--name, .welcome--dream, .welcome--class, .welcome--time, .welcome--warm.is-done { --size: 116px; }
+  .welcome--warm { --size: 78px; --sheet: 390px; }
+  .welcome .wel-say { font-size: 1.12rem; padding: 10px 16px; margin-bottom: 20px; }
+  .wel-lane { padding-bottom: 16px; }
+  .wel-sheet { gap: 10px; padding: 14px 16px calc(14px + var(--safe-bottom)); }
+  .wel-pad { height: 222px; }
+  .wel-sum { font-size: 1.9rem; }
+  .wel-sum span { height: 48px; }
+}
+
+/* Very small phones: the keypad needs the room */
+@media (max-height: 600px) {
+  .welcome--warm:not(.is-done) .wel-gully,
+  .welcome--warm:not(.is-done) .wel-say::after { display: none; }
+}
+
+/* The phone's keyboard is open */
+@media (max-height: 480px) {
+  .welcome--name .wel-gully { display: none; }
+  .welcome--name .wel-say::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome *, .welcome *::after { animation: none !important; transition: none !important; }
+}

@@ -141,7 +141,7 @@
 
 .gd__value {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 2.6rem;
   font-weight: 700;
   line-height: 1;
   color: var(--gd-accent);
@@ -151,37 +151,14 @@
 .gd__sub {
   margin-top: 4px;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   font-weight: 800;
   color: var(--text-secondary);
 }
 
-.gd__stops {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.gd__stop {
-  min-height: 36px;
-  min-width: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-tile);
-  color: var(--text-secondary);
-  border: 1.5px solid var(--border-subtle);
-  font-family: var(--font-display);
-  font-size: 0.84rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  transition: transform 100ms var(--ease-snappy), background-color 140ms ease, color 140ms ease;
-}
-
-.gd__stop--active {
-  background-color: var(--gd-accent);
-  color: var(--gd-ink);
-  border-color: var(--border-sticker);
-  box-shadow: var(--shadow-btn);
-  transform: translateY(-1px);
+@media (max-height: 700px) {
+  .gd__dial-wrap {
+    width: 176px;
+    height: 152px;
+  }
 }

@@ -81,4 +81,9 @@
 - Replaced the one long page with three tabs and an All worlds screen (`src/components/home/`). The map now climbs upwards, with a Play card that stays in view. The old dashboard and footer were removed.
 - The phone's Back button now works everywhere. During a level round it asks before leaving.
 - Baby Gully has all four poses. From the ChatGPT playtest: more space between the swap blocks in Level 6, and "1 coin" wording.
-- Next: build the new welcome screens. The demo in `docs/temp.html` uses the approved poses and street pictures.
+
+## Welcome screens: waking up Gully
+- `WelcomeFlow.jsx` replaces `OnboardingFlow.jsx`. The player wakes Gully with six taps, tells her their name, hears her dream, picks class and daily minutes, then tries three unscored sums while night turns to morning. Pictures were chosen over video. There is no voice yet.
+- School, nickname, missions, tough spot and mood are no longer asked. Saved values are kept.
+- Coach View's Edit Profile opens only name, class and minutes. Back moves one page at a time.
+- Checked in a browser from 320x568 to 1280x800. Not checked on a real phone, including the name box with the phone's keyboard open.
