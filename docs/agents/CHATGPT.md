@@ -35,17 +35,18 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-07 | Play World 1 from Level 6 | DONE |
 | C-08 | Times tables research | DONE |
 | **Batch 4: growing up** | | |
-| C-11 | Give Gully a real cricket bat (4 pictures) | READY |
-| C-09 | Gully stages 3, 4 and 5 | DONE, apart from the bats in C-11 |
-| C-10 | Gully stages 6 to 10 | READY |
+| C-11 | Give Gully a real cricket bat (4 pictures) | DONE |
+| C-09 | Gully stages 3, 4 and 5 | DONE |
+| C-10 | Gully stages 6 to 10 | DONE |
 | **Batch 5: World 2, Table Nets** | | |
-| C-13 | The Times Titan, 3 design ideas for the World 2 boss | READY |
-| C-14 | Practice nets background | READY |
-| C-12 | Captain Carry, 3 more poses | READY |
+| C-13 | The Times Titan, 3 design ideas for the World 2 boss | DONE, idea 2 was chosen |
+| C-23 | The Times Titan, 3 more poses | READY |
+| C-14 | Practice nets background | DONE |
+| C-12 | Captain Carry, 3 more poses | DONE |
 | **Batch 6** | **Bosses of Worlds 3 to 10** | |
-| C-15 to C-22 | One picture for each boss, 8 in all | READY |
+| C-15 to C-22 | One picture for each boss, 8 in all | DONE |
 
-**Run order:** C-11, C-13, C-10, C-15 to C-22, C-12, C-14. That is 24 pictures. The user has asked for all of them, so do not stop for approval in between. If image limits run out, write the reports for what is finished and say which task is next. Skip any picture that is already done and passes its checks.
+**Run order:** C-23.
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
 
@@ -441,6 +442,24 @@ Square 1:1 image, one character only, nothing cut off, empty space on all sides.
 ```
 
 **Checks:** reads at 64 x 64; looks strong but kind; cannot be confused with Gully or Captain Carry. In the report, say which idea reads best when tiny and why.
+
+## C-23: The Times Titan's poses
+
+Attach `art/bosses/world-02.png`, the chosen design. Save as `clap.png`, `surprised.png` and `proud.png` in `art/gully/drafts/times-titan/`. Make each pose from the attached picture, not from another new pose. Use this prompt, with one pose line added where it says POSE:
+
+```text
+Use the attached character exactly: the Times Titan, a big soft lavender giant built from 12 equal rounded blocks, 3 across and 4 down, with sky blue fluffy eyebrows, brown eyes, pink cheeks, floating white gloves and two sky blue feet. Keep the same blocks, face, colours, lighting, camera angle, body size and body position. He still has exactly 3 blocks across and 4 down. Change only the gloves and the expression. He is big, strong, gentle and kind, never scary or mean.
+
+POSE
+
+Square 1:1 image, one character only, nothing cut off, empty space on all sides. Plain flat #161926 navy background. No floor, shadow, glow, text, numbers, letters, maths signs, motion lines, logo or watermark.
+```
+
+- Clap: `Pose: a good loser clapping for the winner. Both gloves meet in front of his lower blocks, below his mouth. Happy squinting eyes and a warm, impressed smile.`
+- Surprised: `Pose: happily surprised by a clever answer. Eyes wide open, brows high, small round open mouth. Both gloves are open and raised beside him. Amazed, not afraid.`
+- Proud: `Pose: a proud, friendly winner. Eyes closed in a happy smile, big grin. One glove rests on his chest and the other shows a strong-arm fist beside him.`
+
+**Checks:** 3 blocks across and 4 down in every picture; same size and place as the attached picture; the feeling reads at 64 x 64. Write the report as `C-23.md`.
 
 ## C-14: Practice nets
 

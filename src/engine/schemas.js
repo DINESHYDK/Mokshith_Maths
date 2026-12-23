@@ -104,7 +104,7 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
     updatedAt: nowIso,
     onboardingCompleted: false,
     player: {
-      name: 'Mokshith',
+      name: '',
       nickname: '',
       classLevel: 5,
       school: '',

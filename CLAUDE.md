@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-MokshithSpark: a mobile-first mental math game (React 19 + Vite, plain JavaScript, plain CSS, no router, no backend).
+Gully Maths: a mobile-first mental math game (React 19 + Vite, plain JavaScript, plain CSS, no router, no backend).
 
 ## Commands
 
@@ -41,7 +41,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **New or changed topic (Worlds 3-10)**: edit only its entry in `topics/worldN.js`. A type's `ask` returns the question, the answer, three wrong choices and `[nudge, picture, working]`. `topics.test.js` checks every type, so run it.
 - **Checking answers**: use `isRight(question, typed)`, never `===`. `question.keys` names the extra number pad key (`/`, `.` or `:`).
-- **Boss text and art**: name, first words and winning line are in `themes.js`. `Rival.jsx` draws the boss, with badges standing in for missing art.
+- **Boss text and art**: name, first words and winning line are in `themes.js`. `Rival.jsx` draws the boss from `src/assets/rivals/`, which `scripts/cut_gully.py` makes from `art/`.
 - **New arcade mode**: register it in `src/modes/index.js`, then add its card in `home/ArcadeTab.jsx` (hardcoded, not driven by the registry), its id in `ROUNDS` in `useNav.js`, its label in `CoachView.jsx`, and any personal best in `applyRoundToProfile`.
 - **New profile field**: add the default in `createDefaultPlayerProfile`. If it is a nested object, also add a merge in `loadPlayerProfile`, or saved profiles will lack its new keys.
 - **`mathspark.profile.v1`** is the live storage key despite the app's rename. Changing it without a migration erases the player's progress.

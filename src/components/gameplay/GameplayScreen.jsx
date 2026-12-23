@@ -31,6 +31,7 @@ export function GameplayScreen({
   mood = 'normal',
   modeLabel = 'Quick 10',
   summaryTitle = 'Round Clear!',
+  playerName = 'Champ',
   initialBrainScore = THRESHOLDS.STARTING_BRAIN_SCORE,
   initialNemesisFacts = [],
   previousBestMs = null,
@@ -375,7 +376,7 @@ export function GameplayScreen({
             </div>
 
             <div>
-              <Mascot mood="happy" size={104} message="GO MOKSHITH!" />
+              <Mascot mood="happy" size={104} message={`GO ${playerName.toUpperCase()}!`} />
               <h1 className="gp-summary__title">{summaryTitle}</h1>
             </div>
 

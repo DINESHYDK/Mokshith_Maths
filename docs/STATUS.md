@@ -129,3 +129,15 @@
 - `vite.config.js` writes `dist/sw.js` from `src/pwa/sw.template.js`. An update waits until the app is closed, so it never cuts off a round.
 - The class dial goes from 3 to 8, then 8+ (saved as 9). Daily time is 5, 10, 15 or 20 minutes. An older saved time moves up to the next choice.
 - The app icon is a stand-in: two crossed bats that make a times sign. Checked in Chromium only, not on a real phone.
+
+## The game is now called Gully Maths
+- New name in the title, the installed app and the docs. The save key `mathspark.profile.v1` stays, so no progress is lost.
+- No player name is built in any more. Screens use `getPlayerName` (`src/utils/ranks.js`): the typed name, or "Champ" when there is none.
+- Waiting for the user's full review after the Codex images: hosting on Cloudflare Pages, then sound and vibration (the player uses Android).
+
+## All the Codex pictures are in
+- Gully has her own look at all 10 stages, every boss has a picture, and Captain Carry reacts (surprised, claps, proud). The badge stand-ins are gone.
+- Her room in the Gully tab shows Gully Lane, then the practice nets, then the stadium at stage 10. She has a new line for each stage.
+- Stage 4 had a tapered bat, so the flat blade from stage 5 was placed on it. The draft is unchanged.
+- The user chose idea 2 for the Times Titan. Stages 3 to 10 have only an idle picture, so she jumps or shakes but keeps the same face.
+- Checked in Chromium at 320x568 for all 10 worlds, plus boss wins and losses. Not checked on a real phone.

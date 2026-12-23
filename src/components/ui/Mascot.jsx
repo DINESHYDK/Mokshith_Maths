@@ -18,20 +18,24 @@ const CONFETTI_PIECES = [
   { color: '#FDE047', dx: '0px', dy: '-54px', rot: '18deg' },
 ];
 
+const IDLE = import.meta.glob('../../assets/gully/stage-*-idle.webp', { eager: true, import: 'default' });
+const idleOf = (stage) => ({ idle: IDLE[`../../assets/gully/stage-${String(stage).padStart(2, '0')}-idle.webp`] });
+
 /** Artwork by growth stage. A stage without a pose falls back to its idle image. */
 const ART = {
   1: { idle: newbornIdle, thinking: newbornThinking, happy: newbornWin, oops: newbornOops },
   2: { idle: babyIdle, thinking: babyThinking, happy: babyWin, oops: babyOops },
+  ...Object.fromEntries([3, 4, 5, 6, 7, 8, 9, 10].map((stage) => [stage, idleOf(stage)])),
 };
 
 /** Her growth stage inside a level, so every screen of the level shows the same Gully. */
 export const GullyStage = createContext(1);
 
-/** Just her picture. Stages without artwork borrow the newest one, for use as a shadow. */
+/** Just her picture. */
 export function GullyFace({ stage, size }) {
   return (
     <span className="gully-face" style={{ width: size, height: size }} aria-hidden="true">
-      <img src={(ART[stage] ?? ART[2]).idle} alt="" draggable="false" />
+      <img src={ART[stage].idle} alt="" draggable="false" />
     </span>
   );
 }
@@ -94,7 +98,7 @@ export function Mascot({
     }, 1100);
   };
 
-  const art = ART[stage] ?? ART[2]; // a stage without artwork borrows the newest one
+  const art = ART[stage];
   const pose = animState === 'jump' ? 'happy' : animState === 'shake' ? 'oops' : mood;
   const shown = art[pose] ? pose : 'idle';
   // Only a tappable Gully is a button; elsewhere she is decoration.

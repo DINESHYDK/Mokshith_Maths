@@ -14,6 +14,7 @@ import {
   playNemesisFanfare,
 } from '../utils/sound.js';
 import { Mascot } from '../components/ui/Mascot.jsx';
+import { getPlayerName } from '../utils/ranks.js';
 import { TactileButton } from '../components/ui/TactileButton.jsx';
 import { MomentumBar } from '../components/gameplay/MomentumBar.jsx';
 import '../components/gameplay/Gameplay.css';
@@ -283,7 +284,7 @@ export function TrueFalseMode({
             </div>
 
             <div>
-              <Mascot mood="happy" size={104} message="SHARP, MOKSHITH!" />
+              <Mascot mood="happy" size={104} message={`SHARP, ${getPlayerName(profile.player).toUpperCase()}!`} />
               <h1 className="gp-summary__title">Flash Clear!</h1>
             </div>
 

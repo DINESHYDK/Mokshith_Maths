@@ -1,18 +1,15 @@
-import { AlarmClock, ChartPie, CircleDot, Coins, Divide, Ghost, Tornado, Triangle, X } from 'lucide-react';
-import { WORLDS } from '../../engine/index.js';
-import { CaptainCarry } from './CaptainCarry.jsx';
+import './Rival.css';
 
-/** Stand-ins until each boss has its own picture. */
-const BADGES = { 2: X, 3: Divide, 4: Ghost, 5: ChartPie, 6: CircleDot, 7: AlarmClock, 8: Triangle, 9: Coins, 10: Tornado };
+const ART = import.meta.glob('../../assets/rivals/*.webp', { eager: true, import: 'default' });
+const artOf = (name) => ART[`../../assets/rivals/${name}.webp`];
 
-/** The boss of a world. A world without boss art yet shows a badge in the world's color. */
-export function Rival({ world, size }) {
-  if (world === 1) return <CaptainCarry size={size} />;
-  const Badge = BADGES[world];
-  const { color, ink } = WORLDS[world - 1];
-  return (
-    <span className="rival-badge" style={{ width: size, height: size, background: color, color: ink }} aria-hidden="true">
-      <Badge size={size * 0.56} strokeWidth={world === 2 || world === 3 ? 4 : 2.5} />
-    </span>
-  );
+const idleOf = (world) => artOf(world === 1 ? 'captain-carry-idle' : `world-${String(world).padStart(2, '0')}`);
+
+/**
+ * The boss of a world. See docs/CHARACTER.md.
+ * `mood` is idle, surprised, clap or proud. Only Captain Carry has the extra pictures; the others keep their idle one.
+ */
+export function Rival({ world, size, mood = 'idle' }) {
+  const src = (world === 1 && artOf(`captain-carry-${mood}`)) || idleOf(world);
+  return <img src={src} alt="" draggable="false" className="rival" style={{ width: size, height: size }} />;
 }

@@ -806,7 +806,7 @@
   .lv-stage { padding-block: 4px 6px; }
   .lv-stage .mv-dots { --space: 84px; }
   .lv-result__card { gap: 4px; }
-  .lv-result__card .mascot, .lv-result__card .captain, .lv-result__card .rival-badge { zoom: 0.62; }
+  .lv-result__card .mascot, .lv-result__card .rival { zoom: 0.62; }
   .lv-result__card h1, .lv-result__card h2 { font-size: 1.6rem; }
   .lv-stage .lv-eq { font-size: 1.6rem; }
   .lv-stage .mv-ball { width: 17px; height: 17px; }

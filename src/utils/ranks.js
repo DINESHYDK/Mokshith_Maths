@@ -1,9 +1,10 @@
 /**
- * Kid-friendly Brain Ranks & daily goal helpers for MokshithSpark.
+ * Kid-friendly Brain Ranks & daily goal helpers for Gully Maths.
  * Pure functions derived from existing cloud-ready profile fields.
  */
 
-export const KID_NAME = 'Mokshith';
+/** The name the player typed, or a friendly word when there is none. */
+export const getPlayerName = (player) => player?.nickname || player?.name || 'Champ';
 
 const RANK_TIERS = [
   { level: 1, title: 'Spark Starter', minScore: 0, maxScore: 349, iconKey: 'zap' },

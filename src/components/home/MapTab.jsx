@@ -95,7 +95,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onOpenWall,
             return (
               <div key={lvl.id} className="stop" style={{ left: `${lvl.xPct}%`, top: yOf(i) }}>
                 {here ? (
-                  <span className={`stop__gully ${lvl.xPct > 55 ? 'is-left' : 'is-right'}`} aria-hidden="true">
+                  <span className={`stop__gully ${lvl.xPct > 55 ? 'is-left' : 'is-right'} ${boss ? 'stop__gully--boss' : ''}`} aria-hidden="true">
                     {profile.totalSolved ? null : <span className="stop__hey">Tap Play!</span>}
                     <Mascot size={66} stage={getStageInWorld(progress, world.num)} interactive={false} />
                   </span>
@@ -110,7 +110,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onOpenWall,
                   {status === 'locked' ? (
                     <Lock size={24} strokeWidth={2.5} aria-hidden="true" />
                   ) : boss ? (
-                    <Rival world={world.num} size={world.num === 1 ? 84 : 56} />
+                    <Rival world={world.num} size={84} />
                   ) : (
                     lvl.num
                   )}

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { generateSandwichRound } from '../engine/index.js';
 import { GameplayScreen } from '../components/gameplay/GameplayScreen.jsx';
+import { getPlayerName } from '../utils/ranks.js';
 
 /**
  * Mode: Quick 10 (Race Your Ghost)
@@ -33,7 +34,8 @@ export function Quick10Mode({
       questions={questions}
       mood={mood}
       modeLabel="Quick 10"
-      summaryTitle={`Nice, ${profile.player?.nickname || profile.player?.name || 'champ'}!`}
+      summaryTitle={`Nice, ${getPlayerName(profile.player)}!`}
+      playerName={getPlayerName(profile.player)}
       initialBrainScore={profile.brainScore}
       initialNemesisFacts={profile.nemesisFacts}
       previousBestMs={profile.personalBests.quick10Ms}

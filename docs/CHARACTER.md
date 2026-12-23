@@ -67,7 +67,7 @@ Check `docs/EFFECTS.md` before building any motion, and turn movement off when t
 
 **World 1 needs five images**: four for stage 1, plus `stage-02/idle.png` for the reveal after the boss. Make later stages when their world is built.
 
-**Adding artwork**: put the originals in `art/gully/`, run `python scripts/cut_gully.py` (needs Pillow and numpy), then list the new files in `ART` in `src/components/ui/Mascot.jsx`. A missing pose falls back to idle.
+**Adding artwork**: put the originals in `art/gully/`, run `python scripts/cut_gully.py` (needs Pillow and numpy), then list new poses in `ART` in `src/components/ui/Mascot.jsx`. Idle pictures are found on their own. A missing pose falls back to idle; stages 3 to 10 have only idle so far.
 
 **Welcome screens** use five more newborn poses: `sleep`, `drowsy`, `giggle`, `wave` and `dream`.
 
@@ -156,27 +156,25 @@ Square 1:1 image, one character only, nothing cut off. Plain flat #161926 navy b
 
 An old red leather cricket ball with a white seam, grey eyebrows, a curled moustache and a tilted navy cap. He is Gully's friendly rival: proud, funny and a little too sure of himself. He is never scary or mean, and he claps when he loses. His name comes from "carry the 1".
 
-Originals are in `art/captain-carry/`. `scripts/cut_gully.py` cuts them too, and `src/components/ui/CaptainCarry.jsx` shows him.
+Originals are in `art/captain-carry/`. `scripts/cut_gully.py` cuts them too, and `Rival.jsx` shows him. He looks surprised at each right answer, claps when he loses and touches his cap when he wins.
 
 ## The Times Titan, the World 2 boss
 
-He has no picture yet (task C-13). Until then `src/components/ui/Rival.jsx` shows a lavender badge with a × sign. He is big, strong and gentle, and he loves showing off his tables. Like Captain Carry he is never scary or mean.
-
-After his match Gully becomes a Toddler (stage 3). Her stage 3 pictures wait for the bat fix in C-11, so the app shows the Baby pictures until then.
+A giant of 12 soft blocks, 3 across and 4 down, so he is a times table himself. He is big, strong and gentle, and he loves showing off his tables. Like Captain Carry he is never scary or mean. He is idea 2 of task C-13, chosen by the user. Task C-23 asks for three more poses.
 
 ## The bosses of Worlds 3 to 10
 
-Names, first words and winning lines live in `themes.js`. None has a picture yet, so `Rival.jsx` shows a badge in the world colour. All of them are funny and a little too sure of themselves, never scary or mean.
+Names, first words and winning lines live in `themes.js`. Originals are in `art/bosses/`, and `Rival.jsx` shows them. All of them are funny and a little too sure of themselves, never scary or mean. Each has one idle picture.
 
-| World | Boss | Badge now | Who they are | Picture task |
+| World | Boss | Looks like | Who they are | Picture task |
 | --- | --- | --- | --- | --- |
-| 3 | The Splitter | ÷ | Never wants to share, and always miscounts what is left over. | C-15 |
-| 4 | The Prime Phantom | a ghost | Hides numbers and loves riddles. Spooky for fun, never frightening. | C-16 |
-| 5 | The Slice Spinner | a sliced circle | Spins the ball and always claims the biggest slice. | C-17 |
-| 6 | Dotty Decimal | a dot in a ring | Tiny, quick and giggly. Moves the decimal point when nobody looks. | C-18 |
-| 7 | The Tick-Tock Tweaker | an alarm clock | Changes every clock in the market, and is always late. | C-19 |
-| 8 | Angle Ace | a triangle | Vain about their perfect corners. Turns to show each side. | C-20 |
-| 9 | The Moneybag Marauder | coins | Hugs a bag of coins and cannot work out the change. | C-21 |
-| 10 | The Grand Googly | a tornado | The last boss: grand, dramatic and a big fan of Gully. | C-22 |
+| 3 | The Splitter | an orange kit bag | Never wants to share, and always miscounts what is left over. | C-15 |
+| 4 | The Prime Phantom | a purple detective ghost | Hides numbers and loves riddles. Spooky for fun, never frightening. | C-16 |
+| 5 | The Slice Spinner | a pink sliced wheel | Spins the ball and always claims the biggest slice. | C-17 |
+| 6 | Dotty Decimal | a yellow dot with lightning hair | Tiny, quick and giggly. Moves the decimal point when nobody looks. | C-18 |
+| 7 | The Tick-Tock Tweaker | a teal alarm clock | Changes every clock in the market, and is always late. | C-19 |
+| 8 | Angle Ace | an indigo triangle with a bow tie | Vain about their perfect corners. Turns to show each side. | C-20 |
+| 9 | The Moneybag Marauder | a money sack | Hugs a bag of coins and cannot work out the change. | C-21 |
+| 10 | The Grand Googly | a cream whirlwind with a magician hat | The last boss: grand, dramatic and a big fan of Gully. | C-22 |
 
 Gully's stages 3 to 10 also wait for pictures (C-09 to C-11). The app shows the newest stage it has.

@@ -4,9 +4,18 @@ import { WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
 import { InstallCard } from './InstallCard.jsx';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
+import lane from '../../assets/scenes/lane-morning.webp';
+import nets from '../../assets/scenes/nets-evening.webp';
+import stadium from '../../assets/scenes/stadium-dream.webp';
 
 const STAGE_NAMES = [
   'Newborn', 'Baby', 'Toddler', 'Little Kid', 'Street Rookie', 'Street Star', 'Net Star', 'Power Hitter', 'Captain', 'Stadium Legend',
+];
+
+/** What she says in her room from stage 2 on. At stage 1 she says hello. */
+const ROOM_LINES = [
+  'Look, I have a bat!', 'I can stand up!', 'New headband. New me!', 'Cap on. Ready to play!', 'They know me on every street!',
+  'Pads on. Bowl to me!', 'Did you see that six?', "I'm the captain now!", 'We made it to the stadium!',
 ];
 
 export function GullyTab({ profile, onOpenCoach }) {
@@ -27,8 +36,8 @@ export function GullyTab({ profile, onOpenCoach }) {
   return (
     <div className="home-page">
       <h1 className="sr-only">Gully</h1>
-      <div className="gully-room">
-        <Mascot size={168} stage={stage} message={stage >= 2 ? 'Look, I have a bat!' : `Hi${name ? ` ${name}` : ''}! Ready to bat?`} />
+      <div className="gully-room" style={{ backgroundImage: `url(${stage === 1 ? lane : stage < WORLDS.length ? nets : stadium})` }}>
+        <Mascot size={146} stage={stage} message={ROOM_LINES[stage - 2] ?? `Hi${name ? ` ${name}` : ''}! Ready to bat?`} />
       </div>
 
       <dl className="gully-stats">

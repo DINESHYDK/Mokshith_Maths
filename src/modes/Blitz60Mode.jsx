@@ -18,6 +18,7 @@ import {
   playNemesisFanfare,
 } from '../utils/sound.js';
 import { Mascot } from '../components/ui/Mascot.jsx';
+import { getPlayerName } from '../utils/ranks.js';
 import { TactileButton } from '../components/ui/TactileButton.jsx';
 import { ThumbNumpad } from '../components/gameplay/ThumbNumpad.jsx';
 import '../components/gameplay/Gameplay.css';
@@ -381,7 +382,7 @@ export function Blitz60Mode({
             </div>
 
             <div>
-              <Mascot mood="happy" size={104} message="BOOM, MOKSHITH!" />
+              <Mascot mood="happy" size={104} message={`BOOM, ${getPlayerName(profile.player).toUpperCase()}!`} />
               <h1 className="gp-summary__title">Blitz Done!</h1>
             </div>
 

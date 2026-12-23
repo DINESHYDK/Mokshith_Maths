@@ -1,11 +1,15 @@
-"""Cut Gully's and Captain Carry's artwork out of its navy background and save small WebP files for the app.
+"""Cut Gully's and the bosses' artwork out of its navy background and save small WebP files for the app.
 
-Usage: python scripts/cut_gully.py        (needs Pillow and numpy)
+Usage: python scripts/cut_gully.py                    every picture (needs Pillow and numpy)
+       python scripts/cut_gully.py world-02 stage-04  only pictures whose name contains one of these
 
 Reads art/gully/stage-XX/<pose>.png, writes src/assets/gully/stage-XX-<pose>.webp.
 Reads art/captain-carry/<pose>.png, writes src/assets/rivals/captain-carry-<pose>.webp.
+Reads art/bosses/world-XX.png, writes src/assets/rivals/world-XX.webp.
 Every pose of a stage shares one crop, so she stays in place when the pose changes.
 """
+import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -14,8 +18,9 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 OUT_SIZE = 480
 CROP = 885  # square crop in a 1024 px original
-CROP_TOP = {"stage-01": 57}  # stages with shoes sit lower
-DEFAULT_TOP = 118
+GULLY_TOP = {"stage-01": 57, "stage-02": 118}  # stages with several poses share a crop; the others fit their picture
+MARGIN = 12
+BOSS_HOLES = {"world-03": [(435, 200)], "world-07": [(518, 152)]}  # a point inside each handle
 
 
 def background(px):
@@ -41,7 +46,7 @@ def spread(a, r):
     return a
 
 
-def cut(path, solid_from=60, close_top=0):
+def cut(path, solid_from=60, close_top=0, holes=()):
     px = np.asarray(Image.open(path).convert("RGB").resize((1024, 1024), Image.LANCZOS), dtype=float)
     bg = background(px)
     diff = np.abs(px - bg).max(axis=2)
@@ -54,6 +59,8 @@ def cut(path, solid_from=60, close_top=0):
     padded = Image.new("L", (1026, 1026), 0)
     padded.paste(mask, (1, 1))
     ImageDraw.floodfill(padded, (0, 0), 128)
+    for hole in holes:  # background seen through a closed shape, such as a handle
+        ImageDraw.floodfill(padded, hole, 128)
     solid = np.asarray(padded.crop((1, 1, 1025, 1025))) != 128
     inner = np.asarray(Image.fromarray((solid * 255).astype("uint8")).filter(ImageFilter.MinFilter(7))) > 0
 
@@ -75,17 +82,42 @@ def cut(path, solid_from=60, close_top=0):
     return Image.fromarray(np.dstack([colour, alpha * 255]).round().astype("uint8"), "RGBA")
 
 
-def save(src, out, top, **options):
-    left = (1024 - CROP) // 2
-    image = cut(src, **options).crop((left, top, left + CROP, top + CROP)).resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
+def save(src, out, crop=None, smallest=0, **options):
+    """`crop` is (left, top, size). Without it, the crop fits the whole character, but is never below `smallest`."""
+    image = cut(src, **options)
+    if not crop:
+        x0, y0, x1, y1 = image.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+        size = max(x1 - x0 + 2 * MARGIN, y1 - y0 + 2 * MARGIN, smallest)
+        crop = ((x0 + x1 - size) // 2, y1 + MARGIN - size, size)
+    left, top, size = crop
+    image = image.crop((left, top, left + size, top + size)).resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
     image.save(out, quality=84, alpha_quality=90, method=6)
-    print(out.name, out.stat().st_size // 1024, "KB")
+    print(out.name, crop, out.stat().st_size // 1024, "KB")
 
 
-for src in sorted((ROOT / "art/gully").glob("stage-*/*.png")):
-    stage = src.parent.name
-    save(src, ROOT / "src/assets/gully" / f"{stage}-{src.stem}.webp", CROP_TOP.get(stage, DEFAULT_TOP))
+def jobs():
+    fixed_left = (1024 - CROP) // 2
+    for src in sorted((ROOT / "art/gully").glob("stage-*/*.png")):
+        top = GULLY_TOP.get(src.parent.name)
+        out = ROOT / "src/assets/gully" / f"{src.parent.name}-{src.stem}.webp"
+        options = {} if top else {"smallest": CROP}  # keeps her body one size as she grows
+        if src.parent.name == "stage-09":
+            options["solid_from"] = 8  # her blazer is navy too
+        yield src, out, top and (fixed_left, top, CROP), options
 
-# His navy cap is close to the background colour, so a smaller difference already counts as him.
-for src in sorted((ROOT / "art/captain-carry").glob("*.png")):
-    save(src, ROOT / "src/assets/rivals" / f"captain-carry-{src.stem}.webp", 35, solid_from=14, close_top=420)
+    # Navy caps and hats are close to the background colour, so a smaller difference already counts as the character.
+    for src in sorted((ROOT / "art/captain-carry").glob("*.png")):
+        out = ROOT / "src/assets/rivals" / f"captain-carry-{src.stem}.webp"
+        yield src, out, (fixed_left, 35, CROP), {"solid_from": 14, "close_top": 420}
+    for src in sorted((ROOT / "art/bosses").glob("world-*.png")):
+        out = ROOT / "src/assets/rivals" / f"{src.stem}.webp"
+        yield src, out, None, {"solid_from": 8 if src.stem == "world-04" else 14, "holes": BOSS_HOLES.get(src.stem, ())}
+
+
+if __name__ == "__main__":
+    wanted = sys.argv[1:]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        work = [pool.submit(save, src, out, crop, **options) for src, out, crop, options in jobs()
+                if not wanted or any(name in out.stem for name in wanted)]
+        for job in work:
+            job.result()

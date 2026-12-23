@@ -1,4 +1,4 @@
-# MokshithSpark Effects & Dopamine Registry (`docs/EFFECTS.md`)
+# Gully Maths Effects & Dopamine Registry (`docs/EFFECTS.md`)
 
 **Companion Live Showcase**: Open [`docs/EFFECTS_CATALOG.html`](./EFFECTS_CATALOG.html) in a browser to preview every effect individually with live triggers, exact timings, and specs.
 

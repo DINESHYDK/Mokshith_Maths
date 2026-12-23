@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { generatePlacementWarmup } from '../engine/index.js';
 import { GameplayScreen } from '../components/gameplay/GameplayScreen.jsx';
+import { getPlayerName } from '../utils/ranks.js';
 
 /**
  * Disguised First-Day Placement Warm-Up.
@@ -22,7 +23,8 @@ export function PlacementMode({
       questions={questions}
       mood={mood}
       modeLabel="Warm-Up"
-      summaryTitle={`Ready, ${profile.player?.nickname || profile.player?.name || 'champ'}!`}
+      summaryTitle={`Ready, ${getPlayerName(profile.player)}!`}
+      playerName={getPlayerName(profile.player)}
       initialBrainScore={profile.brainScore}
       initialNemesisFacts={profile.nemesisFacts}
       previousBestMs={null}

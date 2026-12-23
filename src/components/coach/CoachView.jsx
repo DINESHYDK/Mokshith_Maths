@@ -14,6 +14,7 @@ import { OPERATIONS, classLabel, getTopNemesisFacts } from '../../engine/index.j
 import { BentoCard } from '../ui/BentoCard.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { MathText } from '../ui/MathText.jsx';
+import { getPlayerName } from '../../utils/ranks.js';
 import './CoachView.css';
 
 const OP_LABELS = {
@@ -56,7 +57,7 @@ function sessionTitle(s) {
  */
 export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, onResetProfile }) {
   const player = profile.player ?? {};
-  const playerName = player.name || 'Mokshith';
+  const playerName = getPlayerName(player);
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
 

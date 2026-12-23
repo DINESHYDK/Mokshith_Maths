@@ -137,6 +137,8 @@
 .stop__gully { position: absolute; top: 2px; pointer-events: none; }
 .stop__gully.is-right { left: 88px; }
 .stop__gully.is-left { right: 88px; }
+.stop__gully--boss.is-right { left: 104px; }
+.stop__gully--boss.is-left { right: 104px; }
 
 .stop__hey {
   position: absolute;
@@ -170,8 +172,8 @@
 .map-node--current { background: var(--w); color: var(--w-ink); width: 78px; height: 78px; }
 /* Playtest mode: open, but not the next one in line. */
 .map-node--open { background: var(--surface-card); color: var(--w); border-color: var(--w); }
-.map-node--boss { width: 92px; height: 92px; border-radius: 30px; }
-.map-node--boss:not(.map-node--locked) { background: var(--accent-lavender); color: var(--accent-lavender-ink); }
+.map-node--boss { width: 92px; height: 92px; padding: 0; border-radius: 30px; }
+.map-node--boss:not(.map-node--locked) { background: var(--surface-card); border-color: var(--w); }
 .map-node--selected { outline: 4px solid var(--text-primary); outline-offset: 4px; }
 
 .home-toast {
@@ -327,15 +329,16 @@
 
 .gully-room {
   height: 290px;
-  padding-top: 52px;
+  padding-top: 40px;
   border-radius: 32px;
   border: 2px solid var(--border-subtle);
-  background: linear-gradient(180deg, #2D3A3A, #24342B 74%, #36502F 74%);
+  background: #24342B center 62% / cover;
   display: grid;
   place-items: center;
 }
 
-.gully-room .mascot__bubble { top: 4px; font-size: 1rem; }
+/* High enough to clear a raised bat */
+.gully-room .mascot__bubble { top: -20px; font-size: 1rem; }
 .gully-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
 .gully-stats div { display: flex; flex-direction: column; }
 .gully-stats div + div { border-left: 2px solid var(--border-subtle); }

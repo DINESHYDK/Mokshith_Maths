@@ -88,8 +88,8 @@ describe('Cloud-ready profile store updaters', () => {
     base.brainScore = 410;
 
     const onboarded = applyOnboardingToProfile(base, {
-      name: 'Mokshith',
-      nickname: 'Moki',
+      name: 'Tester',
+      nickname: 'Tes',
       classLevel: 5,
       school: 'Oakridge',
       dailyMinutes: 10,
@@ -99,6 +99,7 @@ describe('Cloud-ready profile store updaters', () => {
       sparkyVisor: 'sky',
     });
     expect(onboarded.onboardingCompleted).toBe(true);
+    expect(applyOnboardingToProfile(base, { classLevel: 5, dailyMinutes: 5 }).player.name).toBe('');
     // Editing a few answers later keeps everything else.
     const edited = applyOnboardingToProfile(onboarded, { classLevel: 6, dailyMinutes: 10 });
     expect(edited.player).toMatchObject({ ...onboarded.player, classLevel: 6, dailyMinutes: 10, dailyGoalQuestions: 30 });

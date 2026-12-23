@@ -278,7 +278,7 @@ export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) 
     onboardingCompleted: true,
     player: {
       ...prev.player,
-      name: (playerAnswers.name ?? was.name ?? '').trim() || 'Mokshith',
+      name: (playerAnswers.name ?? was.name ?? '').trim(),
       nickname: (playerAnswers.nickname ?? was.nickname ?? '').trim(),
       classLevel,
       school: (playerAnswers.school ?? was.school ?? '').trim(),

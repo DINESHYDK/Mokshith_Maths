@@ -296,7 +296,7 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
               <Lightbulb size={18} strokeWidth={2.6} aria-hidden="true" /> Hint
             </button>
           ) : null}
-          {boss ? <Rival world={world} size={world === 1 ? 56 : 44} /> : null}
+          {boss ? <Rival world={world} size={56} mood={status === 'right' ? 'surprised' : 'idle'} /> : null}
         </div>
         <div className="lv-question" ref={questionRef}>
           {q.text ? <p className={q.eq ? 'lv-question__small' : 'lv-question__text'}><MathText>{q.text}</MathText></p> : null}

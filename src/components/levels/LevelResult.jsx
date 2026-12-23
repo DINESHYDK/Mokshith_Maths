@@ -71,7 +71,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
       <section className="lv-result__card">
         <div className="lv-duo">
           <Mascot size={104} mood={won ? 'happy' : 'idle'} stage={grown ? stage + 1 : stage} growing={grown} interactive={false} />
-          {o.type === 'bossWon' || o.type === 'bossLost' ? <Rival world={level.world} size={o.type === 'bossLost' ? 104 : 72} /> : null}
+          {o.type === 'bossWon' || o.type === 'bossLost' ? <Rival world={level.world} size={o.type === 'bossLost' ? 104 : 80} mood={o.type === 'bossWon' ? 'clap' : 'proud'} /> : null}
         </div>
         <h1>{title}</h1>
         {won ? <Stars count={o.stars} /> : null}
