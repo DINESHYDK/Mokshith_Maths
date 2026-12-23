@@ -92,3 +92,8 @@
 - The sixth tap now plays FX-28: Gully jumps, warm light spreads over the lane, the panel slides away, then she asks his name. Every other welcome page glides to the next one too.
 - Captain Carry is the red cricket ball (C-05, idea 1). He is on the map, the boss card, the boss intro, all three innings and the boss results. He has one pose until C-12 is done.
 - The app icon, SEO and meta data wait until the end of the project. The user does not want the tennis ball icon.
+
+## Gully sits with the question
+- In level rounds Gully is now centred just above the question, with Hint in the corner (option 1 in `docs/sketches/gully-placement.html`, chosen by the user). The boss match keeps her and Captain Carry in the corners.
+- When a question is too tall, `LevelRound` moves her to the corner, then drops the tip, which Hint still shows. This also fixes the hundreds blocks bumping into the tip on small phones.
+- In the help panel she thinks beside the hint, which is now her speech bubble. The panel is tighter on small phones.

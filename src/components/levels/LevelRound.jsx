@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, Lightbulb, Timer, Volume2, VolumeX } from 'lucide-react';
 import { makeQuestion } from '../../engine/index.js';
 import { playCorrectChime, playGentleOops, playKeyPop } from '../../utils/sound.js';
@@ -13,6 +13,14 @@ const CHEERS = ['Great shot!', 'Lovely!', 'Well played!', 'You got it!', 'Super!
 const RIGHT_WRONG = [
   { value: 'yes', label: 'She is right' },
   { value: 'no', label: 'Not right' },
+];
+
+/** Where Gully sits. A question that does not fit moves on to the next seat. */
+const SEATS = [
+  { at: 'above', tip: true },
+  { at: 'corner', tip: true },
+  { at: 'above', tip: false }, // Hint still shows the same tip
+  { at: 'corner', tip: false },
 ];
 
 /** Bring round to a clock the way a scoreboard shows it. */
@@ -53,6 +61,23 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
   const guided = kind === 'learn' || kind === 'reteach';
   const strict = kind === 'goal' || kind === 'innings';
   const canHint = !strict || tries.length > 0 || helped;
+  const boss = kind === 'innings'; // she and Captain Carry face each other from the corners
+
+  const questionRef = useRef(null);
+  const [fit, setFit] = useState({ id: null, seat: 0 });
+  const seat = boss ? 1 : fit.id === q.id ? fit.seat : 0;
+  const { at, tip } = SEATS[seat];
+  useLayoutEffect(() => {
+    const el = questionRef.current;
+    if (!boss && el.scrollHeight > el.clientHeight + 1 && seat < SEATS.length - 1) setFit({ id: q.id, seat: seat + 1 });
+  }, [boss, q.id, seat, fit, tries.length]);
+  useEffect(() => {
+    const refit = () => setFit({ id: null, seat: 0 });
+    window.addEventListener('resize', refit);
+    document.fonts?.ready.then(refit);
+    return () => window.removeEventListener('resize', refit);
+  }, []);
+
   const paused = Boolean(sheet) || leaving || status !== 'idle';
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
@@ -253,19 +278,19 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
         </div>
       ) : null}
 
-      <section className={`lv-stage lv-stage--${status}`} key={`stage-${q.id}-${tries.length}`} aria-live="polite">
+      <section className={`lv-stage lv-stage--${status} lv-stage--${at}`} key={`stage-${q.id}-${tries.length}`} aria-live="polite">
         <div className="lv-stage__top">
           <span style={{ visibility: sheet ? 'hidden' : 'visible' }}>
-            <Mascot size={54} mood={status === 'right' ? 'happy' : status === 'wrong' ? 'oops' : 'idle'} interactive={false} still />
+            <Mascot size={at === 'corner' ? 54 : window.innerHeight <= 680 ? 62 : 76} mood={status === 'right' ? 'happy' : status === 'wrong' ? 'oops' : 'idle'} interactive={false} still />
           </span>
           {canHint ? (
             <button type="button" className="lv-hint-btn" onClick={openHint}>
               <Lightbulb size={18} strokeWidth={2.6} aria-hidden="true" /> Hint
             </button>
           ) : null}
-          {kind === 'innings' ? <CaptainCarry size={56} /> : null}
+          {boss ? <CaptainCarry size={56} /> : null}
         </div>
-        <div className="lv-question">
+        <div className="lv-question" ref={questionRef}>
           {q.text ? <p className={q.eq ? 'lv-question__small' : 'lv-question__text'}>{q.text}</p> : null}
           <MathVisual visual={q.visual} />
           {shownEq ? (
@@ -277,7 +302,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
           ) : null}
         </div>
         <p className={`lv-message ${status === 'right' ? 'lv-message--right' : ''}`}>
-          {message || (guided && status === 'idle' ? q.help.nudge : '')}
+          {message || (guided && status === 'idle' && tip ? q.help.nudge : '')}
         </p>
       </section>
 

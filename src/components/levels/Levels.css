@@ -345,6 +345,13 @@
 .lv-stage--wrong { border-color: var(--feedback-error); animation: gentleShake 320ms var(--ease-snappy); }
 .lv-stage__top { display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
 
+/* Gully and the question sit together in the middle, with Hint in the corner */
+.lv-stage--above { position: relative; }
+.lv-stage--above .lv-stage__top { justify-content: center; min-height: 0; margin: auto 0 8px; }
+.lv-stage--above .lv-hint-btn { position: absolute; top: 11px; right: 12px; }
+.lv-stage--above .lv-question { flex: 0 1 auto; }
+.lv-stage--above .lv-message { margin-top: auto; }
+
 .lv-hint-btn {
   min-height: 48px;
   padding: 0 16px;
@@ -416,7 +423,8 @@
   animation: lvFade 160ms ease;
 }
 
-.lv-sheet__gully { flex: none; margin-bottom: 4px; animation: lvLean 320ms var(--ease-bounce); }
+.lv-sheet__say { width: 100%; display: flex; align-items: center; gap: 14px; }
+.lv-sheet__gully { flex: none; animation: lvLean 320ms var(--ease-bounce); }
 @keyframes lvLean { from { transform: translateY(18px) rotate(-8deg); } }
 
 .lv-sheet__card {
@@ -442,7 +450,30 @@
 .lv-sheet p { margin: 0; }
 .lv-sheet__eq { font: 700 2rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
 .lv-sheet__q { font-weight: 700; color: var(--text-secondary); max-width: 34ch; }
-.lv-sheet__text { font-size: 1.12rem; font-weight: 800; line-height: 1.45; max-width: 34ch; }
+.lv-sheet__text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--surface-tile);
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.lv-sheet__text::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: inherit;
+  transform: rotate(45deg);
+}
 .lv-sheet__note { font-weight: 700; color: var(--feedback-warning); }
 .lv-sheet__actions { width: 100%; display: grid; gap: 12px; margin-top: 4px; }
 .lv-sheet__actions .tactile-btn { min-height: 52px; }
@@ -503,6 +534,10 @@
 
 @media (max-height: 680px) {
   .lv-stage__top { min-height: 48px; }
+  .lv-stage--above .lv-stage__top { margin-bottom: 4px; }
+  .lv-stage--above .lv-hint-btn { top: 8px; }
+  .lv-sheet__card { gap: 9px; padding-top: 16px; }
+  .lv-sheet__say .lv-sheet__text { padding: 10px 14px; line-height: 1.35; }
   .lv-question { gap: 6px; }
   .lv-question__text { font-size: 1.1rem; }
   .lv-stage .mv-ball { width: 22px; height: 22px; }
@@ -521,6 +556,15 @@
 
 /* Very small phones */
 @media (max-height: 600px), (max-width: 340px) {
+  .lv-sheet__card { gap: 8px; padding: 12px 12px calc(12px + var(--safe-bottom)); max-height: 100dvh; }
+  .lv-sheet h2 { font-size: 1.2rem; }
+  .lv-sheet__eq { font-size: 1.5rem; }
+  .lv-sheet__q { font-size: 0.95rem; line-height: 1.25; }
+  .lv-sheet__say { gap: 10px; }
+  .lv-sheet__say .lv-sheet__text { padding: 8px 12px; font-size: 1rem; line-height: 1.3; }
+  .lv-sheet__card .tactile-btn, .lv-sheet__more button { min-height: 48px; }
+  .lv-sheet__card .mv-block--h { width: 30px; height: 30px; }
+  .lv-sheet__card .mv-block--t { height: 30px; }
   .lv-message:empty { min-height: 0; }
   .lv-stage { padding-block: 4px 6px; }
   .lv-stage .lv-eq { font-size: 1.6rem; }

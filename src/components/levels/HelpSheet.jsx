@@ -47,11 +47,6 @@ export function HelpSheet({ question, tries, afterMiss, startWith = 'nudge', onC
 
   return (
     <div className="lv-sheet" role="dialog" aria-modal="true" aria-labelledby="lv-sheet-title">
-      {view === 'help' ? null : (
-        <div className="lv-sheet__gully">
-          <Mascot size={78} mood="thinking" interactive={false} still />
-        </div>
-      )}
       <div className="lv-sheet__card">
         <h2 id="lv-sheet-title" ref={headRef} tabIndex={-1}>{titles[view]}</h2>
 
@@ -65,7 +60,10 @@ export function HelpSheet({ question, tries, afterMiss, startWith = 'nudge', onC
         ) : (
           <>
             {question.eq ? <p className="lv-sheet__eq">{question.eq}</p> : <p className="lv-sheet__q">{question.text}</p>}
-            <p className="lv-sheet__text">{view === 'working' ? help.working : help.nudge}</p>
+            <div className="lv-sheet__say">
+              <span className="lv-sheet__gully"><Mascot size={78} mood="thinking" interactive={false} still /></span>
+              <p className="lv-sheet__text">{view === 'working' ? help.working : help.nudge}</p>
+            </div>
             {view === 'picture' ? <MathVisual visual={help.picture} /> : null}
           </>
         )}
