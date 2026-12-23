@@ -1,14 +1,14 @@
 # Level Plan (`docs/LEVELS.md`)
 
 **Goal**: take a 5th-6th class learner from digit + digit to the maths expected in Sainik School (AISSEE) and Navodaya (JNVST) Class 6 papers. There is no exam deadline; the syllabus is the benchmark.
-**Detailed plan**: `docs/levels/index.html` holds every level's examples, tricks, number rules and screens. It is awaiting the user's review; keep both files in step.
-**Status**: Worlds 1 and 2 are built (`src/engine/worlds/`, `src/components/levels/`). Worlds 3-10 are planned.
+**Detailed plan**: `docs/levels/index.html` holds every level's examples, tricks, number rules and screens. Keep both files in step.
+**Status**: All 10 worlds are built (`src/engine/worlds/`, `src/components/levels/`): 100 levels, about 3,000 questions if he passes everything first time. Bosses of Worlds 2-10 still use badge stand-ins.
 
 ## Rules
 
 1. **Untimed, except the boss.** No clock, countdown, speed score or slow-answer penalty in any level. Speed belongs to optional modes such as 60s Blitz.
 2. **Goal-based promotion.** The next level opens only when the current goal is met. The next world opens when the boss is cleared.
-3. **Goals.** Levels 1-9: 8 of 10 correct on the first try. World 1 boss: 36 of 45. World 2 boss: 24 of 30. Other bosses (draft): 12 of 15. World 10 mocks: 20 of 25.
+3. **Goals.** Levels 1-9: 8 of 10 correct on the first try. World 1 boss: 36 of 45. World 2 boss: 24 of 30. Bosses of Worlds 3-9: 20 of 24. World 10, Levels 9 and 10: 20 of 25.
 4. **Stars.** 1 star for meeting the goal, 2 for 90%, 3 for 100%.
 5. **Missing a goal is safe.** Unlimited retries, nothing lost, and the trick is taught another way. Earlier levels always stay open.
 6. **Start very easy.** Assume no prior school coverage. Each level adds one small idea and opens with 2 easy questions and ends on a winnable one.
@@ -24,6 +24,10 @@ Learn (trick card + 5 guided questions, unscored) -> Net practice (10, no pass m
 **World 1 boss**: 3 innings of 15. Each skill appears at least 3 times and skills with fewer stars appear more. The clock is his own pace plus 25%. Running out of time never affects the win; beating it earns the Speed Trophy.
 
 **World 2** (320 questions): Levels 1, 2 and 6 have 25 questions, Levels 3, 4, 5, 7 and 8 have 35, Level 9 has 40, the boss has 30 (3 innings of 10). Tables are taught in linked pairs, because one is the double of the other or shares its trick. In Level 8 the second number is 25 or less. All question types are used from Level 1.
+
+**Worlds 3 to 9** (284 to 304 questions each): a level has 25 questions, or 35 when its skill needs more practice (`long: true`). Level 9 has 40. The boss has 24 (3 innings of 8), and each skill appears at least twice.
+
+**World 10** (320 questions): Levels 4 to 8 mix skills from earlier worlds. Level 9 is an untimed 25-question match. Level 10, the final, is one innings of 25. It has the usual boss clock, which only decides the Speed Trophy.
 
 **Old facts come back** (from World 2): two questions in each net practice look back. A missed fact returns after 1 day, then 3, then 7 days as he gets it right. If none is ready, the two questions come from earlier levels.
 
@@ -79,7 +83,7 @@ Level 9 is always mixed review (including earlier worlds and Nemesis facts) and 
 | 7 | Captain's maths mix |
 | 8 | Everything mix |
 | 9 | 25-question practice mock (untimed) |
-| 10 | Champions Final, 25 questions (untimed) |
+| 10 | Champions Final, 25 questions (the clock never affects the win) |
 
 **Puzzle Pavilion** (bonus, never blocks progress): odd one out, analogy, series, figure matching, pattern and figure completion, mirror images, embedded figures, paper folding.
 
@@ -91,12 +95,11 @@ Daily Match (10 mixed questions weighted to what he is forgetting), weekly mock 
 
 - **Saved progress**: World 1 ids are `gully-1` to `gully-10` in `profile.worldProgress`. Old Spark Island stars stay untouched in `profile.levelProgress`.
 - **Difficulty comes from the level**, not from adaptive tiers, so "3-digit + 3-digit" is the same skill for everyone.
-- **Answer types to add**: fraction input and pictures (5), decimal key (6), clock face (7), shape diagrams (8).
-- **Answer checking**: questions with typed units, fractions or equivalents need more than Instant-Match.
+- **Answer types**: the number pad gains one extra key when a question needs it: `/` for fractions, `.` for decimals, `:` for times. Units are shown beside the box, never typed.
+- **Equal answers**: 2/4 is accepted for 1/2, unless the question asks for simplest form (`isRight` in `topics/kit.js`).
 - **Syllabus check pending**: topics came from third-party listings of the AISSEE and JNVST syllabi. Verify against the official bulletins.
 
 ## Build order
 
-1. World 1 complete: goals, trick cards, stepped hints, Ask for Help. He plays it.
-2. Adjust from what we see, then Worlds 2-3 on the same number pad.
-3. Worlds 4-10, adding each answer type as its world needs it.
+1. Done: all 10 worlds.
+2. Next: he plays them, and we adjust from what we see. Puzzle Pavilion and the Daily Match come after that.

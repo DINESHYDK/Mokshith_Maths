@@ -90,6 +90,7 @@
 }
 
 .world-btn b { font: 600 1.05rem var(--font-display); white-space: nowrap; }
+@media (max-width: 350px) { .world-btn b { font-size: 0.86rem; } }
 .world-btn svg { flex: none; }
 
 .world-btn i {

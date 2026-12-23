@@ -110,3 +110,16 @@
 - It uses the real screens and rules with its own saved profile. The Test button on the map resets it or replays onboarding.
 - Gully starts each boss at that world's stage, so her growth shows correctly even when bosses are played out of order.
 - Production builds contain none of it.
+
+## Worlds 3 to 10: all 100 levels are built
+- Division, number secrets, fractions, decimals and percent, clocks and money, shapes, everyday maths and the Champions Cup. The questions, hints, lessons and pace for each topic are in `src/engine/worlds/topics/`.
+- Bosses of Worlds 3 to 9 play 3 innings of 8 (20 of 24 to win). World 10 ends with an untimed 25-question match and a 25-question final (20 of 25).
+- The number pad gains a `/`, `.` or `:` key when a question needs it, and equal fractions are accepted. New lesson activities include cutting slices, setting a clock, opening an angle and walking around a shape.
+- Checked in a browser at 320x568 and 360x640: every lesson, question type and boss win, plus a sample of full levels. Not checked on a real phone, and nobody has played Worlds 3 to 10 yet.
+- Waiting for art: bosses of Worlds 2 to 10 (badges stand in) and Gully from stage 3 (her newest pictures stand in).
+
+## Clearer pictures in lessons and hints
+- From the user's first review: pictures now show the sum. Fraction sums are pies with + and =, bars carry their fraction or percent, and balls and blocks have a + between them. `eq` and `note` add a line under any picture.
+- Lesson text and picture stay together in the middle of the card, and both grow on taller phones.
+- `pictures.test.js` fails if a picture with several parts has no labels or signs, or if a hint gives away the answer.
+- Comparing three fractions never needs a shared bottom above 30.

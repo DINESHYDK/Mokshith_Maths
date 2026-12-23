@@ -4,7 +4,9 @@ import { WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
 
-const STAGE_NAMES = ['Newborn', 'Baby', 'Toddler'];
+const STAGE_NAMES = [
+  'Newborn', 'Baby', 'Toddler', 'Little Kid', 'Street Rookie', 'Street Star', 'Net Star', 'Power Hitter', 'Captain', 'Stadium Legend',
+];
 
 export function GullyTab({ profile, onOpenCoach }) {
   const player = profile.player ?? {};

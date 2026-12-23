@@ -13,6 +13,7 @@ import {
 import { OPERATIONS, getTopNemesisFacts } from '../../engine/index.js';
 import { BentoCard } from '../ui/BentoCard.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
+import { MathText } from '../ui/MathText.jsx';
 import './CoachView.css';
 
 const OP_LABELS = {
@@ -217,7 +218,7 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
                   <div className="coach-nemesis-item__left">
                     <span className="coach-nemesis-rank">#{idx + 1}</span>
                     <div>
-                      <div className="coach-nemesis-eq">{fact.display}</div>
+                      <div className="coach-nemesis-eq"><MathText>{fact.display}</MathText></div>
                       <div className="coach-nemesis-meta">
                         {fact.misses} miss{fact.misses === 1 ? '' : 'es'} • {fact.slowHits} slow (&gt;5s)
                       </div>

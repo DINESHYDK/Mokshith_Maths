@@ -351,6 +351,11 @@
   gap: 10px;
 }
 
+/* One more key in the bottom row: . / or : */
+.numpad--extra { grid-template-columns: repeat(12, 1fr); }
+.numpad--extra .numpad__key { grid-column: span 4; }
+.numpad--extra .numpad__key:nth-child(n + 10) { grid-column: span 3; }
+
 .numpad__key {
   min-height: var(--tap-min);
   min-width: var(--tap-min);

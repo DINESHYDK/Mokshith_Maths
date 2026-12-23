@@ -2,12 +2,10 @@ import { useCallback, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { playCorrectChime, playKeyPop } from '../../utils/sound.js';
 import { Mascot } from '../ui/Mascot.jsx';
+import { MathText } from '../ui/MathText.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { MathVisual } from './MathVisual.jsx';
 import { ConceptPlay } from './ConceptPlays.jsx';
-
-/** Stops a short sum like 7 × 6 from splitting across two lines. */
-const keepSums = (text) => text.replace(/(\d) ([×+−]) (?=\d)/g, '$1\u00a0$2\u00a0');
 
 /** A picture story: one idea on each screen, at his own speed. */
 export function ConceptPlayer({ pages, finishLabel, soundEnabled, onFinish, onClose }) {
@@ -37,9 +35,10 @@ export function ConceptPlayer({ pages, finishLabel, soundEnabled, onFinish, onCl
       </div>
 
       <section className="lv-concept" key={index} aria-live="polite">
+        <div className="lv-concept__body">
         <h1>{page.title}</h1>
-        <p className="lv-concept__text">{keepSums(page.text)}</p>
-        <div className="lv-concept__stage">
+        <p className="lv-concept__text"><MathText>{page.text}</MathText></p>
+        <div className={`lv-concept__stage ${page.play ? '' : 'lv-concept__stage--picture'}`}>
           {page.play ? (
             <ConceptPlay
               play={page.play}
@@ -50,7 +49,8 @@ export function ConceptPlayer({ pages, finishLabel, soundEnabled, onFinish, onCl
             <MathVisual visual={page.visual} />
           )}
         </div>
-        {page.done ? <p className={`lv-concept__done ${solved[index] ? 'is-shown' : ''}`}>{solved[index] ? keepSums(page.done) : ''}</p> : null}
+        {page.done ? <p className={`lv-concept__done ${solved[index] ? 'is-shown' : ''}`}>{solved[index] ? <span><MathText>{page.done}</MathText></span> : ''}</p> : null}
+        </div>
       </section>
 
       <div className="lv-nav">

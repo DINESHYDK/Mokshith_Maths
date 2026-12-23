@@ -4,6 +4,8 @@
  */
 import { makeFactKey } from '../schemas.js';
 import { bossMatch, levelsOf, makeQuestion, skillOf, skillsOf, worldOfSkill } from './levels.js';
+import { TOPIC_PACE } from './topics/index.js';
+import { topicKey } from './topics/kit.js';
 import { shuffle } from './world1.js';
 import { timesFormats } from './world2.js';
 
@@ -19,13 +21,17 @@ export const ROUND_SIZE = {
 const PACING = {
   5: [1, 1, 2, 2, 1],
   10: [1, 1, 2, 2, 3, 2, 3, 2, 2, 1],
+  8: [1, 1, 2, 3, 2, 3, 2, 1],
   15: [1, 1, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 1],
+  25: [1, 1, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 1, 2, 2, 3, 2, 3, 2, 2, 3, 2, 2, 2, 1],
 };
 
 const bag = (counts) => Object.entries(counts).flatMap(([format, n]) => Array(n).fill(format));
 
 function formatsFor(skill, kind) {
   if (worldOfSkill(skill) === 2) return bag(timesFormats(skill, kind));
+  // Topics bring their own question types, so here a format only decides how he answers.
+  if (worldOfSkill(skill) > 2) return bag(kind === 'goal' ? { straight: 9, choice: 1 } : { straight: 7, choice: 2, truefalse: 1 });
   if (kind === 'goal') {
     if (skill <= 3) return bag({ straight: 5, missing: 2, picture: 1, story: 2 });
     if (skill === 4) return bag({ straight: 4, missing: 2, picture: 1, story: 1, choice: 2 });
@@ -88,13 +94,15 @@ function mixedSlots(skills, { allowTrueFalse, rng }) {
 }
 
 /**
- * Boss weighting: each skill appears at least 3 times. The other questions
+ * Boss weighting: each skill appears at least 3 times, or twice in the shorter matches. The other questions
  * lean towards skills with fewer stars.
  */
 export function planBoss(starsBySkill, level) {
   const skills = skillsOf(level.world);
   const weights = skills.map((s) => 4 - Math.min(3, Math.max(1, starsBySkill[s] ?? 1)));
-  const spare = bossMatch(level).total - skills.length * 3;
+  const { total } = bossMatch(level);
+  const least = total >= 30 ? 3 : 2;
+  const spare = total - skills.length * least;
   const sum = weights.reduce((x, y) => x + y, 0);
   const exact = weights.map((w) => (spare * w) / sum);
   const extra = exact.map(Math.floor);
@@ -105,18 +113,19 @@ export function planBoss(starsBySkill, level) {
     extra[i] += 1;
     left -= 1;
   }
-  return Object.fromEntries(skills.map((s, i) => [s, 3 + extra[i]]));
+  return Object.fromEntries(skills.map((s, i) => [s, least + extra[i]]));
 }
 
-/** Deal the skills evenly into three innings. */
-export function dealInnings(counts) {
+/** Deal the skills evenly into the innings. */
+export function dealInnings(counts, innings = 3) {
   const all = Object.entries(counts).flatMap(([s, n]) => Array(n).fill(Number(s)));
-  return [0, 1, 2].map((k) => all.filter((_, i) => i % 3 === k));
+  return Array.from({ length: innings }, (_, k) => all.filter((_, i) => i % innings === k));
 }
 
 const DEFAULT_PACE = {
   1: 6000, 2: 8000, 3: 8000, 4: 10000, 5: 10000, 6: 15000, 7: 18000, 8: 26000,
   11: 6000, 12: 8000, 13: 8000, 14: 10000, 15: 10000, 16: 9000, 17: 22000, 18: 45000,
+  ...TOPIC_PACE,
 };
 
 /** Boss clock: his own pace for each skill plus 25%. */
@@ -180,7 +189,10 @@ export function generateRound({ level, kind, record = {}, tricky = [], skills = 
     // From World 2 the two extra questions are the harder skills of earlier worlds.
     const older = Array.from({ length: level.world - 1 }, (_, i) => skillsOf(i + 1).slice(-4)).flat();
     const extras = shuffle(older.length ? older : own, rng).slice(0, 2);
-    const slots = mixedSlots([...own, ...extras], { allowTrueFalse: kind === 'practice', rng });
+    const list = [...own, ...extras];
+    // The long practice match in World 10 goes round its skills until it is full.
+    if (kind === 'goal') while (list.length < (level.goalSize ?? 0)) list.push(own[list.length % own.length]);
+    const slots = mixedSlots(list, { allowTrueFalse: kind === 'practice', rng });
     if (kind === 'practice') {
       // Bring back up to two tricky facts, never next to each other.
       const spots = [3, 6];
@@ -200,7 +212,7 @@ export function generateRound({ level, kind, record = {}, tricky = [], skills = 
   const slots = PACING[count].map((difficulty, i) => ({ skill, difficulty, format: formats[i] }));
   if (kind === 'tuneup') {
     missed.forEach((f, i) => {
-      slots[i + 1] = { skill, fact: f, factKey: keyOf(f), format: 'straight', difficulty: 2 };
+      slots[i + 1] = { skill: f.skill ?? skill, fact: f, factKey: keyOf(f), format: 'straight', difficulty: 2 };
     });
   }
   if (kind === 'practice' && level.world > 1) {
@@ -224,5 +236,6 @@ export function isDue(fact, now) {
 }
 
 function keyOf(f) {
+  if (f.v) return topicKey(f);
   return f.skill === 4 ? `place:${f.n}` : makeFactKey(f.op, f.a, f.b);
 }

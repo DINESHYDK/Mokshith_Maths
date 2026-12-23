@@ -11,6 +11,7 @@ const NAMES = {
 
 /** "Net practice 2 of 3" when a level has more than one. */
 export function roundName(level, record, kind) {
+  if (kind === 'innings' && level.rounds.length === 1) return 'The final';
   if (kind === 'innings') return `Innings ${(record.boss?.played ?? 0) + 1} of 3`;
   if (kind === 'practice' && !(record.stars > 0)) {
     const total = level.rounds.filter((r) => r === 'practice').length;

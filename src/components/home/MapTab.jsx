@@ -162,7 +162,7 @@ function LevelCard({ level, status, progress, onPlayLevel }) {
         {boss ? <Rival world={level.world} size={64} /> : null}
         <div className="level-card__text">
           <h2>{boss ? 'Boss: ' : `${level.num}. `}{level.title}</h2>
-          <p>{level.skillText}. Goal: {boss ? `${bossMatch(level).goal} of ${bossMatch(level).total}` : '8 of 10'}</p>
+          <p>{level.skillText}. Goal: {boss ? `${bossMatch(level).goal} of ${bossMatch(level).total}` : level.goalSize ? `${level.goalSize * 0.8} of ${level.goalSize}` : '8 of 10'}</p>
         </div>
         {record.stars > 0 ? <Stars count={record.stars} size={24} /> : null}
       </div>

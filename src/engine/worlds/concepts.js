@@ -3,6 +3,7 @@
  * `play` pages ask him to move something; `visual` pages show a picture.
  * Pure data, drawn by src/components/levels/.
  */
+import { TOPIC_CONCEPTS } from './topics/index.js';
 import { hop, line, steps } from './conceptKit.js';
 import { WORLD_2_CONCEPTS } from './concepts2.js';
 
@@ -10,9 +11,9 @@ const WORLD_1_CONCEPTS = {
   1: {
     first: [
       { title: 'Adding means joining', text: 'Here are 3 balls and 2 balls. Tap every ball to count them.', play: { type: 'count', groups: [3, 2] }, done: '5 balls! So 3 + 2 = 5.' },
-      { title: 'A quicker way', text: 'Look at 5 + 2. You can see 5 already, so there is no need to count it again.', visual: { type: 'balls', groups: [5, 2] } },
+      { title: 'A quicker way', text: 'Look at 5 + 2. You can see 5 already, so there is no need to count it again.', visual: { type: 'balls', groups: [5, 2], sign: '+', eq: '5 + 2 = 7' } },
       { title: 'Count on', text: 'Start at 5. Hop once for each extra ball.', play: hop([5, 6, 7]), done: 'You landed on 7. So 5 + 2 = 7.' },
-      { title: 'Swap them around', text: '2 + 5 has the same balls as 5 + 2. So always start from the bigger number.', visual: { type: 'balls', groups: [2, 5] } },
+      { title: 'Swap them around', text: '2 + 5 has the same balls as 5 + 2. So always start from the bigger number.', visual: { type: 'balls', groups: [2, 5], sign: '+', eq: '2 + 5 = 5 + 2' } },
       { title: 'Your trick', text: 'Ready to try it?', visual: steps('Find the bigger number', 'Say it in your head', 'Count on the smaller number') },
     ],
     again: [
@@ -32,8 +33,8 @@ const WORLD_1_CONCEPTS = {
       { title: 'Your make ten trick', text: 'Take your time. There is no clock.', visual: steps('Start from the bigger number', 'Fill it up to 10', 'Add what is left') },
     ],
     again: [
-      { title: 'Use doubles', text: 'Two rows of 7 make 14. You may know this one already.', visual: { type: 'balls', groups: [7, 7] } },
-      { title: 'One more than a double', text: '7 + 8 is 7 + 7 and 1 more. 14 and 1 more is 15.', visual: { type: 'balls', groups: [7, 7, 1] } },
+      { title: 'Use doubles', text: 'Two rows of 7 make 14. You may know this one already.', visual: { type: 'array', rows: 2, cols: 7, eq: '7 + 7 = 14' } },
+      { title: 'One more than a double', text: '7 + 8 is 7 + 7 and 1 more. 14 and 1 more is 15.', visual: { type: 'balls', groups: [7, 7, 1], sign: '+', eq: '7 + 8 = 15' } },
       { title: 'Fill the tray again', text: 'Now 7 + 5. Move balls until the tray is full.', play: { type: 'fill', filled: 7, loose: 5 }, done: '3 went in and 2 are left. 7 + 5 = 12.' },
     ],
   },
@@ -46,7 +47,7 @@ const WORLD_1_CONCEPTS = {
       { title: 'Your trick', text: 'Use it when you go past 10.', visual: steps('Go down to 10', 'See how many you still need to take', 'Take them from 10') },
     ],
     again: [
-      { title: 'Think of adding', text: '14 − 6 is the same as asking: 6 and how many more make 14?', visual: { type: 'balls', groups: [6, 8] } },
+      { title: 'Think of adding', text: '14 − 6 is the same as asking: 6 and how many more make 14?', visual: { type: 'balls', groups: [6, 8], sign: '+', eq: '6 + 8 = 14' } },
       { title: 'Hop up from 6', text: 'Hop to 10, then hop to 14.', play: hop([6, 10, 14]), done: '4 and 4 make 8. So 14 − 6 = 8.' },
     ],
   },
@@ -71,15 +72,15 @@ const WORLD_1_CONCEPTS = {
       { title: 'Your trick', text: 'The nearest ten is your resting stop.', visual: steps('Jump to the nearest ten', 'See how much is left', 'Jump the rest') },
     ],
     again: [
-      { title: 'Use facts you know', text: 'You know 6 + 7 = 13. So 46 + 7 is 40 and 13. That is 53.', visual: { type: 'blocks', numbers: [46, 7] } },
+      { title: 'Use facts you know', text: 'You know 6 + 7 = 13. So 46 + 7 is 40 and 13. That is 53.', visual: { type: 'blocks', numbers: [46, 7], sign: '+', eq: '46 + 7 = 53' } },
       { title: 'Hop again', text: 'Try 38 + 6. Stop at 40.', play: hop([38, 40, 44]), done: '38 + 6 = 44.' },
     ],
   },
   6: {
     first: [
-      { title: 'Tens and ones', text: '23 is 2 tens and 3 ones. 14 is 1 ten and 4 ones.', visual: { type: 'blocks', numbers: [23, 14] } },
-      { title: 'Join them', text: '3 tens and 7 ones. So 23 + 14 = 37.', visual: { type: 'blocks', numbers: [37], counts: true } },
-      { title: 'Now 38 + 25', text: 'That is 5 tens and 13 ones. 13 ones is too many for one house!', visual: { type: 'blocks', numbers: [38, 25] } },
+      { title: 'Tens and ones', text: '23 is 2 tens and 3 ones. 14 is 1 ten and 4 ones.', visual: { type: 'blocks', numbers: [23, 14], sign: '+', eq: '23 + 14 = ?' } },
+      { title: 'Join them', text: '3 tens and 7 ones. So 23 + 14 = 37.', visual: { type: 'blocks', numbers: [37], counts: true, eq: '23 + 14 = 37' } },
+      { title: 'Now 38 + 25', text: 'That is 5 tens and 13 ones. 13 ones is too many for one house!', visual: { type: 'blocks', numbers: [38, 25], sign: '+', eq: '38 + 25 = ?' } },
       { title: 'Swap ten ones for a ten', text: 'Tap 10 ones. They will turn into 1 ten.', play: { type: 'trade', tens: 5, ones: 13 }, done: '6 tens and 3 ones. So 38 + 25 = 63.' },
       { title: 'Your trick', text: 'That swap is called carrying.', visual: steps('Add the tens', 'Add the ones', 'Join them. Swap if you have 10 or more ones') },
     ],
@@ -137,4 +138,4 @@ const WORLD_1_CONCEPTS = {
 };
 
 /** Keyed by skill number, see skillOf() in levels.js. */
-export const CONCEPTS = { ...WORLD_1_CONCEPTS, ...WORLD_2_CONCEPTS };
+export const CONCEPTS = { ...WORLD_1_CONCEPTS, ...WORLD_2_CONCEPTS, ...TOPIC_CONCEPTS };

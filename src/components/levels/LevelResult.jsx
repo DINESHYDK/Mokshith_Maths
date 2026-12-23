@@ -1,7 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
 import { ArrowRight, Grid3x3, HandHelping, RotateCcw, Star, Trophy } from 'lucide-react';
-import { getQueue } from '../../engine/index.js';
+import { WORLDS, getQueue } from '../../engine/index.js';
 import { GullyStage, Mascot } from '../ui/Mascot.jsx';
+import { MathText } from '../ui/MathText.jsx';
 import { Rival } from '../ui/Rival.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { roundName } from './roundNames.js';
@@ -16,13 +17,8 @@ function Stars({ count }) {
   );
 }
 
-const BOSS_WINS = {
-  1: { name: 'Captain Carry', grew: 'And Gully grew! She is a baby ball now, with her very first bat.' },
-  2: { name: 'the Times Titan', grew: 'And Gully grew! She is a toddler now.' },
-};
-
 function wording(o, level, world, nextWorld) {
-  const boss = BOSS_WINS[level.world];
+  const { boss } = WORLDS[level.world - 1];
   switch (o.type) {
     case 'next':
       return o.kind === 'learn' || o.kind === 'reteach'
@@ -40,7 +36,7 @@ function wording(o, level, world, nextWorld) {
         ? { title: `Level ${level.num} cleared!`, text: world ? `${world.title} is open.` : 'You did it!' }
         : { title: 'Goal reached again!', text: o.newStars > 0 ? 'You earned a new star.' : 'Your best stars are saved.' };
     case 'bossWon':
-      return { title: `You beat ${boss.name}!`, text: o.firstClear ? boss.grew : nextWorld ? `World ${nextWorld.num}, ${nextWorld.title}, is open.` : 'The next world is coming soon.' };
+      return { title: `You beat ${boss.name}!`, text: o.firstClear || !nextWorld ? boss.won : `World ${nextWorld.num}, ${nextWorld.title}, is open.` };
     case 'bossLost':
       return { title: 'What a match!', text: `${boss.name[0].toUpperCase()}${boss.name.slice(1)} just held on. Practise the tricky parts, then play again.` };
     case 'close':
@@ -55,18 +51,19 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
   const grows = o.type === 'bossWon' && o.firstClear;
   const opensWorld = grows && nextWorld;
   const stage = useContext(GullyStage);
+  const lastStage = WORLDS.length;
   const [grown, setGrown] = useState(false);
 
   // FX-27: he sees Gully celebrate first, then she grows.
   useEffect(() => {
-    if (!grows) return undefined;
+    if (!grows || stage >= lastStage) return undefined;
     const timer = setTimeout(() => setGrown(true), 1300);
     return () => clearTimeout(timer);
-  }, [grows]);
+  }, [grows, lastStage, stage]);
 
   const { title, text } = wording(o, level, nextLevel, nextWorld);
   const scored = o.kind !== 'learn' && o.kind !== 'reteach';
-  const goalLine = o.type === 'close' || o.type === 'anotherWay' ? 'The goal is 8 of 10.' : o.type === 'bossLost' ? `The goal is ${match.goal} of ${match.total}.` : '';
+  const goalLine = o.type === 'close' || o.type === 'anotherWay' ? `The goal is ${Math.ceil(o.total * 0.8)} of ${o.total}.` : o.type === 'bossLost' ? `The goal is ${match.goal} of ${match.total}.` : '';
   const nextKind = getQueue(level, record)[0];
 
   return (
@@ -87,7 +84,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
         {o.type === 'bossWon' ? (
           <p className="lv-result__extra">
             <Trophy size={20} strokeWidth={2.5} aria-hidden="true" />
-            {o.beatClock ? 'Speed Trophy won! You beat the clock in all 3 innings.' : 'Play again any time to go for the Speed Trophy.'}
+            {o.beatClock ? `Speed Trophy won! You beat the clock${match.innings > 1 ? ` in all ${match.innings} innings` : ''}.` : 'Play again any time to go for the Speed Trophy.'}
           </p>
         ) : null}
         <div className="lv-result__gains">
@@ -96,7 +93,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
             <p className="lv-result__lights"><Grid3x3 size={18} strokeWidth={2.5} aria-hidden="true" /> Table Wall +{o.newLights}</p>
           ) : null}
         </div>
-        {o.defeated?.length ? <p className="lv-result__extra">Tricky sum beaten: {o.defeated[0].replace('-', '−')}</p> : null}
+        {o.defeated?.length ? <p className="lv-result__extra"><span>Tricky question beaten: <MathText>{o.defeated[0].replace('-', '−')}</MathText></span></p> : null}
         {o.suggestHelp ? (
           <p className="lv-result__extra">
             <HandHelping size={20} strokeWidth={2.5} aria-hidden="true" />

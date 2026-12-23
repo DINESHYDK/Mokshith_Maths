@@ -28,7 +28,7 @@ export function recordNemesisAttempt(nemesisFacts = [], attempt, nowIso = new Da
         op,
         a,
         b,
-        display: formatEquation(op, a, b),
+        display: attempt.display ?? formatEquation(op, a, b),
         misses: correctFirstTry ? 0 : 1,
         slowHits: isSlow ? 1 : 0,
         fastCorrectStreak: 0,

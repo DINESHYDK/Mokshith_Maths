@@ -48,7 +48,8 @@ export function getCurrentWorld(worldProgress) {
 }
 
 /** Gully's growth stage: she grows when a world's boss is beaten. */
-export const getGullyStage = (worldProgress) => 1 + (WORLDS.findLast((w) => isWorldCleared(worldProgress, w.num))?.num ?? 0);
+export const getGullyStage = (worldProgress) =>
+  Math.min(WORLDS.length, 1 + (WORLDS.findLast((w) => isWorldCleared(worldProgress, w.num))?.num ?? 0));
 
 /** Her stage inside one world. Until its boss is beaten she is at that world's stage. */
 export const getStageInWorld = (worldProgress, world) =>
@@ -73,7 +74,7 @@ export const getPaceBySkill = (worldProgress, world) => bySkill(worldProgress, w
 export function getBossRun(level, record, worldProgress) {
   return (
     record.boss ?? {
-      innings: dealInnings(planBoss(getStarsBySkill(worldProgress, level.world), level)),
+      innings: dealInnings(planBoss(getStarsBySkill(worldProgress, level.world), level), level.rounds.length),
       played: 0,
       correct: 0,
       beatClock: true,
@@ -93,7 +94,7 @@ export function finishRound({ level, record, kind, extra = false, results, beatC
   const base = { kind, correct, total, stars: 0, newStars: 0, suggestHelp: false };
 
   if (!level.kind && (kind === 'practice' || kind === 'goal')) {
-    const pace = measurePace(results.filter((r) => r.skill === skillOf(level)));
+    const pace = measurePace(results.filter((r) => level.mix || r.skill === skillOf(level)));
     if (pace) next.paceMs = record.paceMs ? Math.round((record.paceMs + pace) / 2) : pace;
   }
   if (extra) return { record: next, outcome: { ...base, type: 'extra' } };
@@ -112,7 +113,7 @@ export function finishRound({ level, record, kind, extra = false, results, beatC
       beatClock: bossRun.beatClock && beatClock,
       wrong,
     };
-    if (run.played < 3) {
+    if (run.played < level.rounds.length) {
       next.boss = run;
       return { record: next, outcome: { ...base, type: 'innings', played: run.played, runCorrect: run.correct, beatClock } };
     }

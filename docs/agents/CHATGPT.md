@@ -42,6 +42,8 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-13 | The Times Titan, 3 design ideas for the World 2 boss | READY, **right after C-11** |
 | C-14 | Practice nets background | READY, after C-13 |
 | C-12 | Captain Carry, 3 more poses | READY, after C-10 |
+| **Batch 6** | **Bosses of Worlds 3 to 10** | |
+| C-15 to C-22 | One picture for each boss, 8 in all | READY, after C-12 |
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
 
@@ -453,6 +455,71 @@ No people, animals, characters, balls, bats, text, signs, letters, logos, flags 
 ```
 
 **Checks:** the bottom third is plain; white text would still read at the top; no text or person anywhere.
+
+---
+
+# Batch 6: the bosses of Worlds 3 to 10
+
+These worlds are built and already playable with badge stand-ins, so nothing is blocked. **Do every earlier task first.**
+
+Make **one** picture for each boss, not three ideas. Attach `art/captain-carry/idle.png` for style only. Save each as `art/gully/drafts/bosses/world-03.png` to `world-10.png`, matching the world number. Write one report for all of them, `C-15.md`.
+
+Prompt = **START** + the boss from the list + the **Finish with** text from C-13.
+
+**START**
+```text
+Design a new character in the same soft 3D animated-film style, lighting and level of detail as the attached character. This is a different character, not a version of him. They are a friendly boss in a children's maths and cricket game: funny, a little too sure of themselves, never scary or mean. Big expressive eyes, one clear simple shape that reads when tiny, floating white gloves, no arms.
+```
+
+## C-15: The Splitter, World 3
+
+```text
+The character is a round leather kit bag that is splitting into two halves down the middle, joined by a crooked zip that makes his grin. One cricket ball peeks out of the top, and he hugs it with one glove. Main colour is sunset orange (#FB923C) with cream details. No lime green and no dark red.
+```
+
+## C-16: The Prime Phantom, World 4
+
+```text
+The character is a small, friendly ghost made of soft cloth like a cricket sweater, wearing a floppy detective hat. A round magnifying glass floats beside one glove. Playful smirk. Main colour is soft purple (#C4A1FF) with navy details. No lime green and no dark red.
+```
+
+## C-17: The Slice Spinner, World 5
+
+```text
+The character is a round pizza-like disc cut into eight equal slices, with one slice pulled slightly out like a cheeky hat. Kind face in the middle, two small feet, balancing on one foot as if spinning. Main colour is soft pink (#F9A8D4) with cream details. No lime green and no dark red.
+```
+
+## C-18: Dotty Decimal, World 6
+
+```text
+The character is a very small round dot character with a big giggling smile and huge eyes, wearing tiny running shoes and a lightning-shaped tuft of hair. She leans forward, ready to dash. Main colour is bright yellow (#FDE047) with dark brown details. No lime green and no dark red.
+```
+
+## C-19: The Tick-Tock Tweaker, World 7
+
+```text
+The character is a chubby old alarm clock with two bells like fluffy ears and a blank clock face with only two bent hands, which look like a crooked moustache. Two small feet, mischievous smile. Main colour is teal (#2DD4BF) with cream details. No lime green and no dark red.
+```
+
+## C-20: Angle Ace, World 8
+
+```text
+The character is a proud, smooth triangle with softly rounded corners, a small bow tie and one raised eyebrow. Two small feet, one glove on the side, posing like a model. Main colour is indigo (#818CF8) with white details. No lime green and no dark red.
+```
+
+## C-21: The Moneybag Marauder, World 9
+
+```text
+The character is a plump cloth money bag tied at the top with a rope like a ponytail, wearing a small eye patch pushed up onto the forehead. Hugging a few plain gold coins with no markings, greedy but silly smile. Main colour is warm tan (#D8A07A) with gold details. No lime green and no dark red.
+```
+
+## C-22: The Grand Googly, World 10
+
+```text
+The character is a grand swirling whirlwind of soft cloud with a cricket seam curling around it like a scarf, a tall magician hat and a short cape. Big dramatic smile, both gloves spread wide like a showman. Main colour is warm cream (#FFF3C4) with gold and navy details. No lime green and no dark red.
+```
+
+**Checks:** reads at 64 x 64; looks funny and kind; no numbers, letters or signs anywhere; the eight look like one family but none can be confused with another, or with Gully, Captain Carry or the Times Titan. Make `art/gully/drafts/bosses/lineup.png` with all eight side by side.
 
 ---
 

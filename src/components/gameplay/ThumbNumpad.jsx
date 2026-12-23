@@ -7,13 +7,16 @@ const KEY_ROWS = [
   ['back', '0', 'check'],
 ];
 
+const KEY_NAMES = { '.': 'Decimal point', '/': 'Fraction line', ':': 'Colon' };
+
 /**
  * Custom Thumb-Zone 3x4 Tactile Numpad (0–9, ⌫, ✓)
  * - Prevents native mobile virtual keyboard completely.
  * - Minimum 48px × 48px tap targets with 10px spacing.
+ * - `extraKey` adds one more key (. / or :) for decimals, fractions and times.
  * - Guards against rapid double-taps & ghost clicks using onPointerDown with click fallback.
  */
-export function ThumbNumpad({ onDigit, onBackspace, onSubmit, disabled = false, canSubmit = false }) {
+export function ThumbNumpad({ onDigit, onBackspace, onSubmit, disabled = false, canSubmit = false, extraKey = null }) {
   const handleKeyPress = (key, event) => {
     // Only prevent default on pointer down so mobile browsers don't fire a delayed synthetic click
     if (event.type === 'pointerdown') {
@@ -33,8 +36,8 @@ export function ThumbNumpad({ onDigit, onBackspace, onSubmit, disabled = false, 
   };
 
   return (
-    <div className="numpad" role="group" aria-label="Math answer keypad">
-      {KEY_ROWS.flat().map((key) => {
+    <div className={`numpad ${extraKey ? 'numpad--extra' : ''}`} role="group" aria-label="Math answer keypad">
+      {KEY_ROWS.flat().flatMap((key) => (extraKey && key === '0' ? [key, extraKey] : [key])).map((key) => {
         const isBack = key === 'back';
         const isCheck = key === 'check';
         const isDisabled = disabled || (isCheck && !canSubmit);
@@ -44,7 +47,7 @@ export function ThumbNumpad({ onDigit, onBackspace, onSubmit, disabled = false, 
             key={key}
             type="button"
             disabled={isDisabled}
-            aria-label={isBack ? 'Delete last digit' : isCheck ? 'Check answer' : key}
+            aria-label={isBack ? 'Delete last digit' : isCheck ? 'Check answer' : KEY_NAMES[key] ?? key}
             onPointerDown={(e) => {
               if (e.button && e.button !== 0) return;
               handleKeyPress(key, e);

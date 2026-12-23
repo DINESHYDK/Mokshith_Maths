@@ -1,4 +1,6 @@
+import { MathText } from '../ui/MathText.jsx';
 import { Rival } from '../ui/Rival.jsx';
+import { TOPIC_VISUALS } from './TopicVisuals.jsx';
 
 /** Draws the picture data from src/engine/worlds. Never shows a hidden answer. */
 
@@ -6,15 +8,18 @@ export function Ball({ tone = 'a', crossed = false }) {
   return <span className={`mv-ball mv-ball--${tone} ${crossed ? 'mv-ball--crossed' : ''}`} aria-hidden="true" />;
 }
 
-export function Balls({ groups, crossed = 0 }) {
+export function Balls({ groups, crossed = 0, sign }) {
   const label = crossed ? `${groups[0]} balls, ${crossed} crossed out` : groups.map((g) => `${g} balls`).join(' and ');
   return (
     <div className="mv-balls" role="img" aria-label={label}>
       {groups.map((n, g) => (
-        <div key={g} className={`mv-balls__group ${n > 10 ? 'mv-balls__group--wide' : ''}`}>
-          {Array.from({ length: n }, (_, i) => (
-            <Ball key={i} tone={['a', 'b', 'c'][g]} crossed={i >= n - crossed} />
-          ))}
+        <div key={g} className="mv-joined">
+          {g && sign ? <b className="mv-sign">{sign}</b> : null}
+          <div className={`mv-balls__group ${n > 10 ? 'mv-balls__group--wide' : ''}`}>
+            {Array.from({ length: n }, (_, i) => (
+              <Ball key={i} tone={['a', 'b', 'c'][g]} crossed={i >= n - crossed} />
+            ))}
+          </div>
         </div>
       ))}
     </div>
@@ -45,7 +50,7 @@ function Tray({ filled, loose, moved = 0 }) {
 /** Open number line. `at` is how many hops are done; leave it out to show them all. */
 export function NumberLine({ stops, jumps, hideLast = false, at }) {
   const done = at ?? jumps.length;
-  const down = stops[0] > stops[stops.length - 1];
+  const down = typeof stops[0] === 'number' && stops[0] > stops[stops.length - 1];
   const width = 320;
   const pad = 30;
   const gap = (width - pad * 2) / (stops.length - 1);
@@ -103,14 +108,17 @@ export function BlockSet({ n, counts = false }) {
   );
 }
 
-function Blocks({ numbers, counts }) {
+function Blocks({ numbers, counts, sign }) {
   // Without counts this can be the question itself, so describe the blocks, not the number.
   const describe = (n) =>
     PLACES.map((p) => [Math.floor(n / p.value) % 10, p]).filter(([c]) => c).map(([c, p]) => `${c} ${c === 1 ? p.one : p.name}`).join(', ');
   return (
     <div className="mv-blockrows" role="img" aria-label={`Blocks: ${numbers.map(describe).join(' and ')}`}>
       {numbers.map((n, i) => (
-        <BlockSet key={i} n={n} counts={counts} />
+        <div key={i} className="mv-joined">
+          {i && sign ? <b className="mv-sign">{sign}</b> : null}
+          <BlockSet n={n} counts={counts} />
+        </div>
       ))}
     </div>
   );
@@ -187,26 +195,39 @@ export function Shift({ n, by, hide = false }) {
 
 /** A big times sum cut into smaller boxes. `show` fills in the answers. */
 function Box({ cols, rows, show }) {
-  const parts = rows.flatMap((r) => cols.map((c) => [c, r]));
+  const parts = rows.flatMap((r) => cols.map((c) => [c, typeof r === 'string' ? r : `× ${r}`, r]));
   return (
     <div
       className="mv-box"
       role="img"
-      aria-label={parts.map(([c, r]) => `${c} times ${r}${show ? ` is ${c * r}` : ''}`).join(', ')}
+      aria-label={parts.map(([c, r, by]) => `${c} ${r}${show ? ` is ${c * by}` : ''}`).join(', ')}
       style={{ gridTemplateColumns: cols.length > 1 ? '1.5fr 1fr' : '1fr' }}
     >
-      {parts.map(([c, r], i) => (
+      {parts.map(([c, r, by], i) => (
         <div key={i} className={`mv-box__part mv-box__part--${i % 4}`}>
-          <span>{c} × {r}</span>
-          {show ? <b>{c * r}</b> : null}
+          <span>{c} {r}</span>
+          {show ? <b>{c * by}</b> : null}
         </div>
       ))}
     </div>
   );
 }
 
+/** Any picture can also carry `eq`, the sum it shows, and `note`, a few words that explain it. */
 export function MathVisual({ visual }) {
   if (!visual) return null;
+  const { eq, note, ...picture } = visual;
+  if (!eq && !note) return <Picture visual={picture} />;
+  return (
+    <div className="mv-with">
+      <Picture visual={picture} />
+      {eq ? <p className="mv-eq"><MathText>{eq}</MathText></p> : null}
+      {note ? <p className="mv-note"><MathText>{note}</MathText></p> : null}
+    </div>
+  );
+}
+
+function Picture({ visual }) {
   switch (visual.type) {
     case 'balls':
       return <Balls {...visual} />;
@@ -224,7 +245,7 @@ export function MathVisual({ visual }) {
       return (
         <ol className="mv-steps">
           {visual.items.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}><span><MathText>{item}</MathText></span></li>
           ))}
         </ol>
       );
@@ -254,7 +275,9 @@ export function MathVisual({ visual }) {
           <span>{visual.label}</span>
         </div>
       );
-    default:
-      return null;
+    default: {
+      const Visual = TOPIC_VISUALS[visual.type];
+      return Visual ? <Visual {...visual} /> : null;
+    }
   }
 }

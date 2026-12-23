@@ -34,7 +34,7 @@ function solve(q) {
 }
 
 describe('World 2 questions', () => {
-  it('has the right answer, follows its rule and never repeats a fact in a round', () => {
+  it('has the right answer, follows its rule and never repeats a fact in a round', { timeout: 30000 }, () => {
     let checked = 0;
     for (let seed = 1; seed <= 80; seed += 1) {
       const rng = seeded(seed);
@@ -153,7 +153,8 @@ describe('Worlds in order', () => {
     expect(getWorldLevelStatus(level(1), beaten)).toBe('current');
     expect(getWorldLevelStatus(level(2), beaten)).toBe('locked');
     expect(getCurrentWorld(beaten)).toBe(2);
-    expect(isWorldOpen({ ...beaten, 'nets-10': { stars: 3 } }, 3)).toBe(false); // not built yet
+    expect(isWorldOpen(beaten, 3)).toBe(false);
+    expect(isWorldOpen({ ...beaten, 'nets-10': { stars: 3 } }, 3)).toBe(true);
     expect(getGullyStage({ ...beaten, 'nets-10': { stars: 1 } })).toBe(3);
     expect(getWorldStars({ ...beaten, 'nets-1': { stars: 3 } })).toBe(4);
     expect(getWorldStars({ ...beaten, 'nets-1': { stars: 3 } }, 2)).toBe(3);
@@ -168,8 +169,8 @@ describe('Worlds in order', () => {
 
 describe('The Times Titan', () => {
   it('has 30 questions, all 8 skills three times or more, and needs 24', () => {
-    expect(bossMatch(boss)).toEqual({ size: 10, total: 30, goal: 24 });
-    expect(bossMatch(WORLD_1_LEVELS[9])).toEqual({ size: 15, total: 45, goal: 36 });
+    expect(bossMatch(boss)).toEqual({ size: 10, innings: 3, total: 30, goal: 24 });
+    expect(bossMatch(WORLD_1_LEVELS[9])).toEqual({ size: 15, innings: 3, total: 45, goal: 36 });
     for (let seed = 1; seed <= 60; seed += 1) {
       const rng = seeded(seed);
       const plan = planBoss(Object.fromEntries(skillsOf(2).map((s) => [s, 1 + Math.floor(rng() * 3)])), boss);

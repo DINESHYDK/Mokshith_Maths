@@ -90,7 +90,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--lime);flex:none;marg
 
 <header class="wrap">
   <div><h1>From 3 + 4 to exam&#8209;ready, in 10 worlds</h1>
-  <p>This is the full level plan for the game. It covers every level, what it teaches, sample questions, and what happens when he passes, misses or gets stuck. Worlds 1 and 2 are built. Worlds 3 to 10 are still a plan.</p>
+  <p>This is the full level plan for the game. It covers every level, what it teaches, sample questions, and what happens when he passes, misses or gets stuck. All 10 worlds are now built.</p>
   <p><b>How to review:</b> open any level, type in its notes box, pick your answers at the bottom, then press Copy my review and paste it to Claude.</p></div>
   <svg viewBox="0 0 220 220" role="img" aria-label="Placeholder drawing of Gully, a lime tennis ball"><ellipse cx="110" cy="206" rx="62" ry="8" fill="#0d101a"/><circle cx="110" cy="100" r="80" fill="#B8F26A"/><path d="M54 43c30 34 30 80 0 114M166 43c-30 34-30 80 0 114" fill="none" stroke="#FFF7DF" stroke-width="7"/><circle cx="90" cy="92" r="13" fill="#fff"/><circle cx="130" cy="92" r="13" fill="#fff"/><circle cx="92" cy="93" r="7" fill="#202538"/><circle cx="128" cy="93" r="7" fill="#202538"/><path d="M88 121q22 24 44 0" fill="none" stroke="#202538" stroke-width="6" stroke-linecap="round"/><rect x="66" y="188" width="36" height="17" rx="8" fill="#7DD3FC"/><rect x="118" y="188" width="36" height="17" rx="8" fill="#7DD3FC"/></svg>
 </header>
@@ -110,13 +110,14 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--lime);flex:none;marg
   <tr><td>World 1, level 9</td><td>10 + 10 + 10 + 10</td><td>40</td><td>8 of 10</td></tr>
   <tr><td>World 1, boss</td><td>3 innings of 15</td><td>45</td><td>36 of 45</td></tr>
   <tr><td><b>World 1 in total</b></td><td></td><td><b>315</b></td><td></td></tr>
-  <tr><td>Worlds 2 to 10, levels 1 to 8 (draft)</td><td>5 + 10 + 10</td><td>25</td><td>8 of 10</td></tr>
-  <tr><td>Worlds 2 to 9, level 9 (draft)</td><td>10 + 10</td><td>20</td><td>8 of 10</td></tr>
-  <tr><td>World 2, boss</td><td>30</td><td>3 innings of 10</td><td>24 of 30</td></tr>
-  <tr><td>Worlds 3 to 9, boss (draft)</td><td>15</td><td>15</td><td>12 of 15</td></tr>
-  <tr><td>World 10, levels 9 and 10</td><td>25 each</td><td>25</td><td>20 of 25</td></tr>
-  <tr><td><b>Whole game</b></td><td></td><td><b>2,445</b></td><td></td></tr></tbody></table></div>
-  <p>That total assumes he passes everything first time. Worlds 2 to 10 will be adjusted after World 1 is playtested. Extra practice is unlimited, and no question repeats within a round.</p>
+  <tr><td>Worlds 2 to 10, levels 1 to 8</td><td>5 + 10 + 10, with 10 more practice for harder skills</td><td>25 or 35</td><td>8 of 10</td></tr>
+  <tr><td>Worlds 2 to 9, level 9</td><td>10 + 10 + 10 + 10</td><td>40</td><td>8 of 10</td></tr>
+  <tr><td>World 2, boss</td><td>3 innings of 10</td><td>30</td><td>24 of 30</td></tr>
+  <tr><td>Worlds 3 to 9, boss</td><td>3 innings of 8</td><td>24</td><td>20 of 24</td></tr>
+  <tr><td>World 10, level 9</td><td>10 + 25</td><td>35</td><td>20 of 25</td></tr>
+  <tr><td>World 10, the final</td><td>1 innings of 25</td><td>25</td><td>20 of 25</td></tr>
+  <tr><td><b>Whole game</b></td><td></td><td><b>3,033</b></td><td></td></tr></tbody></table></div>
+  <p>That total assumes he passes everything first time. Sizes may change after he plays them. Extra practice is unlimited, and no question repeats within a round.</p>
 </section>
 
 <section id="level" class="wrap">
@@ -191,7 +192,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--lime);flex:none;marg
   <tr><td>4</td><td>Playtest with your brother</td><td>You have seen where he smiles, gets stuck and gets bored</td></tr>
   <tr><td>5</td><td>Worlds 2 and 3</td><td>Same number pad, new tricks</td></tr>
   <tr><td>6</td><td>Worlds 4 to 10, one at a time</td><td>Each world adds only the answer type it needs</td></tr></tbody></table></div>
-  <div class="grid"><div class="card"><h3>New ways to answer</h3><ul><li>World 4: multiple choice</li><li>World 5: fraction boxes and pictures</li><li>World 6: decimal point key</li><li>World 7: clock face</li><li>World 8: tappable shapes</li></ul></div>
+  <div class="grid"><div class="card"><h3>New ways to answer</h3><ul><li>Fractions: a / key</li><li>Decimals: a . key</li><li>Times: a : key</li><li>Units are shown beside the box, never typed</li><li>Clocks, shapes and pizzas are drawn in the question</li></ul></div>
   <div class="card"><h3>Things to protect</h3><ul><li>Brain Score, streak and history carry over.</li><li>New levels use new ids, so old stars cannot unlock them by accident.</li><li>Subtraction answers never go below zero.</li><li>Equal fractions such as 2/4 and 1/2 are both accepted, unless the question asks for simplest form.</li></ul></div></div>
 </section>
 
@@ -338,7 +339,7 @@ W.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'
 function open_(i){const w=W[i];document.querySelectorAll('#tabs button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.style.setProperty('--c',W[j].c)});
  const box=$('world');box.style.setProperty('--c',w.c);
  box.innerHTML=`<div class="whead"><div><h3>World ${i+1}: ${w.n}</h3><p>${w.s}</p><dl><div><dt>Gully in this world</dt><dd>Stage ${i+1}: ${w.g}</dd></div><div><dt>Boss</dt><dd>${w.b}</dd></div><div><dt>Clearing it opens</dt><dd>${i<9?'World '+(i+2)+' and Gully stage '+(i+2)+': '+W[i+1].g:'Daily Match, weekly mocks and seasons'}</dd></div></dl></div>${ball}</div>`+
- w.l.map((l,j)=>{const id=(i+1)+'-'+(j+1),big=i===9&&j>7;const goal=i===1?['25','25','35','35','35','25','35','35','40','30'][j]+' questions in '+(j===9?'3 innings. Goal: 24 correct':([2,3,4,6,7,8].includes(j)?4:3)+' rounds. Goal: 8 of 10'):i===0&&j===9?'45 questions in 3 innings. Goal: 36 correct':i===0&&j===8?'40 questions in 4 rounds. Goal: 8 of 10':i===0&&j>4?'35 questions in 4 rounds. Goal: 8 of 10':big?'25 questions. Goal: 20 correct':j===9?'15 questions. Goal: 12 correct':j===8?'20 questions in 2 rounds. Goal: 8 of 10':'25 questions in 3 rounds. Goal: 8 of 10';
+ w.l.map((l,j)=>{const id=(i+1)+'-'+(j+1),big=i===9&&j>7;const L=['','','5678','68','678','458','357','4678','3578','245678'][i].includes(j+1);const goal=i===1?['25','25','35','35','35','25','35','35','40','30'][j]+' questions in '+(j===9?'3 innings. Goal: 24 correct':([2,3,4,6,7,8].includes(j)?4:3)+' rounds. Goal: 8 of 10'):i===0&&j===9?'45 questions in 3 innings. Goal: 36 correct':i===0&&j===8?'40 questions in 4 rounds. Goal: 8 of 10':i===0&&j>4?'35 questions in 4 rounds. Goal: 8 of 10':big?(j===8?'35 questions in 2 rounds. Goal: 20 of 25':'25 questions in 1 innings. Goal: 20 correct'):j===9?'24 questions in 3 innings. Goal: 20 correct':j===8?'40 questions in 4 rounds. Goal: 8 of 10':L?'35 questions in 4 rounds. Goal: 8 of 10':'25 questions in 3 rounds. Goal: 8 of 10';
  return `<details><summary><span class="num">${j+1}</span><span class="t"><b>${l[0]}</b>${l[1]}</span><span class="q" id="s${id}">${show(l[2][1][0])}</span></summary><div class="body"><div><h4>Sample questions</h4><div class="ex">${l[2].map(e=>`<div><span>${show(e[0])}</span><span>${show(e[1])}</span></div>`).join('')}</div></div><div style="display:grid;gap:12px;align-content:start"><div><h4>${j>7?'Match tip':'The trick'}</h4><p>${show(l[3])}</p></div><div><h4>Common mistake to help with</h4><p>${show(l[4])}</p></div><div><h4>How he plays</h4><p>${goal}. Answers with: ${l[5].toLowerCase()}.</p></div></div><div class="full"><label class="l" for="n${id}">Your notes on Level ${id}</label><textarea id="n${id}" data-id="${id}"></textarea></div></div></details>`}).join('');
  box.querySelectorAll('textarea').forEach(t=>{const id=t.dataset.id,m=()=>t.closest('details').querySelector('.t').classList.toggle('noted',!!t.value.trim());t.value=st.notes[id]||'';m();t.oninput=()=>{st.notes[id]=t.value;save();m()}})}
 open_(0);

@@ -324,16 +324,17 @@ export function applyLevelRoundToProfile(prev, { level, kind, extra, results, be
   const opStats = {};
   const defeated = [];
   for (const r of results) {
-    if (!r.fact.op) continue; // place value questions have no operation
-    const stat = opStats[r.fact.op] ?? { total: 0, correct: 0, totalMs: 0 };
-    opStats[r.fact.op] = {
-      total: stat.total + 1,
-      correct: stat.correct + Number(r.correctFirstTry),
-      totalMs: stat.totalMs + r.responseMs,
-    };
+    if (r.fact.op) {
+      const stat = opStats[r.fact.op] ?? { total: 0, correct: 0, totalMs: 0 };
+      opStats[r.fact.op] = {
+        total: stat.total + 1,
+        correct: stat.correct + Number(r.correctFirstTry),
+        totalMs: stat.totalMs + r.responseMs,
+      };
+    } else if (!r.fact.v) continue; // place value questions have no operation
     if (r.hintOnly) continue; // right after a hint: not a first try, but not a miss either
-    const change = recordNemesisAttempt(levelFacts, { ...r.fact, correctFirstTry: r.correctFirstTry, responseMs: 0 }, nowIso);
-    levelFacts = change.nemesisFacts.map((f) => (f.skill ? f : { ...f, skill: r.skill }));
+    const change = recordNemesisAttempt(levelFacts, { ...r.fact, factKey: r.fact.v ? r.factKey : undefined, correctFirstTry: r.correctFirstTry, responseMs: 0 }, nowIso);
+    levelFacts = change.nemesisFacts.map((f) => (f.skill ? f : { ...r.fact, ...f, skill: r.skill }));
     if (change.status === 'defeated') defeated.push(change.defeatedFact);
   }
 

@@ -1,17 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Ball, BlockSet, Dots, NumberLine, Shift } from './MathVisual.jsx';
+import { TOPIC_PLAYS } from './TopicPlays.jsx';
+import { useDone } from './useDone.js';
 
 /** Hands-on lesson activities. Each calls onDone once it is finished. */
-
-function useDone(finished, onDone) {
-  const told = useRef(false);
-  useEffect(() => {
-    if (finished && !told.current) {
-      told.current = true;
-      onDone();
-    }
-  }, [finished, onDone]);
-}
 
 function CountPlay({ groups, onDone, onTap }) {
   const total = groups.reduce((a, b) => a + b, 0);
@@ -21,7 +13,9 @@ function CountPlay({ groups, onDone, onTap }) {
   return (
     <div className="mv-balls">
       {groups.map((n, g) => (
-        <div key={g} className="mv-balls__group">
+        <div key={g} className="mv-joined">
+        {g ? <b className="mv-sign">+</b> : null}
+        <div className="mv-balls__group">
           {Array.from({ length: n }, () => {
             index += 1;
             const id = index;
@@ -43,6 +37,7 @@ function CountPlay({ groups, onDone, onTap }) {
               </button>
             );
           })}
+        </div>
         </div>
       ))}
     </div>
@@ -299,6 +294,7 @@ function ShiftPlay({ n, by, onDone, onTap }) {
 const PLAYS = {
   count: CountPlay, fill: FillPlay, take: TakePlay, hop: HopPlay, build: BuildPlay, trade: TradePlay,
   rows: RowsPlay, double: DoublePlay, turn: TurnPlay, shift: ShiftPlay,
+  ...TOPIC_PLAYS,
 };
 
 export function ConceptPlay({ play, onDone, onTap }) {

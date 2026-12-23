@@ -8,21 +8,21 @@ export const WORLD_2_CONCEPTS = {
   11: {
     first: [
       { title: 'Equal groups', text: 'Every bag holds 5 balls. Tap to bring out 4 bags.', play: { type: 'rows', each: 5, groups: 4 }, done: '5, 10, 15, 20. So 4 bags of 5 make 20.' },
-      { title: 'A shorter way to write it', text: '4 × 5 means 4 groups of 5. Say it as "4 times 5".', visual: array(4, 5) },
+      { title: 'A shorter way to write it', text: '4 × 5 means 4 groups of 5. Say it as "4 times 5".', visual: array(4, 5, { eq: '4 × 5 = 20' }) },
       { title: 'Turn it around', text: 'Here are 3 rows of 5. Turn the tray. Does the number of balls change?', play: { type: 'turn', rows: 3, cols: 5 }, done: 'Still 15! So 3 × 5 and 5 × 3 are the same.' },
-      { title: 'Times 10 means full trays', text: '6 × 10 is 6 full trays. That makes 60.', visual: array(6, 10, { cut: 5 }) },
-      { title: 'Times 5 is half of that', text: 'Look at one side only. Half of 60 is 30. So 6 × 5 = 30.', visual: array(6, 10, { cut: 5, dim: 5 }) },
+      { title: 'Times 10 means full trays', text: '6 × 10 is 6 full trays. That makes 60.', visual: array(6, 10, { cut: 5, eq: '6 × 10 = 60' }) },
+      { title: 'Times 5 is half of that', text: 'Look at one side only. Half of 60 is 30. So 6 × 5 = 30.', visual: array(6, 10, { cut: 5, dim: 5, eq: '6 × 5 = 30' }) },
       { title: 'Your tricks', text: 'Three tables, three easy tricks.', visual: steps('Times 2: double it', 'Times 10: think of full trays', 'Times 5: do times 10, then take half') },
     ],
     again: [
       { title: 'Hop in fives', text: 'For 4 × 5, hop 4 times. Each hop is 5.', play: hop([0, 5, 10, 15, 20]), done: 'You landed on 20. So 4 × 5 = 20.' },
-      { title: 'Doubles are two rows', text: '2 × 7 is two rows of 7. That is 7 + 7 = 14.', visual: array(2, 7) },
+      { title: 'Doubles are two rows', text: '2 × 7 is two rows of 7. That is 7 + 7 = 14.', visual: array(2, 7, { eq: '2 × 7 = 14' }) },
     ],
   },
   12: {
     first: [
       { title: 'Double it', text: 'Start with one row of 6. For times 4, double it two times.', play: { type: 'double', cols: 6, times: 2 }, done: '6, 12, 24. So 6 × 4 = 24.' },
-      { title: 'See the two halves', text: '7 × 4 is 7 × 2 and 7 × 2 again. 14 and 14 make 28.', visual: array(7, 4, { cut: 2 }) },
+      { title: 'See the two halves', text: '7 × 4 is 7 × 2 and 7 × 2 again. 14 and 14 make 28.', visual: array(7, 4, { cut: 2, eq: '14 + 14 = 28' }) },
       { title: 'Now times 8', text: '8 is 2 × 2 × 2. So double three times.', play: { type: 'double', cols: 6, times: 3 }, done: '6, 12, 24, 48. So 6 × 8 = 48.' },
       { title: 'Your trick', text: 'You only need to know how to double.', visual: steps('Times 2: double', 'Times 4: double, double', 'Times 8: double, double, double') },
     ],
@@ -34,21 +34,21 @@ export const WORLD_2_CONCEPTS = {
   13: {
     first: [
       { title: 'Three stumps', text: 'Each wicket has 3 stumps. Tap to put up 5 wickets.', play: { type: 'rows', each: 3, groups: 5 }, done: '3, 6, 9, 12, 15. So 5 × 3 = 15.' },
-      { title: 'Double, then one more', text: 'For 8 × 3, double 8 to get 16. Then add one more 8. That is 24.', visual: array(8, 3, { cut: 2 }) },
-      { title: 'One over is 6 balls', text: 'Look at 7 overs. Each over is 3 balls and 3 balls.', visual: array(7, 6, { cut: 3 }) },
+      { title: 'Double, then one more', text: 'For 8 × 3, double 8 to get 16. Then add one more 8. That is 24.', visual: array(8, 3, { cut: 2, eq: '16 + 8 = 24' }) },
+      { title: 'One over is 6 balls', text: 'Look at 7 overs. Each over is 3 balls and 3 balls.', visual: array(7, 6, { cut: 3, eq: '21 + 21 = 42' }) },
       { title: 'So times 6 is double times 3', text: '7 × 3 = 21. Double 21 is 42. So 7 × 6 = 42.', play: hop([0, 21, 42]), done: '21 and 21 make 42.' },
       { title: 'Your tricks', text: 'Use one table to find the other.', visual: steps('Times 3: double, then add one more', 'Times 6: do times 3, then double it') },
     ],
     again: [
       { title: 'Start from times 5', text: '8 × 5 is easy. It is 40. Times 6 is one more 8.', play: hop([40, 48]), done: '40 + 8 = 48. So 8 × 6 = 48.' },
-      { title: 'See it', text: 'Five in each row, and one more in each row.', visual: array(8, 6, { cut: 5 }) },
+      { title: 'See it', text: 'Five in each row, and one more in each row.', visual: array(8, 6, { cut: 5, eq: '40 + 8 = 48' }) },
     ],
   },
   14: {
     first: [
-      { title: 'Times 9 is nearly times 10', text: 'These are 7 rows of 10. One ball is crossed out in each row.', visual: array(7, 10, { crossed: 1 }) },
+      { title: 'Times 9 is nearly times 10', text: 'These are 7 rows of 10. One ball is crossed out in each row.', visual: array(7, 10, { crossed: 1, eq: '70 − 7 = 63' }) },
       { title: 'Take one group away', text: '7 × 10 = 70. Now take away one 7.', play: hop([70, 63], '−'), done: '70 − 7 = 63. So 7 × 9 = 63.' },
-      { title: 'Times 7: split it', text: '7 is 5 and 2. For 6 × 7, do 6 × 5 and 6 × 2.', visual: array(6, 7, { cut: 5 }) },
+      { title: 'Times 7: split it', text: '7 is 5 and 2. For 6 × 7, do 6 × 5 and 6 × 2.', visual: array(6, 7, { cut: 5, eq: '30 + 12 = 42' }) },
       { title: 'Join the parts', text: '6 × 5 = 30. Now add 6 × 2.', play: hop([30, 42]), done: '30 + 12 = 42. So 6 × 7 = 42.' },
       { title: 'Good news!', text: 'You know nearly all of times 7 already, because 7 × 4 is the same as 4 × 7. Only this one is new.', visual: { type: 'big', value: '49', label: 'is 7 × 7' } },
       { title: 'Your tricks', text: 'Use the easy tables to find these.', visual: steps('Times 9: do times 10, take one group away', 'Times 7: do times 5 and times 2, then join') },
@@ -60,9 +60,9 @@ export const WORLD_2_CONCEPTS = {
   },
   15: {
     first: [
-      { title: 'A team has 11 players', text: '4 teams have 4 × 10 players, and 4 captains more.', visual: array(4, 11, { cut: 10 }) },
+      { title: 'A team has 11 players', text: '4 teams have 4 × 10 players, and 4 captains more.', visual: array(4, 11, { cut: 10, eq: '40 + 4 = 44' }) },
       { title: 'Times 11', text: '4 × 10 = 40. Add one more 4.', play: hop([40, 44]), done: '40 + 4 = 44. So 4 × 11 = 44.' },
-      { title: 'Times 12', text: '12 is 10 and 2. For 6 × 12, do 6 × 10 and 6 × 2.', visual: array(6, 12, { cut: 10 }) },
+      { title: 'Times 12', text: '12 is 10 and 2. For 6 × 12, do 6 × 10 and 6 × 2.', visual: array(6, 12, { cut: 10, eq: '60 + 12 = 72' }) },
       { title: 'Join the parts', text: '6 × 10 = 60. Now add 6 × 2.', play: hop([60, 72]), done: '60 + 12 = 72. So 6 × 12 = 72.' },
       { title: 'Your tricks', text: 'Always start with times 10.', visual: steps('Times 11: do times 10, add one more', 'Times 12: do times 10, add times 2') },
     ],

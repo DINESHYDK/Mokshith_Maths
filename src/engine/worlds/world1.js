@@ -205,7 +205,7 @@ function arithmeticHelp(skill, op, a, b) {
     const counted = Array.from({ length: small }, (_, i) => big + i + 1).join(', ');
     return {
       nudge: a === b ? `Both numbers are ${a}. Start at ${a} and count on ${b} more.` : `Start from the bigger number, ${big}. Now count on ${small} more.`,
-      picture: { type: 'balls', groups: [a, b] },
+      picture: { type: 'balls', groups: [a, b], sign: '+' },
       working: `Say ${big}. Then count on: ${counted}. So ${a} + ${b} = ${answer}.`,
       explain: `Put out ${coins(a)}, then ${b} more. Start at ${big} and count the other coins out loud.`,
     };
@@ -260,7 +260,7 @@ function arithmeticHelp(skill, op, a, b) {
     const onesSum = (a % 10) + (b % 10);
     return {
       nudge: 'Add the tens. Then add the ones. Then join them.',
-      picture: { type: 'blocks', numbers: [a, b] },
+      picture: { type: 'blocks', numbers: [a, b], sign: '+' },
       working: `Tens: ${a - (a % 10)} + ${b - (b % 10)} = ${tens}. Ones: ${a % 10} + ${b % 10} = ${onesSum}. ${tens} + ${onesSum} = ${answer}.`,
       explain: `Make ${a} and ${b} with ₹10 notes and ₹1 coins. Put them together.${onesSum > 9 ? ' Swap ten ₹1 coins for a ₹10 note.' : ''} Ask how much there is.`,
     };

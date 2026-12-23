@@ -163,3 +163,20 @@ Originals are in `art/captain-carry/`. `scripts/cut_gully.py` cuts them too, and
 He has no picture yet (task C-13). Until then `src/components/ui/Rival.jsx` shows a lavender badge with a × sign. He is big, strong and gentle, and he loves showing off his tables. Like Captain Carry he is never scary or mean.
 
 After his match Gully becomes a Toddler (stage 3). Her stage 3 pictures wait for the bat fix in C-11, so the app shows the Baby pictures until then.
+
+## The bosses of Worlds 3 to 10
+
+Names, first words and winning lines live in `themes.js`. None has a picture yet, so `Rival.jsx` shows a badge in the world colour. All of them are funny and a little too sure of themselves, never scary or mean.
+
+| World | Boss | Badge now | Who they are | Picture task |
+| --- | --- | --- | --- | --- |
+| 3 | The Splitter | ÷ | Never wants to share, and always miscounts what is left over. | C-15 |
+| 4 | The Prime Phantom | a ghost | Hides numbers and loves riddles. Spooky for fun, never frightening. | C-16 |
+| 5 | The Slice Spinner | a sliced circle | Spins the ball and always claims the biggest slice. | C-17 |
+| 6 | Dotty Decimal | a dot in a ring | Tiny, quick and giggly. Moves the decimal point when nobody looks. | C-18 |
+| 7 | The Tick-Tock Tweaker | an alarm clock | Changes every clock in the market, and is always late. | C-19 |
+| 8 | Angle Ace | a triangle | Vain about their perfect corners. Turns to show each side. | C-20 |
+| 9 | The Moneybag Marauder | coins | Hugs a bag of coins and cannot work out the change. | C-21 |
+| 10 | The Grand Googly | a tornado | The last boss: grand, dramatic and a big fan of Gully. | C-22 |
+
+Gully's stages 3 to 10 also wait for pictures (C-09 to C-11). The app shows the newest stage it has.
