@@ -104,3 +104,9 @@
 - Table Wall (12 x 12) lights up as he gets facts right. Missed facts return in net practice after 1, 3 and 7 days.
 - The engine now handles many worlds through `levels.js`. World 1 plays as before, and Gully shows her grown-up stage inside rounds.
 - Waiting for art: the Times Titan (a × badge stands in), Toddler Gully (Baby pictures stand in) and the nets scene. Not checked on a real phone.
+
+## Playtest mode for developers
+- `npm run dev`, then `/?playtest=1`: the map opens with every built level and boss open but unplayed. Worlds 3 to 10 stay closed.
+- It uses the real screens and rules with its own saved profile. The Test button on the map resets it or replays onboarding.
+- Gully starts each boss at that world's stage, so her growth shows correctly even when bosses are played out of order.
+- Production builds contain none of it.

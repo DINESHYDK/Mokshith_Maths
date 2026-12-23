@@ -17,8 +17,12 @@ export function starsFor(correct, total) {
   return correct / total >= 0.9 ? 2 : 1;
 }
 
+/** Opens every built level without marking any as played. Only playtest profiles have this. */
+export const UNLOCK_ALL = { unlockAll: true };
+
 export function getWorldLevelStatus(level, worldProgress) {
   if (getRecord(worldProgress, level.id).stars > 0) return 'completed';
+  if (worldProgress?.unlockAll) return 'current';
   if (level.num === 1) return isWorldOpen(worldProgress, level.world) ? 'current' : 'locked';
   const prev = levelsOf(level.world)[level.num - 2];
   return getRecord(worldProgress, prev.id).stars > 0 ? 'current' : 'locked';
@@ -35,13 +39,20 @@ export function isWorldCleared(worldProgress, world) {
 }
 
 export const isWorldOpen = (worldProgress, world) =>
-  levelsOf(world).length > 0 && (world === 1 || isWorldCleared(worldProgress, world - 1));
+  levelsOf(world).length > 0 && (world === 1 || Boolean(worldProgress?.unlockAll) || isWorldCleared(worldProgress, world - 1));
 
-/** The newest world he has opened. The map starts here. */
-export const getCurrentWorld = (worldProgress) => WORLDS.filter((w) => isWorldOpen(worldProgress, w.num)).at(-1).num;
+/** The map starts at the first open world he has not cleared, or the newest one if he cleared them all. */
+export function getCurrentWorld(worldProgress) {
+  const open = WORLDS.filter((w) => isWorldOpen(worldProgress, w.num));
+  return (open.find((w) => !isWorldCleared(worldProgress, w.num)) ?? open.at(-1)).num;
+}
 
 /** Gully's growth stage: she grows when a world's boss is beaten. */
-export const getGullyStage = (worldProgress) => 1 + WORLDS.filter((w) => isWorldCleared(worldProgress, w.num)).length;
+export const getGullyStage = (worldProgress) => 1 + (WORLDS.findLast((w) => isWorldCleared(worldProgress, w.num))?.num ?? 0);
+
+/** Her stage inside one world. Until its boss is beaten she is at that world's stage. */
+export const getStageInWorld = (worldProgress, world) =>
+  isWorldCleared(worldProgress, world) ? getGullyStage(worldProgress) : world;
 
 /** Rounds still to play. A cleared level goes straight back to its goal match. */
 export function getQueue(level, record) {

@@ -4,7 +4,9 @@
  * to Supabase/Firebase later without changing gameplay or engine code.
  */
 
+import { PLAYTEST } from '../playtest/playtest.js';
 import {
+  UNLOCK_ALL,
   calibrateFromPlacement,
   createDefaultPlayerProfile,
   createSessionLog,
@@ -17,7 +19,16 @@ import {
   updateSkillRating,
 } from '../engine/index.js';
 
-const STORAGE_KEY = 'mathspark.profile.v1';
+const STORAGE_KEY = PLAYTEST ? 'mathspark.playtest.v1' : 'mathspark.profile.v1';
+
+/** Like a player who has just finished the welcome screens, with every built level open. */
+export const createPlaytestProfile = () => ({
+  ...createDefaultPlayerProfile(),
+  onboardingCompleted: true,
+  worldProgress: { ...UNLOCK_ALL },
+});
+
+const createStartingProfile = () => (PLAYTEST ? createPlaytestProfile() : createDefaultPlayerProfile());
 const MAX_RECENT_SESSIONS = 30;
 const MAX_MOOD_HISTORY = 30;
 
@@ -34,7 +45,7 @@ export function loadPlayerProfile() {
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultPlayerProfile();
+    if (!raw) return createStartingProfile();
     const parsed = JSON.parse(raw);
     const defaults = createDefaultPlayerProfile();
     return {
@@ -75,7 +86,7 @@ export function loadPlayerProfile() {
       moodHistory: Array.isArray(parsed.moodHistory) ? parsed.moodHistory : [],
     };
   } catch {
-    return createDefaultPlayerProfile();
+    return createStartingProfile();
   }
 }
 
@@ -90,7 +101,7 @@ export function savePlayerProfile(profile) {
 }
 
 export function resetPlayerProfile() {
-  const fresh = createDefaultPlayerProfile();
+  const fresh = createStartingProfile();
   return savePlayerProfile(fresh);
 }
 

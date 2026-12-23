@@ -4,9 +4,9 @@ import {
   WORLDS,
   bossMatch,
   countWall,
-  getGullyStage,
   getQueue,
   getRecord,
+  getStageInWorld,
   getWorldLevelStatus,
   getWorldStars,
   isWorldCleared,
@@ -88,15 +88,16 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onOpenWall,
             <path {...roadLine} stroke="#FFF7DF" strokeOpacity="0.5" strokeWidth="3" strokeDasharray="9 12" />
           </svg>
           {levels.map((lvl, i) => {
-            const status = statusOf(lvl);
+            const here = lvl.id === current?.id;
+            const status = statusOf(lvl) === 'current' && !here ? 'open' : statusOf(lvl);
             const record = getRecord(progress, lvl.id);
             const boss = lvl.kind === 'boss';
             return (
               <div key={lvl.id} className="stop" style={{ left: `${lvl.xPct}%`, top: yOf(i) }}>
-                {status === 'current' ? (
+                {here ? (
                   <span className={`stop__gully ${lvl.xPct > 55 ? 'is-left' : 'is-right'}`} aria-hidden="true">
                     {profile.totalSolved ? null : <span className="stop__hey">Tap Play!</span>}
-                    <Mascot size={66} stage={getGullyStage(progress)} interactive={false} />
+                    <Mascot size={66} stage={getStageInWorld(progress, world.num)} interactive={false} />
                   </span>
                 ) : null}
                 <button

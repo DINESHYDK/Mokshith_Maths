@@ -17,6 +17,8 @@ npx vitest run src/engine/engine.test.js     # one file
 npx vitest run -t "part of the test name"    # tests matching a name
 ```
 
+**Playtest mode**: with `npm run dev`, open `/?playtest=1`. Every built level is open and unplayed, on a separate profile (`mathspark.playtest.v1`), and the map has a Test button to reset it or replay onboarding. `src/playtest/` holds it; production builds leave it out. New worlds join it on their own once `levelsOf` knows them.
+
 There is no linter or type checker configured. Tests run in the `node` environment and cover only the engine and profile store; UI changes need checking in a browser at a mobile viewport.
 
 ## Architecture

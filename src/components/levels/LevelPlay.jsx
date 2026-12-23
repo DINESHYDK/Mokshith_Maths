@@ -5,10 +5,10 @@ import {
   generateRound,
   bossMatch,
   getBossRun,
-  getGullyStage,
   getPaceBySkill,
   getQueue,
   getRecord,
+  getStageInWorld,
   inningsTimeMs,
   isWorldOpen,
   levelsOf,
@@ -30,7 +30,7 @@ import './Levels.css';
 export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onToggleSound, onRoundDone, onExit, onOpenLevel }) {
   const record = getRecord(profile.worldProgress, level.id);
   const lessons = CONCEPTS[skillOf(level)];
-  const [stage] = useState(() => getGullyStage(profile.worldProgress)); // she only grows on the result screen
+  const [stage] = useState(() => getStageInWorld(profile.worldProgress, level.world)); // she only grows on the result screen
 
   const startRound = (kind, extra) => {
     const current = getRecord(profile.worldProgress, level.id);

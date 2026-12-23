@@ -1,0 +1,32 @@
+.playtest-btn {
+  position: absolute;
+  z-index: 6;
+  top: calc(74px + var(--safe-top));
+  right: 16px;
+  min-height: 48px;
+  padding: 6px 16px 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 2px dashed var(--accent-peach);
+  background: var(--surface-card);
+  color: var(--accent-peach);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 1rem var(--font-display);
+}
+
+.playtest-card {
+  width: min(340px, calc(100vw - 32px));
+  margin: auto;
+  padding: 20px;
+  border: 2px solid var(--border-sticker);
+  border-radius: 24px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.playtest-card[open] { display: grid; gap: 12px; }
+.playtest-card::backdrop { background: rgba(11, 14, 28, 0.75); }
+.playtest-card h2, .playtest-card p { margin: 0; }
+.playtest-card p { color: var(--text-secondary); line-height: 1.4; }
+.playtest-card .tactile-btn { min-height: 48px; }

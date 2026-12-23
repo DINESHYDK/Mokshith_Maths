@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import {
   applyLevelRoundToProfile,
   applyOnboardingToProfile,
@@ -8,7 +8,8 @@ import {
   resetPlayerProfile,
   savePlayerProfile,
 } from './storage/profileStore.js';
-import { getCurrentWorld } from './engine/index.js';
+import { PLAYTEST } from './playtest/playtest.js';
+import { createDefaultPlayerProfile, getCurrentWorld } from './engine/index.js';
 import { getGameModeById } from './modes/index.js';
 import { PlacementMode } from './modes/PlacementMode.jsx';
 import { WelcomeFlow } from './components/onboarding/WelcomeFlow.jsx';
@@ -18,6 +19,9 @@ import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { CoachView } from './components/coach/CoachView.jsx';
 import { useNav } from './utils/useNav.js';
+
+// Left out of production builds, see src/playtest/playtest.js
+const PlaytestPanel = import.meta.env.DEV && PLAYTEST ? lazy(() => import('./playtest/PlaytestPanel.jsx')) : null;
 
 export default function App() {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
@@ -108,6 +112,12 @@ export default function App() {
     home();
   };
 
+  /** Playtest only. Not saved until he finishes, so a reload goes back to the test map. */
+  const handleReplayOnboarding = () => {
+    setProfile((prev) => ({ ...prev, onboardingCompleted: false, player: createDefaultPlayerProfile().player }));
+    setShieldBanner(false);
+  };
+
   // New player, or a grown-up editing his answers from Coach View
   if (!profile.onboardingCompleted || activeView === 'onboarding') {
     return (
@@ -195,6 +205,12 @@ export default function App() {
   }
 
   return (
+    <>
+    {PlaytestPanel && nav.tab === 'map' ? (
+      <Suspense fallback={null}>
+        <PlaytestPanel onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
+      </Suspense>
+    ) : null}
     <Home
       profile={profile}
       tab={nav.tab}
@@ -210,5 +226,6 @@ export default function App() {
       onLaunchMode={launchMode}
       onOpenCoach={() => open({ view: 'coach' })}
     />
+    </>
   );
 }
