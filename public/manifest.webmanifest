@@ -1,18 +1,19 @@
 {
-  "name": "MokshithSpark — Mokshith's Brain Arcade",
+  "id": "/",
+  "name": "MokshithSpark",
   "short_name": "MokshithSpark",
-  "description": "Mokshith's kid-friendly mobile-first mental math speed arcade.",
+  "description": "A cricket maths game with 100 levels.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#161926",
-  "theme_color": "#B8F26A",
+  "theme_color": "#161926",
+  "categories": ["education", "games"],
   "icons": [
-    {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

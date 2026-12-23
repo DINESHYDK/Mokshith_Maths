@@ -10,7 +10,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { OPERATIONS, getTopNemesisFacts } from '../../engine/index.js';
+import { OPERATIONS, classLabel, getTopNemesisFacts } from '../../engine/index.js';
 import { BentoCard } from '../ui/BentoCard.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { MathText } from '../ui/MathText.jsx';
@@ -155,7 +155,7 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
         <section className="coach-hero">
           <h1 className="coach-hero__title">{playerName}&apos;s Progress</h1>
           <p className="coach-hero__sub">
-            Class {player.classLevel || 5}
+            Class {classLabel(player.classLevel || 5)}
             {player.school ? ` • ${player.school}` : ''} • Daily goal:{' '}
             {player.dailyMinutes || 5} min ({player.dailyGoalQuestions || 20}Q) — private check-in, never shown as a school test.
           </p>

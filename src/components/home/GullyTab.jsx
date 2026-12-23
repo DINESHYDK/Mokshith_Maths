@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
+import { InstallCard } from './InstallCard.jsx';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
 
 const STAGE_NAMES = [
@@ -51,6 +52,8 @@ export function GullyTab({ profile, onOpenCoach }) {
           </li>
         ))}
       </ol>
+
+      <InstallCard />
 
       <button type="button" className="coach-btn" onClick={onOpenCoach}>
         For grown-ups: Coach View

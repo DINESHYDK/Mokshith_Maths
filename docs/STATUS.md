@@ -123,3 +123,9 @@
 - Lesson text and picture stay together in the middle of the card, and both grow on taller phones.
 - `pictures.test.js` fails if a picture with several parts has no labels or signs, or if a hint gives away the answer.
 - Comparing three fractions never needs a shared bottom above 30.
+
+## Installable app (PWA) and new dials
+- The game can be installed from the Gully tab and works fully offline, fonts included. It needs an https address first, and none is chosen yet.
+- `vite.config.js` writes `dist/sw.js` from `src/pwa/sw.template.js`. An update waits until the app is closed, so it never cuts off a round.
+- The class dial goes from 3 to 8, then 8+ (saved as 9). Daily time is 5, 10, 15 or 20 minutes. An older saved time moves up to the next choice.
+- The app icon is a stand-in: two crossed bats that make a times sign. Checked in Chromium only, not on a real phone.

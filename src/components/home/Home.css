@@ -377,6 +377,14 @@
 .gully-shelf .is-me { border-color: var(--accent-lime); color: var(--text-primary); }
 .gully-shelf .is-dark img { filter: brightness(0) invert(0.36) sepia(0.3) hue-rotate(190deg); }
 
+.install-card { border-radius: 22px; background: var(--accent-lime); color: var(--accent-lime-ink); overflow: hidden; flex: none; }
+.install-card button { width: 100%; min-height: 64px; padding: 10px 18px; border: 0; background: none; color: inherit; display: flex; align-items: center; gap: 14px; text-align: left; }
+.install-card span { flex: 1; font-weight: 700; font-size: 0.95rem; }
+.install-card b { display: block; font: 600 1.1rem var(--font-display); }
+.install-card .is-open { transform: rotate(180deg); }
+.install-card ol, .install-card p { margin: 0; padding: 0 18px 14px 40px; font-weight: 700; line-height: 1.6; }
+.install-card p { padding-left: 18px; }
+
 .coach-btn {
   min-height: 64px;
   padding: 10px 18px;

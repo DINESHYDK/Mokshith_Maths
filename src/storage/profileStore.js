@@ -6,6 +6,7 @@
 
 import { PLAYTEST } from '../playtest/playtest.js';
 import {
+  DAILY_QUESTIONS,
   UNLOCK_ALL,
   calibrateFromPlacement,
   createDefaultPlayerProfile,
@@ -257,9 +258,8 @@ export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) 
   const tough = playerAnswers.toughSpot ?? was.toughSpot ?? 'none';
 
   const dailyMinutes = Number(playerAnswers.dailyMinutes) || 5;
-  const DAILY_GOAL_MAP = { 2: 10, 5: 20, 8: 25, 10: 30, 15: 40 };
   const dailyGoalQuestions =
-    DAILY_GOAL_MAP[dailyMinutes] ?? Math.max(10, Math.round(dailyMinutes * 3));
+    DAILY_QUESTIONS[dailyMinutes] ?? Math.max(10, Math.round(dailyMinutes * 3));
 
   const nextSkills = { ...prev.skillRatings };
   if (!prev.placementCompleted) {

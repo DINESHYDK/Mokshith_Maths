@@ -3,6 +3,13 @@
  * Pure module — zero UI or browser dependencies.
  */
 
+/** Classes above 8 share one choice on the class dial. */
+export const OLDER_CLASS = 9;
+export const classLabel = (level) => (level >= OLDER_CLASS ? '8+' : String(level));
+
+/** Questions a day for each daily time on the dial. */
+export const DAILY_QUESTIONS = { 5: 20, 10: 30, 15: 40, 20: 50 };
+
 export const OPERATIONS = ['add', 'sub', 'mul'];
 
 export const OPERATION_SYMBOLS = {

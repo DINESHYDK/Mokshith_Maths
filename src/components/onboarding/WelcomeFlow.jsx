@@ -11,6 +11,7 @@ import night from '../../assets/scenes/lane-night.webp';
 import dawn from '../../assets/scenes/lane-dawn.webp';
 import morning from '../../assets/scenes/lane-morning.webp';
 import stadium from '../../assets/scenes/stadium-dream.webp';
+import { DAILY_QUESTIONS, OLDER_CLASS, classLabel } from '../../engine/index.js';
 import { playCorrectChime, playKeyPop } from '../../utils/sound.js';
 import { ThumbNumpad } from '../gameplay/ThumbNumpad.jsx';
 import { GullyFace } from '../ui/Mascot.jsx';
@@ -37,9 +38,10 @@ const WAKE = [
   { pose: 'drowsy', say: "Okay, okay! I'm waking up!", title: 'Almost there!', text: 'One more tap!' },
 ];
 
-const CLASSES = [3, 4, 5, 6, 7];
-const MINUTES = [2, 5, 8, 10, 15];
-const QUESTIONS = { 2: 10, 5: 20, 8: 25, 10: 30, 15: 40 };
+const CLASSES = [3, 4, 5, 6, 7, 8, OLDER_CLASS];
+const MINUTES = [5, 10, 15, 20];
+/** Players from before may have a time that is no longer on the dial. */
+const nearestMinutes = (n) => MINUTES.find((m) => m >= n) ?? 20;
 
 const AWAKE_MS = 1700; // Gully lights up the lane before she asks his name
 
@@ -61,7 +63,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
 
   const [name, setName] = useState(editing ? shownName : '');
   const [classLevel, setClassLevel] = useState(CLASSES.includes(player?.classLevel) ? player.classLevel : 5);
-  const [minutes, setMinutes] = useState(MINUTES.includes(player?.dailyMinutes) ? player.dailyMinutes : 5);
+  const [minutes, setMinutes] = useState(nearestMinutes(player?.dailyMinutes ?? 5));
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
   const [jump, setJump] = useState(0);
@@ -240,8 +242,8 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     say = `Which class are you in, ${who || 'friend'}?`;
     sheet = (
       <>
-        <GamifiedDial options={CLASSES} value={classLevel} onChange={(v) => { playKeyPop(soundEnabled); setClassLevel(v); }} label="Class" valueLabel={String(classLevel)} subLabel="class" accent="lime" />
-        <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>Class {classLevel}</TactileButton>
+        <GamifiedDial options={CLASSES} value={classLevel} onChange={(v) => { playKeyPop(soundEnabled); setClassLevel(v); }} label="Class" valueLabel={classLabel(classLevel)} subLabel="class" accent="lime" />
+        <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>Class {classLabel(classLevel)}</TactileButton>
       </>
     );
   } else if (page === 'time') {
@@ -249,7 +251,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     sheet = (
       <>
         <GamifiedDial options={MINUTES} value={minutes} onChange={(v) => { playKeyPop(soundEnabled); setMinutes(v); }} label="Minutes each day" valueLabel={String(minutes)} subLabel="minutes" accent="peach" />
-        <p>About {QUESTIONS[minutes]} questions a day</p>
+        <p>About {DAILY_QUESTIONS[minutes]} questions a day</p>
         <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>{editing ? 'Save' : `${minutes} minutes. Deal!`}</TactileButton>
       </>
     );

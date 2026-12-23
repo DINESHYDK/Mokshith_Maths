@@ -103,6 +103,8 @@ describe('Cloud-ready profile store updaters', () => {
     const edited = applyOnboardingToProfile(onboarded, { classLevel: 6, dailyMinutes: 10 });
     expect(edited.player).toMatchObject({ ...onboarded.player, classLevel: 6, dailyMinutes: 10, dailyGoalQuestions: 30 });
     expect(onboarded.player.dailyGoalQuestions).toBe(30);
+    const older = applyOnboardingToProfile(onboarded, { classLevel: 9, dailyMinutes: 20 });
+    expect(older.player).toMatchObject({ classLevel: 9, dailyGoalQuestions: 50 });
     expect(onboarded.player.sparkyVisor).toBe('sky');
     expect(onboarded.brainScore).toBe(410);
 

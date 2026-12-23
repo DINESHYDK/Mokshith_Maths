@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="28" fill="#161926" />
-  <rect x="14" y="14" width="100" height="100" rx="24" fill="#B8F26A" stroke="#182606" stroke-width="5" />
-  <!-- Geometric Knight Head -->
-  <rect x="34" y="42" width="60" height="52" rx="14" fill="#D8B4FE" stroke="#271042" stroke-width="5" />
-  <!-- Crest -->
-  <polygon points="52,42 64,22 76,42" fill="#202538" stroke="#271042" stroke-width="4" stroke-linejoin="round" />
-  <!-- Visor -->
-  <rect x="44" y="58" width="40" height="16" rx="6" fill="#202538" />
-  <circle cx="55" cy="66" r="4" fill="#B8F26A" />
-  <circle cx="73" cy="66" r="4" fill="#B8F26A" />
-  <!-- Cheeky smile -->
-  <path d="M56 83C60 87 68 87 72 83" stroke="#271042" stroke-width="4" stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Stand-in icon: two cricket bats crossed into a times sign. Everything stays inside the maskable safe circle. -->
+  <rect width="128" height="128" fill="#B8F26A" />
+  <g stroke="#182606" stroke-width="3.5" stroke-linejoin="round">
+    <g transform="rotate(45 64 64)">
+      <rect x="60" y="18" width="8" height="30" rx="3" fill="#7DD3FC" />
+      <path d="M56 45h16l3 5v54a6 6 0 0 1-6 6H59a6 6 0 0 1-6-6V50z" fill="#FFF3C4" />
+    </g>
+    <g transform="rotate(-45 64 64)">
+      <rect x="60" y="18" width="8" height="30" rx="3" fill="#7DD3FC" />
+      <path d="M56 45h16l3 5v54a6 6 0 0 1-6 6H59a6 6 0 0 1-6-6V50z" fill="#FFF3C4" />
+    </g>
+  </g>
 </svg>

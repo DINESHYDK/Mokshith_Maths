@@ -2,7 +2,7 @@
 
 **You are a helper on this project. Claude is the lead.** You make pictures, do research and test the game. You do not write app code.
 
-Read these first: this whole file, `AGENTS.md` section 6, and `docs/CHARACTER.md` sections 1 to 5. Then do every task marked `READY`, top to bottom.
+Read these first: this whole file, `AGENTS.md` section 6, and `docs/CHARACTER.md` sections 1 to 5. Then do every task marked `READY`, in the **run order** below the task list.
 
 If you are the ChatGPT website and cannot see the project folder, ask the user for the reference image named in the task, make the image, and tell them the file name to save it under. Skip tasks that need the game.
 
@@ -35,15 +35,17 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-07 | Play World 1 from Level 6 | DONE |
 | C-08 | Times tables research | DONE |
 | **Batch 4: growing up** | | |
-| C-11 | Give Gully a real cricket bat (4 pictures). **Do this first** | READY |
+| C-11 | Give Gully a real cricket bat (4 pictures) | READY |
 | C-09 | Gully stages 3, 4 and 5 | DONE, apart from the bats in C-11 |
-| C-10 | Gully stages 6 to 10 | READY, after C-11 |
+| C-10 | Gully stages 6 to 10 | READY |
 | **Batch 5: World 2, Table Nets** | | |
-| C-13 | The Times Titan, 3 design ideas for the World 2 boss | READY, **right after C-11** |
-| C-14 | Practice nets background | READY, after C-13 |
-| C-12 | Captain Carry, 3 more poses | READY, after C-10 |
+| C-13 | The Times Titan, 3 design ideas for the World 2 boss | READY |
+| C-14 | Practice nets background | READY |
+| C-12 | Captain Carry, 3 more poses | READY |
 | **Batch 6** | **Bosses of Worlds 3 to 10** | |
-| C-15 to C-22 | One picture for each boss, 8 in all | READY, after C-12 |
+| C-15 to C-22 | One picture for each boss, 8 in all | READY |
+
+**Run order:** C-11, C-13, C-10, C-15 to C-22, C-12, C-14. That is 24 pictures. The user has asked for all of them, so do not stop for approval in between. If image limits run out, write the reports for what is finished and say which task is next. Skip any picture that is already done and passes its checks.
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
 
@@ -314,7 +316,7 @@ Stage: little kid. Smooth tennis-ball felt with no fluff or tuft. A blue headban
 Stage: street rookie. Smooth felt. A blue cap worn backwards and blue wristbands floating just below her gloves. Blue and white sneakers. She stands in a relaxed, ready pose with the bat resting on the ground beside her under one glove. The other glove is on her side. Excited grin.
 ```
 
-After these three, make `art/gully/drafts/lineup.png`: stages 1 to 5 side by side, using the real pictures, not a new drawing. **Then stop. The user must approve them before C-10.**
+After these three, make `art/gully/drafts/lineup.png`: stages 1 to 5 side by side, using the real pictures, not a new drawing.
 
 In the report, answer: does she look a little older at every step? Is stage 3 clearly older than stage 2?
 
@@ -409,7 +411,7 @@ Square 1:1 image, one character only, nothing cut off, empty space on all sides.
 
 # Batch 5: World 2, Table Nets
 
-World 2 is built and he can play it now, so these come before C-10.
+World 2 is built and he can play it now.
 
 ## C-13: The Times Titan, the World 2 boss
 
@@ -460,7 +462,7 @@ No people, animals, characters, balls, bats, text, signs, letters, logos, flags 
 
 # Batch 6: the bosses of Worlds 3 to 10
 
-These worlds are built and already playable with badge stand-ins, so nothing is blocked. **Do every earlier task first.**
+These worlds are built and already playable with badge stand-ins, so nothing is blocked.
 
 Make **one** picture for each boss, not three ideas. Attach `art/captain-carry/idle.png` for style only. Save each as `art/gully/drafts/bosses/world-03.png` to `world-10.png`, matching the world number. Write one report for all of them, `C-15.md`.
 

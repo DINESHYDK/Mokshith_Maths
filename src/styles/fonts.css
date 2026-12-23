@@ -1,0 +1,5 @@
+/* Kept inside the app so the text looks right offline. The latin-ext files hold the ₹ sign. */
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; font-display: swap; src: url('@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; font-display: swap; src: url('@fontsource-variable/fredoka/files/fredoka-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; font-display: swap; src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; font-display: swap; src: url('@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }

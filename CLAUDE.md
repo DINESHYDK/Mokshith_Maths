@@ -35,6 +35,8 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Skill numbers never repeat**: World 1 uses 1-10, World 2 uses 11-20, and so on to 100 (`skillOf(level)`). World 10's mix levels borrow questions that keep their own skill number. Facts, lessons and pace are keyed by skill, so use `skillOf`, not `level.num`.
 
+- **Offline app**: `src/pwa/install.js` handles installing and registers the service worker, in production builds only. The build writes `dist/sw.js` from `src/pwa/sw.template.js` with every built file listed. Never load anything from another site; it would fail offline. Test with `npm run build && npm run preview`.
+
 ### Changes that span files
 
 - **New or changed topic (Worlds 3-10)**: edit only its entry in `topics/worldN.js`. A type's `ask` returns the question, the answer, three wrong choices and `[nudge, picture, working]`. `topics.test.js` checks every type, so run it.
