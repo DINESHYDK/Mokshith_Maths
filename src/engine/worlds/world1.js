@@ -195,6 +195,8 @@ const line = (stops, sign, hideLast) => ({
   hideLast,
 });
 
+const coins = (n) => `${n} ${n === 1 ? 'coin' : 'coins'}`;
+
 /** Nudge (never gives the answer), picture, full working, and a note for a parent or brother. */
 function arithmeticHelp(skill, op, a, b) {
   const answer = compute(op, a, b);
@@ -208,7 +210,7 @@ function arithmeticHelp(skill, op, a, b) {
       nudge: a === b ? `Both numbers are ${a}. Start at ${a} and count on ${b} more.` : `Start from the bigger number, ${big}. Now count on ${small} more.`,
       picture: { type: 'balls', groups: [a, b] },
       working: `Say ${big}. Then count on: ${counted}. So ${a} + ${b} = ${answer}.`,
-      explain: `Put out ${a} coins, then ${b} more. Start at ${big} and count the other coins out loud.`,
+      explain: `Put out ${coins(a)}, then ${b} more. Start at ${big} and count the other coins out loud.`,
     };
   }
   if (skill === 2) {
@@ -227,14 +229,14 @@ function arithmeticHelp(skill, op, a, b) {
         nudge: 'Go down to 10 first. How many do you take away to get there?',
         picture: line([a, 10, answer], '−', true),
         working: `${a} − ${ones} = 10. Take ${rest} more. 10 − ${rest} = ${answer}.`,
-        explain: `Put out ${a} coins. Take ${ones} away to leave 10. Then take ${rest} more. Ask how many are left.`,
+        explain: `Put out ${coins(a)}. Take ${ones} away to leave 10. Then take ${rest} more. Ask how many are left.`,
       };
     }
     return {
       nudge: `Start at ${a}. Count back ${b} steps.`,
       picture: { type: 'balls', groups: [a], crossed: b },
       working: `Take ${b} away from ${a}. That leaves ${answer}.`,
-      explain: `Put out ${a} coins. Take ${b} away. Ask how many are left.`,
+      explain: `Put out ${coins(a)}. Take ${b} away. Ask how many are left.`,
     };
   }
   if (skill === 5) {

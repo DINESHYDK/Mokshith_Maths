@@ -179,6 +179,17 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
     return () => window.removeEventListener('keydown', onKey);
   }, [backspace, sheet, submit, typeDigit]);
 
+  // The phone's Back button asks first, so a slip of the thumb never loses a round.
+  useEffect(() => {
+    const onBack = (e) => {
+      e.preventDefault();
+      if (sheet) setSheet(null);
+      else setLeaving((v) => !v);
+    };
+    window.addEventListener('app-back', onBack);
+    return () => window.removeEventListener('app-back', onBack);
+  }, [sheet]);
+
   const openHint = () => {
     if (lockRef.current) return;
     assistedRef.current ??= 'hint';

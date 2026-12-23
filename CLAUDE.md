@@ -24,7 +24,8 @@ There is no linter or type checker configured. Tests run in the `node` environme
 Data flows in one loop: `App.jsx` holds the profile → the engine generates questions → a gameplay screen runs the round → its result payload goes through a pure updater → the new profile is saved to `localStorage`.
 
 - **`src/engine/`** is pure logic, imported through its `index.js` barrel. Generators take an injectable `rng` so tests can be deterministic. `schemas.js` owns the profile and session shapes plus the tuning constants (`MOODS`, `THRESHOLDS`). `computeAnswer` throws on negative subtraction.
-- **`src/App.jsx`** is the view switch. `activeView` selects the screen (`null` is the dashboard), and onboarding shows until `profile.onboardingCompleted`. Bumping `sessionKey` remounts a mode, which is how replay gets fresh questions.
+- **`src/App.jsx`** is the view switch. `useNav` (`src/utils/useNav.js`) holds the tab, world and open screen (`nav.view`, `null` on a tab) and ties them to browser history, so the phone's Back button works. Change screens only through its `open`, `replace`, `back`, `home` and `toTab`. A round can stop Back by calling `preventDefault()` on the window's `app-back` event. Onboarding shows until `profile.onboardingCompleted`. Bumping `sessionKey` remounts a mode, which is how replay gets fresh questions.
+- **`src/components/home/`** has the three tabs (Map, Arcade, Gully) and the All worlds screen.
 - **Round screens**: `GameplayScreen.jsx` runs Quick 10 and placement. Blitz and True/False implement their own loops, so a change to arcade round behavior usually has to be made in all three. World map levels use `src/components/levels/LevelRound.jsx`. Refs such as `lockRef` and `typedRef` guard against double-taps; state alone is too late.
 - **`src/storage/profileStore.js`** has the pure `apply*ToProfile` updaters and the load/save functions. Modes never write storage; they call `onComplete(modeId, payload)`.
 - **Two round paths**: arcade modes come from the `src/modes/index.js` registry and save through `applyRoundToProfile`. World map levels run in `LevelPlay.jsx` and save through `applyLevelRoundToProfile`. Map rounds must not touch `skillRatings` or `nemesisFacts`; their missed facts go to `levelFacts`.
@@ -32,7 +33,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 ### Changes that span files
 
-- **New arcade mode**: register it in `src/modes/index.js`, then add its launch button in `LevelMapDashboard.jsx` (hardcoded, not driven by the registry), its label in `CoachView.jsx`, and any personal best in `applyRoundToProfile`.
+- **New arcade mode**: register it in `src/modes/index.js`, then add its card in `home/ArcadeTab.jsx` (hardcoded, not driven by the registry), its id in `ROUNDS` in `useNav.js`, its label in `CoachView.jsx`, and any personal best in `applyRoundToProfile`.
 - **New profile field**: add the default in `createDefaultPlayerProfile`. If it is a nested object, also add a merge in `loadPlayerProfile`, or saved profiles will lack its new keys.
 - **`mathspark.profile.v1`** is the live storage key despite the app's rename. Changing it without a migration erases the player's progress.
 
@@ -43,7 +44,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 - `docs/CHARACTER.md`: Gully's look, voice, 10 growth stages, poses and image prompts. Read before changing the mascot or writing her lines.
 - `docs/EFFECTS.md`: check before adding any animation, sound or haptic. Reuse the matching `FX-XX` spec, and update its status there and in `docs/EFFECTS_CATALOG.html`. Timed-mode score penalties are still undecided.
 - `docs/CLOUD_PLAN.md`: planned Supabase sync, not built. It predates onboarding and the level map, so its schema lacks `player` and `levelProgress`.
-- `docs/STATUS.md`: milestone log and the best record of current state. `PLAN.md` still describes the earlier Home Hub, since replaced by the level map dashboard.
+- `docs/STATUS.md`: milestone log and the best record of current state. `PLAN.md` still describes the earlier Home Hub, since replaced by the three tabs in `src/components/home/`.
 
 ---
 

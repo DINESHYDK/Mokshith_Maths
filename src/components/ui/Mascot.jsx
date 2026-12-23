@@ -4,15 +4,11 @@ import newbornThinking from '../../assets/gully/stage-01-thinking.webp';
 import newbornWin from '../../assets/gully/stage-01-win.webp';
 import newbornOops from '../../assets/gully/stage-01-oops.webp';
 import babyIdle from '../../assets/gully/stage-02-idle.webp';
+import babyThinking from '../../assets/gully/stage-02-thinking.webp';
+import babyWin from '../../assets/gully/stage-02-win.webp';
+import babyOops from '../../assets/gully/stage-02-oops.webp';
 
-const CHEER_LINES = [
-  'GO MOKSHITH!',
-  'READY?!',
-  "LET'S GO!",
-  'BRAIN BOOST!',
-  'FAST!',
-  'YOU GOT THIS!',
-];
+const CHEER_LINES = ['Hee hee!', 'Howzat!', 'Again, again!', "Let's go!", 'You got this!', 'Six!'];
 
 const CONFETTI_PIECES = [
   { color: '#B8F26A', dx: '-46px', dy: '-42px', rot: '-25deg' },
@@ -25,8 +21,17 @@ const CONFETTI_PIECES = [
 /** Artwork by growth stage. A stage without a pose falls back to its idle image. */
 const ART = {
   1: { idle: newbornIdle, thinking: newbornThinking, happy: newbornWin, oops: newbornOops },
-  2: { idle: babyIdle },
+  2: { idle: babyIdle, thinking: babyThinking, happy: babyWin, oops: babyOops },
 };
+
+/** Just her picture. Stages without artwork borrow the newest one, for use as a shadow. */
+export function GullyFace({ stage, size }) {
+  return (
+    <span className="gully-face" style={{ width: size, height: size }} aria-hidden="true">
+      <img src={(ART[stage] ?? ART[2]).idle} alt="" draggable="false" />
+    </span>
+  );
+}
 
 /**
  * Gully the tennis ball. See docs/CHARACTER.md for her stages and poses.
@@ -80,7 +85,7 @@ export function Mascot({
 
     timerRef.current = setTimeout(() => {
       setAnimState('idle');
-      if (!message) setBubbleText('');
+      setBubbleText(message);
     }, 1100);
   };
 

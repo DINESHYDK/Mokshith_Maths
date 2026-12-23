@@ -76,3 +76,9 @@
 - Fixed the wrong "same ten" hint in Level 5, hints being listed as misses in Coach View, 100-blocks drawn smaller than 10-blocks, and level buttons going dark under a mouse.
 - Level 4 Learn now mixes question types, and unclear lesson and help wording is simpler. Written addition help now shows the carrying.
 - Still to playtest with animations on: Levels 6 to 9, the boss, arcade modes and small phones (H-02 redo).
+
+## Three tabs: Map, Arcade, Gully
+- Replaced the one long page with three tabs and an All worlds screen (`src/components/home/`). The map now climbs upwards, with a Play card that stays in view. The old dashboard and footer were removed.
+- The phone's Back button now works everywhere. During a level round it asks before leaving.
+- Baby Gully has all four poses. From the ChatGPT playtest: more space between the swap blocks in Level 6, and "1 coin" wording.
+- Next: build the new welcome screens. The demo in `docs/temp.html` uses the approved poses and street pictures.

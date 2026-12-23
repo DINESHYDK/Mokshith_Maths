@@ -24,16 +24,16 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | Task | What | Status |
 | --- | --- | --- |
 | **Batch 1: welcome screens** | | |
-| C-01 | Gully, 5 poses: asleep, half awake, giggle, wave, dream | READY |
-| C-02 | Gully Lane background: night, dawn, morning | READY |
-| C-03 | Stadium dream background | READY |
+| C-01 | Gully, 5 poses: asleep, half awake, giggle, wave, dream | DONE |
+| C-02 | Gully Lane background: night, dawn, morning | DONE |
+| C-03 | Stadium dream background | DONE |
 | **Batch 2: World 1 and 2** | | |
-| C-04 | Baby Gully, 3 poses: thinking, win, oops | READY |
-| C-05 | Captain Carry, 3 design ideas for the boss | READY |
-| C-06 | App icon | READY |
+| C-04 | Baby Gully, 3 poses: thinking, win, oops | DONE |
+| C-05 | Captain Carry, 3 design ideas for the boss | REVIEW, the user is choosing |
+| C-06 | App icon | DONE |
 | **Batch 3: testing and research** | | |
-| C-07 | Play World 1 from Level 6 | READY |
-| C-08 | Times tables research | READY |
+| C-07 | Play World 1 from Level 6 | DONE |
+| C-08 | Times tables research | DONE |
 | **Batch 4: growing up** | | |
 | C-09 | Gully stages 3, 4 and 5 | READY |
 | C-10 | Gully stages 6 to 10 | WAIT, until the user approves C-09 |

@@ -152,29 +152,22 @@ svg{display:block;flex:none}
 .end h1{font-size:2rem;color:var(--w)}
 
 /* First time: the lane wakes up, from night to morning */
-.onb{--sky1:#0B0E1C;--sky2:#1B2140;--house:#10142A;--ground:#1A2130;--sun-y:150px;--night:1;z-index:12;background:linear-gradient(var(--sky1),var(--sky2) 62%);transition:--sky1 1s,--sky2 1s,--house 1s,--ground 1s}
-@property --sky1{syntax:'<color>';inherits:true;initial-value:#0B0E1C}
-@property --sky2{syntax:'<color>';inherits:true;initial-value:#1B2140}
-@property --house{syntax:'<color>';inherits:true;initial-value:#10142A}
-@property --ground{syntax:'<color>';inherits:true;initial-value:#1A2130}
-.onb[data-step="1"]{--sky1:#141733;--sky2:#3B2F5E;--house:#1B1B3A;--ground:#202A36;--sun-y:110px;--night:.75}
-.onb[data-step="2"]{--sky1:#1E2148;--sky2:#6A4470;--house:#2A2549;--ground:#28353A;--sun-y:70px;--night:.45}
-.onb[data-step="3"]{--sky1:#263061;--sky2:#A05F6C;--house:#3A3057;--ground:#30433D;--sun-y:30px;--night:.2}
-.onb[data-step="4"]{--sky1:#26426F;--sky2:#B97C5F;--house:#3D4260;--ground:#38523F;--sun-y:-10px;--night:0}
-.onb[data-step="5"]{--sky1:#245077;--sky2:#5C8F86;--house:#35566A;--ground:#41663F;--sun-y:-55px;--night:0}
+.onb{z-index:12;background:#0B0E1C;overflow:hidden}
+.scene{--h:880px;--ground:.33;position:absolute;left:0;width:100%;height:var(--h);bottom:calc(104px - var(--ground)*var(--h));object-fit:cover;opacity:0;transition:opacity 1.2s}
+.scene.on{opacity:1}.scene.field{--ground:.41}
+.onb-top .dots{padding:9px 12px;border-radius:99px;background:rgba(14,16,25,.45)}
 .onb-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0;min-height:62px}
 .dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:9px;background:rgba(255,255,255,.3);transition:.3s}.dots i.on{background:var(--text)}.dots i.me{width:26px;background:var(--lime)}
 .lane{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:50px}
-.lane>svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:220px}
-.lane .sun{position:absolute;right:46px;bottom:150px;width:62px;height:62px;border-radius:50%;background:#FDE047;box-shadow:0 0 60px 18px rgba(253,224,71,.4);transform:translateY(var(--sun-y));transition:transform 1.1s ease}
-.sky-stars{position:absolute;inset:0 0 40%;opacity:var(--night);transition:opacity 1s;background:radial-gradient(circle,#fff 1.2px,transparent 1.8px) 12px 20px/92px 78px,radial-gradient(circle,#cfd6eb 1px,transparent 1.600px) 50px 58px/118px 96px}
 .talk{position:relative;z-index:2;max-width:320px;margin:0 18px 26px;padding:13px 20px;border-radius:24px;background:var(--text);color:var(--bg);font:600 1.3rem/1.25 var(--head);text-align:center;text-wrap:balance;animation:pop .3s var(--bounce)}
 .talk:after{content:'';position:absolute;left:calc(50% - 9px);bottom:-8px;width:18px;height:18px;background:inherit;transform:rotate(45deg);border-radius:3px}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 .hero{position:relative;z-index:2;display:block;padding:0}
 .hero:after{content:'';position:absolute;left:18%;right:18%;bottom:-8px;height:14px;border-radius:50%;background:rgba(6,8,16,.5);filter:blur(4px)}
 .hero .g{z-index:1}
-.asleep img{filter:brightness(var(--awake,.5)) saturate(.85)}
+.asleep img{filter:brightness(var(--awake,.7))}
+.film{display:block;width:300px;height:240px;overflow:hidden;position:relative;-webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent);mask-image:radial-gradient(closest-side,#000 74%,transparent)}.film video{position:absolute;height:112%;left:50%;top:-4%;transform:translateX(-50%)}
+.swap{min-height:48px;padding:0 16px;border-radius:99px;border:2px dashed var(--line2);color:var(--text2);font-size:.95rem}
 .asleep.wob{animation:wob .32s,breathe 3s .32s ease-in-out infinite}
 .wake{display:flex;gap:8px}.wake i{width:30px;height:10px;border-radius:9px;background:var(--tile)}.wake i.on{background:var(--sun)}
 .asleep{animation:breathe 3s ease-in-out infinite;transform-origin:50% 100%}
@@ -243,7 +236,7 @@ const ART=[
  P('<path d="M10 40a22 22 0 0 1 44 0zM4 42h56"/><path d="M32 18v-5M27 32h10"/>'),
  P('<path d="M18 10h28v14a14 14 0 0 1-28 0zM18 14H8c0 10 4 14 11 14M46 14h10c0 10-4 14-11 14M32 38v10M21 54h22"/>')];
 
-const img=(stage,pose)=>`../src/assets/gully/stage-0${stage}-${stage===2?'idle':pose}.webp`;
+const img=(stage,pose)=>`../src/assets/gully/stage-0${stage}-${pose}.webp`;
 const gully=(size,pose='idle',cls='',stage=gs())=>`<span class="g ${cls}" style="--s:${size}px"><img src="${img(stage,pose)}" alt=""></span>`;
 
 const STATES={first:{label:'First time opening the app',stars:[],streak:1,brain:300,fresh:true},new:{label:'Day 1, just starting',stars:[],streak:1,brain:300},mid:{label:'After a week',stars:[3,2,3],streak:6,brain:412},won:{label:'He beat the World 1 boss',stars:[3,3,3,2,3,3,2,3,3,2],streak:18,brain:688}};
@@ -299,15 +292,17 @@ const VIEWS={
  coach(){
   return`<div class="screen page" style="background:var(--bg);z-index:8"><div class="head"><button class="icon-btn" data-back aria-label="Back">${I.back}</button><h1>Coach View</h1></div><p style="color:var(--text2)">Your current Coach View opens here with no changes: progress, tricky facts and recent rounds.</p></div>`},
  round(){return`<div class="screen round" id="round"></div>`},
- onb(){return`<div class="screen onb" id="onb"><div class="onb-top" id="onb-top"></div><div class="lane"><div class="sky-stars"></div><div class="sun"></div>
-  <svg viewBox="0 0 390 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150V66h48V44l24-16 24 16v36h38V54h56v32h42V58l28-18 28 18v28h44V62h58v88z" style="fill:var(--house)"/><path d="M0 132h390v58H0z" style="fill:var(--ground)"/></svg>
+ onb(){return`<div class="screen onb" id="onb"><div class="onb-top" id="onb-top"></div><div class="lane">${['lane-night','lane-dawn','lane-morning','stadium-dream'].map(n=>`<img class="scene ${n==='stadium-dream'?'field':''}" data-scene="${n}" src="../src/assets/scenes/${n}.webp" alt="">`).join('')}
   <div id="onb-lane" style="display:contents"></div></div><div class="sheet" id="onb-sheet"></div></div>`}
 };
 
 /* ---------- First time: six small steps with Gully ---------- */
 const CLASSES=[3,4,5,6,7],MINUTES=[2,5,8,10,15],PER={2:10,5:20,8:25,10:30,15:40};
 const WARM=[['4 + 3','7'],['9 \u2212 4','5'],['5 \u00d7 2','10']];
-let o={taps:0,cls:5,min:5,i:0,typed:'',lock:false},soundOn=true;
+let o={taps:0,cls:5,min:5,i:0,typed:'',lock:false},soundOn=true,film=location.hash==='#video';
+const SCENE=['lane-night','lane-night','stadium-dream','lane-dawn','lane-dawn','lane-morning'];
+const WAKE_POSE=['sleep','sleep','sleep','drowsy','giggle','drowsy'];
+const wakeUp=()=>{o.taps=0;o.film='';go({layer:'onb',step:1})};
 /* Trial voice: the phone's own reader. The real game would use recorded clips. */
 let lastSaid='';
 const hush=()=>{lastSaid='';window.speechSynthesis?.cancel()};
@@ -329,9 +324,9 @@ const setDial=(kind,v)=>{if(o[kind]===v)return;o[kind]=v;beep(420+v*30);drawOnb(
 function drawOnb(quiet){
   const box=document.getElementById('onb');if(!box)return;const n=now.step,who=esc(player.trim()),done=o.i>=WARM.length;box.dataset.step=n;
   let say,pose='idle',cls='bob',sheet;
-  if(n===0){const t=o.taps,w=WAKE[t];say=w[0];cls='asleep'+(t?' wob':'');sheet=`<h2>${w[1]}</h2><p>${w[2]}</p><span class="wake" role="img" aria-label="${t} of ${WAKE.length} taps">${WAKE.map((_,i)=>`<i class="${i<t?'on':''}"></i>`).join('')}</span>`}
-  if(n===1){say=who?`${who}! I love that name.`:"Oh, hi! I'm Gully. What's your name?";pose=who?'win':'idle';sheet=`<input class="name" id="name" maxlength="14" autocomplete="off" aria-label="Your name" placeholder="Your name" value="${esc(player)}"><button class="btn" data-next ${who?'':'disabled'}>That's me!</button>`}
-  if(n===2){say="One day I'll play in a big stadium! But I can't count runs yet.";pose='thinking';sheet=`<div class="grow"><img src="${img(1,'idle')}" width="62" height="62" alt=""><img src="${img(2,'idle')}" class="dk" width="74" height="74" alt=""><img src="${img(2,'idle')}" class="dk" width="88" height="88" alt=""><img src="${img(2,'idle')}" class="dk" width="102" height="102" alt=""></div><h2>Each time you beat a boss, she grows</h2><button class="btn" data-next>I'll help you, Gully!</button>`}
+  if(n===0){const t=o.taps,w=WAKE[t];say=w[0];pose=WAKE_POSE[t];cls='asleep'+(t?' wob':'');sheet=`<h2>${w[1]}</h2><p>${w[2]}</p><span class="wake" role="img" aria-label="${t} of ${WAKE.length} taps">${WAKE.map((_,i)=>`<i class="${i<t?'on':''}"></i>`).join('')}</span><button class="swap" data-swap>Demo: ${film?'show the pictures':'show the video'}</button>`}
+  if(n===1){say=who?`${who}! I love that name.`:"Oh, hi! I'm Gully. What's your name?";pose=who?'win':'wave';sheet=`<input class="name" id="name" maxlength="14" autocomplete="off" aria-label="Your name" placeholder="Your name" value="${esc(player)}"><button class="btn" data-next ${who?'':'disabled'}>That's me!</button>`}
+  if(n===2){say="One day I'll play in a big stadium! But I can't count runs yet.";pose='dream';sheet=`<div class="grow"><img src="${img(1,'idle')}" width="62" height="62" alt=""><img src="${img(2,'idle')}" class="dk" width="74" height="74" alt=""><img src="${img(2,'idle')}" class="dk" width="88" height="88" alt=""><img src="${img(2,'idle')}" class="dk" width="102" height="102" alt=""></div><h2>Each time you beat a boss, she grows</h2><button class="btn" data-next>I'll help you, Gully!</button>`}
   if(n===3){say=`Which class are you in, ${who||'friend'}?`;sheet=dial('cls')+`<button class="btn" data-next>Class ${o.cls}</button>`}
   if(n===4){say='How long shall we play each day?';sheet=dial('min')+`<p>About ${PER[o.min]} questions a day</p><button class="btn" data-next>${o.min} minutes. Deal!</button>`}
   if(n===5){
@@ -339,10 +334,13 @@ function drawOnb(quiet){
     else{say=o.say||['Show me three shots! No score, just fun.','Nice! One more?','Last ball!'][o.i];pose=o.pose||'idle';cls=o.pose==='win'?'jump':'';
       sheet=`<div class="sum" style="font-size:2.200rem">${WARM[o.i][0]} = <span class="slot ${o.pose==='win'?'ok':''}" style="height:58px">${o.typed||'?'}</span></div><div class="pad" style="width:100%">${[1,2,3,4,5,6,7,8,9,'del',0,'ns'].map(k=>`<button data-key="${k}" ${k==='del'?'aria-label="Delete"':k==='ns'?'style="font-size:1rem"':''}>${k==='del'?I.del:k==='ns'?'Not sure':k}</button>`).join('')}</div>`}}
   document.getElementById('onb-top').innerHTML=`${n?`<button class="icon-btn" data-back aria-label="Back">${I.back}</button>`:'<span style="width:48px"></span>'}<span class="dots" role="img" aria-label="Step ${n+1} of 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''} ${i===n?'me':''}"></i>`).join('')}</span><button class="icon-btn" data-sound aria-pressed="${soundOn}" aria-label="Sound">${S('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(soundOn?'<path d="M17 9a4 4 0 0 1 0 6"/>':'<path d="M17 10l4 4M21 10l-4 4"/>'))}</button>`;
-  if(n===0)box.style.setProperty('--awake',(.5+o.taps*.09).toFixed(2));
+  if(n===0)box.style.setProperty('--awake',(.72+o.taps*.055).toFixed(2));
+  box.querySelectorAll('[data-scene]').forEach(e=>e.classList.toggle('on',e.dataset.scene===SCENE[n]));
   if(!quiet)speak(n===1&&who?'':say);
   const small=phone.clientHeight<700,size=n===0?(small?150:180):n===5&&!done?(small?84:120):small?112:150;
   if(!quiet)document.getElementById('onb-lane').innerHTML=`${say?`<h1 class="talk" id="say">${say}</h1>`:''}<button class="hero" data-hero aria-label="Gully">${gully(size,pose,cls,1)}${n===0&&o.taps<4?`<span class="zzz" aria-hidden="true">${o.taps<2?'z z z':'z'}</span>`:''}</button>`;
+  if(n===0&&film&&!quiet){const h=document.querySelector('.hero'),keep=drawOnb.v??=Object.assign(document.createElement('video'),{src:'../art/gully/references/gemini-wake-up.mp4',muted:true,playsInline:true});
+    const f=document.createElement('span');f.className='film';f.append(keep);h.querySelector('.g').replaceWith(f);keep.ontimeupdate=()=>{if(o.film!=='play'){if(keep.currentTime>1)keep.currentTime=0}else if(keep.currentTime>8){keep.pause();wakeUp()}};if(o.film!=='play')keep.play().catch(()=>{})}
   document.getElementById('onb-sheet').innerHTML=sheet;
   if(n===1&&!quiet&&innerWidth>820)document.getElementById('name').focus();
 }
@@ -391,7 +389,7 @@ function type(k){
   else if(r.typed.length>=ans.length){r.lock=true;drawRound('no','Dot ball. Have another look!');setTimeout(()=>{if(r!==mine)return;r.typed='';r.lock=false;drawRound()},1000)}
   else drawRound()}
 phone.addEventListener('input',e=>{if(e.target.id!=='name')return;player=e.target.value;const w=player.trim(),b=phone.querySelector('[data-next]');b.disabled=!w;
-  document.getElementById('say').textContent=w?`${w}! I love that name.`:"Oh, hi! I'm Gully. What's your name?";phone.querySelector('.hero img').src=img(1,w?'win':'idle')});
+  document.getElementById('say').textContent=w?`${w}! I love that name.`:"Oh, hi! I'm Gully. What's your name?";phone.querySelector('.hero img').src=img(1,w?'win':'wave')});
 let dragging=null;
 const turn=e=>{const k=dragging,el=phone.querySelector('[data-dial]');if(!k||!el)return;const b=el.getBoundingClientRect(),a=Math.atan2((e.clientX-b.left)/b.width*220-110,108-(e.clientY-b.top)/b.height*184)*180/Math.PI;setDial(k,(k==='cls'?CLASSES:MINUTES)[Math.round((Math.max(-120,Math.min(120,a))+120)/60)])};
 phone.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-dial]');if(d){dragging=d.dataset.dial;turn(e)}});
@@ -407,7 +405,8 @@ phone.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(now.layer==='onb'){
     if('sound' in d){soundOn=!soundOn;if(!soundOn)hush();beep();drawOnb(true)}
-    else if('hero' in d){if(now.step===0){beep(260+o.taps*90,.12);if(o.taps+1>=WAKE.length){o.taps=0;go({layer:'onb',step:1})}else{o.taps++;drawOnb()}}else{const g=b.querySelector('.g');g.classList.remove('jump');void g.offsetWidth;g.classList.add('jump');beep(700)}}
+    else if('hero' in d){if(now.step===0){beep(260+o.taps*90,.12);if(o.film==='play')return;if(o.taps+1>=WAKE.length){if(film){o.film='play';drawOnb.v.currentTime=2.300;drawOnb.v.play()}else wakeUp()}else{o.taps++;drawOnb()}}else{const g=b.querySelector('.g');g.classList.remove('jump');void g.offsetWidth;g.classList.add('jump');beep(700)}}
+    else if('swap' in d){film=!film;o.taps=0;o.film='';drawOnb.v?.pause();lastSaid='';drawOnb()}
     else if('back' in d)history.back();
     else if(d.nudge)nudge(+d.nudge);
     else if(d.key)warmKey(d.key);

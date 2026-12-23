@@ -11,17 +11,19 @@ import {
 import { getGameModeById } from './modes/index.js';
 import { PlacementMode } from './modes/PlacementMode.jsx';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow.jsx';
-import { LevelMapDashboard } from './components/dashboard/LevelMapDashboard.jsx';
+import { Home } from './components/home/Home.jsx';
+import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { CoachView } from './components/coach/CoachView.jsx';
-import './App.css';
+import { useNav } from './utils/useNav.js';
 
 export default function App() {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
   const [mood, setMood] = useState(() => profile.player?.defaultMood || 'normal');
   const [soundEnabled, setSoundEnabled] = useState(false);
-  // null = Dashboard (or Onboarding when !onboardingCompleted)
-  const [activeView, setActiveView] = useState(null); // null | 'onboarding' | 'coach' | 'placement' | 'level' | 'quick-10' | 'blitz' | 'true-false'
+  // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level' | an arcade mode id
+  const { nav, open, replace, back, home, toTab } = useNav();
+  const activeView = nav.view;
   const [activeLevel, setActiveLevel] = useState(null);
   const [levelIntent, setLevelIntent] = useState('next');
   const [sessionKey, setSessionKey] = useState(0);
@@ -30,7 +32,8 @@ export default function App() {
   const launchMode = (modeId) => {
     setShieldBanner(false);
     setActiveLevel(null);
-    setActiveView(modeId);
+    if (activeView === 'onboarding') replace({ view: modeId });
+    else open({ view: modeId });
     setSessionKey((k) => k + 1);
   };
 
@@ -39,7 +42,9 @@ export default function App() {
     setShieldBanner(false);
     setActiveLevel(level);
     setLevelIntent(intent);
-    setActiveView('level');
+    // Going straight on to the next level keeps one Back step to the map.
+    if (activeView === 'level') replace({ view: 'level' });
+    else open({ view: 'level' });
     setSessionKey((k) => k + 1);
   };
 
@@ -61,8 +66,8 @@ export default function App() {
 
     if (launchWarmup) {
       launchMode('placement');
-    } else {
-      setActiveView(null);
+    } else if (activeView === 'onboarding') {
+      home();
     }
   };
 
@@ -91,14 +96,13 @@ export default function App() {
   const handleExitMode = (reason) => {
     if (reason === 'replay') {
       if (activeView === 'placement') {
-        setActiveView(null);
+        back();
         return;
       }
       setSessionKey((k) => k + 1);
       return;
     }
-    setActiveLevel(null);
-    setActiveView(null);
+    back();
   };
 
   const handleResetProfile = () => {
@@ -107,7 +111,7 @@ export default function App() {
     setMood('normal');
     setShieldBanner(false);
     setActiveLevel(null);
-    setActiveView(null);
+    home();
   };
 
   // New user OR editing profile → Start Page + 6-Step "Meet Gully" Onboarding
@@ -122,13 +126,17 @@ export default function App() {
     );
   }
 
+  if (activeView === 'worlds') {
+    return <WorldsScreen profile={profile} onBack={back} onPick={(world) => (world === 1 ? home() : open({ tab: 'map', world, view: null }))} />;
+  }
+
   // Private Coach View (1120px laptop-first responsive bento)
   if (activeView === 'coach') {
     return (
       <CoachView
         profile={profile}
-        onBack={() => setActiveView(null)}
-        onEditProfile={() => setActiveView('onboarding')}
+        onBack={back}
+        onEditProfile={() => open({ view: 'onboarding' })}
         onRerunPlacement={() => launchMode('placement')}
         onResetProfile={handleResetProfile}
       />
@@ -186,16 +194,20 @@ export default function App() {
     }
   }
 
-  // Returning User Dashboard → World map
   return (
-    <LevelMapDashboard
+    <Home
       profile={profile}
+      tab={nav.tab}
+      world={nav.world}
       mood={mood}
-      onChangeMood={setMood}
       shieldBanner={shieldBanner}
+      onTab={toTab}
+      onOpenWorlds={() => open({ view: 'worlds' })}
+      onBack={back}
       onPlayLevel={handlePlayLevel}
+      onChangeMood={setMood}
       onLaunchMode={launchMode}
-      onOpenCoach={() => setActiveView('coach')}
+      onOpenCoach={() => open({ view: 'coach' })}
     />
   );
 }
