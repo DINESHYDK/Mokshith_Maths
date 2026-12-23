@@ -103,6 +103,8 @@ export default function App() {
     back();
   };
 
+  const handleGreeted = (seen) => setProfile((prev) => savePlayerProfile({ ...prev, ...seen }));
+
   const handleResetProfile = () => {
     const fresh = resetPlayerProfile();
     setProfile(fresh);
@@ -180,6 +182,7 @@ export default function App() {
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onRoundDone={handleLevelRoundDone}
         onOpenLevel={handlePlayLevel}
+        onOpenWorld={(world) => replace({ tab: 'map', world, view: null })}
         onExit={() => handleExitMode('home')}
       />
     );
@@ -225,6 +228,7 @@ export default function App() {
       onChangeMood={setMood}
       onLaunchMode={launchMode}
       onOpenCoach={() => open({ view: 'coach' })}
+      onGreeted={handleGreeted}
     />
     </>
   );

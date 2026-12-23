@@ -457,3 +457,40 @@
 
 .wall-btn svg { color: var(--feedback-warning); }
 .trail--low { margin-top: 0; padding-top: 0; -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }
+
+/* Gully's hello card. It lies over the top of a tab, so nothing below it moves. */
+.hello-card {
+  --hello: var(--accent-sky);
+  position: absolute;
+  z-index: 7;
+  inset: calc(10px + var(--safe-top)) 12px auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 8px 6px 8px 16px;
+  border: 2px solid var(--hello);
+  border-radius: 24px;
+  background: var(--surface-card);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+  animation: welRise 320ms var(--ease-snappy);
+}
+.hello-card--streak { --hello: var(--accent-lime); }
+.hello-card--morning { --hello: var(--accent-peach); }
+.hello-card--night { --hello: var(--accent-lavender); }
+.hello-card .gully-face { flex: none; }
+.hello-card div { flex: 1; min-width: 0; }
+.hello-card b { color: var(--hello); font: 600 1.12rem/1.2 var(--font-display); }
+.hello-card p { margin-top: 3px; font: 700 0.95rem/1.35 var(--font-ui); color: var(--text-secondary); }
+.hello-card button {
+  flex: none;
+  align-self: start;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+}

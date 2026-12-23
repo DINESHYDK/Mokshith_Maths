@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
+import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
+import { PLAYTEST } from '../../playtest/playtest.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
 import { InstallCard } from './InstallCard.jsx';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
@@ -8,9 +9,8 @@ import lane from '../../assets/scenes/lane-morning.webp';
 import nets from '../../assets/scenes/nets-evening.webp';
 import stadium from '../../assets/scenes/stadium-dream.webp';
 
-const STAGE_NAMES = [
-  'Newborn', 'Baby', 'Toddler', 'Little Kid', 'Street Rookie', 'Street Star', 'Net Star', 'Power Hitter', 'Captain', 'Stadium Legend',
-];
+// Playtest mode opens every character. Left out of production builds, see src/playtest/playtest.js
+const BossShelf = import.meta.env.DEV && PLAYTEST ? lazy(() => import('../../playtest/BossShelf.jsx')) : null;
 
 /** What she says in her room from stage 2 on. At stage 1 she says hello. */
 const ROOM_LINES = [
@@ -20,7 +20,10 @@ const ROOM_LINES = [
 
 export function GullyTab({ profile, onOpenCoach }) {
   const player = profile.player ?? {};
-  const stage = getGullyStage(profile.worldProgress);
+  const reached = getGullyStage(profile.worldProgress);
+  const [picked, setPicked] = useState(null); // playtest only: a stage tapped on the shelf
+  const stage = picked ?? reached;
+  const isOpen = (num) => PLAYTEST || num <= reached;
   const goal = player.dailyGoalQuestions || 20;
   const today = getSolvedToday(profile.recentSessions);
   const rank = getBrainRank(profile.brainScore);
@@ -37,7 +40,7 @@ export function GullyTab({ profile, onOpenCoach }) {
     <div className="home-page">
       <h1 className="sr-only">Gully</h1>
       <div className="gully-room" style={{ backgroundImage: `url(${stage === 1 ? lane : stage < WORLDS.length ? nets : stadium})` }}>
-        <Mascot size={146} stage={stage} message={ROOM_LINES[stage - 2] ?? `Hi${name ? ` ${name}` : ''}! Ready to bat?`} />
+        <Mascot key={stage} size={146} stage={stage} message={ROOM_LINES[stage - 2] ?? `Hi${name ? ` ${name}` : ''}! Ready to bat?`} />
       </div>
 
       <dl className="gully-stats">
@@ -55,12 +58,23 @@ export function GullyTab({ profile, onOpenCoach }) {
       <h2>Watch her grow</h2>
       <ol className="gully-shelf" ref={shelfRef} tabIndex={0} aria-label="Growth stages">
         {WORLDS.map((w) => (
-          <li key={w.id} className={`${w.num > stage ? 'is-dark' : ''} ${w.num === stage ? 'is-me' : ''}`}>
-            <GullyFace stage={w.num} size={62} />
-            {w.num <= stage ? STAGE_NAMES[w.num - 1] : `World ${w.num}`}
+          <li key={w.id} className={`${isOpen(w.num) ? '' : 'is-dark'} ${w.num === stage ? 'is-me' : ''}`}>
+            {PLAYTEST ? (
+              <button type="button" onClick={() => setPicked(w.num)}>
+                <GullyFace stage={w.num} size={62} />
+                {GULLY_STAGES[w.num - 1].name}
+              </button>
+            ) : (
+              <>
+                <GullyFace stage={w.num} size={62} />
+                {isOpen(w.num) ? GULLY_STAGES[w.num - 1].name : `World ${w.num}`}
+              </>
+            )}
           </li>
         ))}
       </ol>
+
+      {BossShelf ? <Suspense fallback={null}><BossShelf /></Suspense> : null}
 
       <InstallCard />
 

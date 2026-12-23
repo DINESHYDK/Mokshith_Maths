@@ -30,3 +30,28 @@
 .playtest-card h2, .playtest-card p { margin: 0; }
 .playtest-card p { color: var(--text-secondary); line-height: 1.4; }
 .playtest-card .tactile-btn { min-height: 48px; }
+
+/* Tappable characters on the Gully tab */
+.gully-shelf li > button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: inherit;
+}
+
+.playtest-worlds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.playtest-worlds button {
+  min-height: 48px;
+  border-radius: 16px;
+  border: 2px solid var(--border-sticker);
+  background: var(--surface-tile);
+  color: var(--text-primary);
+  font: 600 1.1rem var(--font-display);
+}

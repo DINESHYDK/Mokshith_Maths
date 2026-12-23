@@ -40,13 +40,13 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-10 | Gully stages 6 to 10 | DONE |
 | **Batch 5: World 2, Table Nets** | | |
 | C-13 | The Times Titan, 3 design ideas for the World 2 boss | DONE, idea 2 was chosen |
-| C-23 | The Times Titan, 3 more poses | READY |
+| C-23 | The Times Titan, 3 more poses | DONE |
 | C-14 | Practice nets background | DONE |
 | C-12 | Captain Carry, 3 more poses | DONE |
 | **Batch 6** | **Bosses of Worlds 3 to 10** | |
 | C-15 to C-22 | One picture for each boss, 8 in all | DONE |
 
-**Run order:** C-23.
+**Run order:** nothing is READY right now. Gully's new faces are in `HELIUM_TASKS.md`.
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
 

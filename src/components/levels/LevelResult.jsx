@@ -1,7 +1,6 @@
-import { useContext, useEffect, useState } from 'react';
 import { ArrowRight, Grid3x3, HandHelping, RotateCcw, Star, Trophy } from 'lucide-react';
 import { WORLDS, getQueue } from '../../engine/index.js';
-import { GullyStage, Mascot } from '../ui/Mascot.jsx';
+import { Mascot } from '../ui/Mascot.jsx';
 import { MathText } from '../ui/MathText.jsx';
 import { Rival } from '../ui/Rival.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
@@ -36,7 +35,7 @@ function wording(o, level, world, nextWorld) {
         ? { title: `Level ${level.num} cleared!`, text: world ? `${world.title} is open.` : 'You did it!' }
         : { title: 'Goal reached again!', text: o.newStars > 0 ? 'You earned a new star.' : 'Your best stars are saved.' };
     case 'bossWon':
-      return { title: `You beat ${boss.name}!`, text: o.firstClear || !nextWorld ? boss.won : `World ${nextWorld.num}, ${nextWorld.title}, is open.` };
+      return { title: `You beat ${boss.name}!`, text: nextWorld ? `World ${nextWorld.num}, ${nextWorld.title}, is open.` : 'The Champions Cup is still yours!' };
     case 'bossLost':
       return { title: 'What a match!', text: `${boss.name[0].toUpperCase()}${boss.name.slice(1)} just held on. Practise the tricky parts, then play again.` };
     case 'close':
@@ -46,20 +45,9 @@ function wording(o, level, world, nextWorld) {
   }
 }
 
+/** The page after a round. The first win over a boss shows WorldFinished instead. */
 export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, match, onNext, onPractice, onOpenLevel, onExit }) {
   const won = o.type === 'cleared' || o.type === 'bossWon';
-  const grows = o.type === 'bossWon' && o.firstClear;
-  const opensWorld = grows && nextWorld;
-  const stage = useContext(GullyStage);
-  const lastStage = WORLDS.length;
-  const [grown, setGrown] = useState(false);
-
-  // FX-27: he sees Gully celebrate first, then she grows.
-  useEffect(() => {
-    if (!grows || stage >= lastStage) return undefined;
-    const timer = setTimeout(() => setGrown(true), 1300);
-    return () => clearTimeout(timer);
-  }, [grows, lastStage, stage]);
 
   const { title, text } = wording(o, level, nextLevel, nextWorld);
   const scored = o.kind !== 'learn' && o.kind !== 'reteach';
@@ -70,7 +58,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
     <div className="gp-inner lv-result">
       <section className="lv-result__card">
         <div className="lv-duo">
-          <Mascot size={104} mood={won ? 'happy' : 'idle'} stage={grown ? stage + 1 : stage} growing={grown} interactive={false} />
+          <Mascot size={104} mood={won ? 'happy' : 'idle'} interactive={false} />
           {o.type === 'bossWon' || o.type === 'bossLost' ? <Rival world={level.world} size={o.type === 'bossLost' ? 104 : 80} mood={o.type === 'bossWon' ? 'clap' : 'proud'} /> : null}
         </div>
         <h1>{title}</h1>
@@ -110,11 +98,6 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
                 Level {nextLevel.num}: {nextLevel.title} <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />
               </TactileButton>
             ) : null}
-            {opensWorld ? (
-              <TactileButton size="lg" fullWidth className="lv-btn" onClick={onExit}>
-                Go to {nextWorld.title} <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />
-              </TactileButton>
-            ) : null}
             {o.stars < 3 ? (
               <TactileButton fullWidth variant="outline-dark" onClick={onNext}>
                 <RotateCcw size={18} strokeWidth={2.6} aria-hidden="true" /> Play for more stars
@@ -128,7 +111,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, m
             {roundName(level, record, nextKind)} <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />
           </TactileButton>
         )}
-        {opensWorld ? null : <TactileButton fullWidth variant="outline-dark" onClick={onExit}>Done for now</TactileButton>}
+        <TactileButton fullWidth variant="outline-dark" onClick={onExit}>Done for now</TactileButton>
       </div>
     </div>
   );

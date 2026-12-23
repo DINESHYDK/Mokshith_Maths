@@ -1161,11 +1161,11 @@
           stage.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { stage.querySelector('#sp-box').innerHTML = sparkySvg({ eyes: b.dataset.e }); });
         }
       },
-      { id:'FX-27', cat:'F. Sparky Mascot', name:'Gully Grows', mode:'First boss win of a world', timing:'1300ms wait, 900ms pop, 1400ms glow', status:'Shipped',
-        use:'The big reward for a world: Gully celebrates, glows, and becomes her next stage.',
+      { id:'FX-27', cat:'F. Sparky Mascot', name:'World Finished: Gully Grows', mode:'First boss win of a world', timing:'4 parts, about 20s. A tap moves on. This card shows only the growing pop.', status:'Shipped',
+        use:'The big reward for a world: the last ball, the stars, Gully glows and becomes her next stage, then the next world opens.',
         trigger:"outcome.type === 'bossWon' && outcome.firstClear",
-        reduced:'The picture changes with no pop or glow.',
-        spec:`<Mascot stage={2} growing />`,
+        reduced:'Each part shows its finished picture at once.',
+        spec:`<WorldFinished world={1} />`,
         mount(stage) {
           stage.innerHTML = `<img id="gg" alt="Gully" width="150" src="../src/assets/gully/stage-01-win.webp"><div class="stage-controls"><button class="icon-btn primary" id="gg-play">Grow</button></div>`;
           stage.querySelector('#gg-play').onclick = () => {

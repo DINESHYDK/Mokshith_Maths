@@ -1,0 +1,15 @@
+# H-06, batch 4
+Date and model: 2026-12-23, Gemini Helium (checking user-supplied Gemini app renders; API image-generator quota exhausted until ~`18:53 IST`)
+Result: partly finished (3 of 4 complete; `stage-10/oops.png` pending)
+Pictures:
+- `art/gully/drafts/stage-09/win.png` — PASS on character/pose/checks, **FAIL on no-watermark rule** (user-supplied Gemini app render). `check_gully.py`: OK (2048x2048 RGBA PNG, move 0.5 px, width +0.00%, bg `[19,18,36]` diff 7 vs `#161926`, busy 0.0000). Both fists raised with gold armband below left fist, navy blazer with sky blue trim (no badge, no bat, no hat), sneakers, sparkling wide eyes and huge open smile clear at 64x64; no arms/legs; nothing cut off or covering face. Bottom-right Gemini 4-point star watermark present (faint, visible on check sheet).
+- `art/gully/drafts/stage-09/oops.png` — PASS by eye on character/pose, **FAIL on no-watermark rule** (user-supplied Gemini app render). `check_gully.py` flagged `body is -7% wide` (`move 17.5 px`, `grow -6.69%`), a false positive: her white glove touches the upper-left side of her head hiding ~35 px of her left lime edge (`x=247` vs `212`), while top (`168` vs `169`), right (`735`), and bottom (`591` vs `590`) match ref within 1 px. 2048x2048 RGBA PNG, bg `[17,18,36]` diff 7 vs `#161926`, busy 0.0000. Warm kind captain smile, glove on head with gold armband, open palm-up glove at side, blazer (no badge/bat/hat), clear at 64x64; no arms/legs; nothing cut off or covering face. Bottom-right Gemini 4-point star watermark present (visible as tiny dot at 64x64).
+- `art/gully/drafts/stage-10/win.png` — PASS on character/pose/checks, **FAIL on no-watermark rule** (user-supplied Gemini app render). `check_gully.py`: OK (2048x2048 RGBA PNG, move 0.5 px, width -0.20%, bg `[17,19,34]` diff 6 vs `#161926`, busy 0.0000). Slim gold headband, golden bat in ref position, raised fist, white pads with gold trim, white/gold shoes, huge open smile clear at 64x64; no arms/legs; nothing cut off or covering face. Bottom-right Gemini 4-point star watermark present (visible as tiny dot at 64x64).
+- `art/gully/drafts/stage-10/oops.png` — PENDING.
+Not sure about:
+- All 3 saved Batch 4 renders have the Gemini bottom-right corner sparkle watermark (not modified by helper; recommend Claude decide whether to regenerate cleanly after the ~`18:53 IST` quota reset).
+- All 3 `win`/`oops` mouths on `stage-09/win.png` and `stage-10/win.png` show a smooth upper white teeth ridge (consistent with approved `stage-04/win.png`).
+- `stage-10/win.png` preserves the small golden glint highlight at the top-left corner of the golden bat from `stage-10/idle.png`.
+- Both `stage-09` and `stage-10` check sheets (`check-sheet.png`) were updated via `scripts/check_gully.py`; existing `drafts/stage-09/idle.png` and `drafts/stage-10/idle.png` were left untouched and also appear on those sheets.
+- Not checked: live in-app blending against `#161926` (no dev server started).
+Next picture, if limits ran out: `art/gully/drafts/stage-10/oops.png`, then Batch 5 (`thinking`).

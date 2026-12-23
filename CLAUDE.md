@@ -35,13 +35,16 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Skill numbers never repeat**: World 1 uses 1-10, World 2 uses 11-20, and so on to 100 (`skillOf(level)`). World 10's mix levels borrow questions that keep their own skill number. Facts, lessons and pace are keyed by skill, so use `skillOf`, not `level.num`.
 
+- **Hello cards**: `src/engine/greetings.js` decides when Gully greets the player (part of the day, streak milestones) and what she says. `home/GreetingCard.jsx` shows it over a tab and saves `helloSeen` and `streakCheerSeen`.
+
 - **Offline app**: `src/pwa/install.js` handles installing and registers the service worker, in production builds only. The build writes `dist/sw.js` from `src/pwa/sw.template.js` with every built file listed. Never load anything from another site; it would fail offline. Test with `npm run build && npm run preview`.
 
 ### Changes that span files
 
 - **New or changed topic (Worlds 3-10)**: edit only its entry in `topics/worldN.js`. A type's `ask` returns the question, the answer, three wrong choices and `[nudge, picture, working]`. `topics.test.js` checks every type, so run it.
 - **Checking answers**: use `isRight(question, typed)`, never `===`. `question.keys` names the extra number pad key (`/`, `.` or `:`).
-- **Boss text and art**: name, first words and winning line are in `themes.js`. `Rival.jsx` draws the boss from `src/assets/rivals/`, which `scripts/cut_gully.py` makes from `art/`.
+- **Boss text and art**: name, first words and losing line are in `themes.js`, with the names and new kit of Gully's 10 stages.
+- **World finished**: `levels/WorldFinished.jsx` (FX-27) replaces the result page on the first win over a boss. Later wins use `LevelResult.jsx`. In playtest mode the Test button plays it for any world. `Rival.jsx` draws the boss from `src/assets/rivals/`, which `scripts/cut_gully.py` makes from `art/`.
 - **New arcade mode**: register it in `src/modes/index.js`, then add its card in `home/ArcadeTab.jsx` (hardcoded, not driven by the registry), its id in `ROUNDS` in `useNav.js`, its label in `CoachView.jsx`, and any personal best in `applyRoundToProfile`.
 - **New profile field**: add the default in `createDefaultPlayerProfile`. If it is a nested object, also add a merge in `loadPlayerProfile`, or saved profiles will lack its new keys.
 - **`mathspark.profile.v1`** is the live storage key despite the app's rename. Changing it without a migration erases the player's progress.

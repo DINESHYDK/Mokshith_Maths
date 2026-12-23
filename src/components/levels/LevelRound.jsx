@@ -68,6 +68,7 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
   const [fit, setFit] = useState({ id: null, seat: 0 });
   const seat = boss ? 1 : fit.id === q.id ? fit.seat : 0;
   const { at, tip } = SEATS[seat];
+  const cheerOnTop = at === 'corner' && status === 'right'; // no spare room under the question
   useLayoutEffect(() => {
     const el = questionRef.current;
     if (!boss && el.scrollHeight > el.clientHeight + 1 && seat < SEATS.length - 1) setFit({ id: q.id, seat: seat + 1 });
@@ -291,7 +292,7 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
           <span style={{ visibility: sheet ? 'hidden' : 'visible' }}>
             <Mascot size={at === 'corner' ? 54 : window.innerHeight <= 680 ? 62 : 76} mood={status === 'right' ? 'happy' : status === 'wrong' ? 'oops' : 'idle'} interactive={false} still />
           </span>
-          {canHint ? (
+          {cheerOnTop ? <p className="lv-message lv-message--right">{message}</p> : canHint ? (
             <button type="button" className="lv-hint-btn" onClick={openHint}>
               <Lightbulb size={18} strokeWidth={2.6} aria-hidden="true" /> Hint
             </button>
@@ -305,8 +306,8 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
             <p className={`lv-eq ${sum.length > 17 ? 'lv-eq--long lv-eq--wrap' : sum.length > 13 ? 'lv-eq--long' : ''}`}><MathText slot={q.input === 'pad' ? slot : null}>{sum}</MathText></p>
           ) : null}
         </div>
-        <p className={`lv-message ${status === 'right' ? 'lv-message--right' : ''}`}>
-          {message || (guided && status === 'idle' && tip ? <span><MathText>{q.help.nudge}</MathText></span> : '')}
+        <p className={`lv-message ${status === 'right' && !cheerOnTop ? 'lv-message--right' : ''}`}>
+          {(!cheerOnTop && message) || (guided && (status === 'idle' || cheerOnTop) && tip ? <span><MathText>{q.help.nudge}</MathText></span> : '')}
         </p>
       </section>
 

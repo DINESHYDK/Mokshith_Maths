@@ -2,12 +2,13 @@ import { Gamepad2, Route } from 'lucide-react';
 import { WORLDS, getGullyStage } from '../../engine/index.js';
 import { GullyFace } from '../ui/Mascot.jsx';
 import { ArcadeTab } from './ArcadeTab.jsx';
+import { GreetingCard } from './GreetingCard.jsx';
 import { GullyTab } from './GullyTab.jsx';
 import { MapTab } from './MapTab.jsx';
 import './Home.css';
 
 /** The three tabs. Every other screen opens on top and hides the tab bar. */
-export function Home({ profile, tab, world, mood, shieldBanner, onTab, onOpenWorlds, onOpenWall, onBack, onPlayLevel, onChangeMood, onLaunchMode, onOpenCoach }) {
+export function Home({ profile, tab, world, mood, shieldBanner, onTab, onOpenWorlds, onOpenWall, onBack, onPlayLevel, onChangeMood, onLaunchMode, onOpenCoach, onGreeted }) {
   const stage = getGullyStage(profile.worldProgress);
   const theme = WORLDS[world - 1];
   const tabs = [
@@ -25,6 +26,7 @@ export function Home({ profile, tab, world, mood, shieldBanner, onTab, onOpenWor
       ) : (
         <GullyTab profile={profile} onOpenCoach={onOpenCoach} />
       )}
+      {shieldBanner ? null : <GreetingCard profile={profile} onSeen={onGreeted} />}
       <nav className="home-tabs" aria-label="Main">
         {tabs.map((t) => (
           <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => onTab(t.id)}>

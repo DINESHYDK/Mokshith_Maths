@@ -1,12 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import newbornIdle from '../../assets/gully/stage-01-idle.webp';
-import newbornThinking from '../../assets/gully/stage-01-thinking.webp';
-import newbornWin from '../../assets/gully/stage-01-win.webp';
-import newbornOops from '../../assets/gully/stage-01-oops.webp';
-import babyIdle from '../../assets/gully/stage-02-idle.webp';
-import babyThinking from '../../assets/gully/stage-02-thinking.webp';
-import babyWin from '../../assets/gully/stage-02-win.webp';
-import babyOops from '../../assets/gully/stage-02-oops.webp';
+import newbornWave from '../../assets/gully/stage-01-wave.webp';
+import newbornSleep from '../../assets/gully/stage-01-sleep.webp';
 
 const CHEER_LINES = ['Hee hee!', 'Howzat!', 'Again, again!', "Let's go!", 'You got this!', 'Six!'];
 
@@ -18,24 +12,31 @@ const CONFETTI_PIECES = [
   { color: '#FDE047', dx: '0px', dy: '-54px', rot: '18deg' },
 ];
 
-const IDLE = import.meta.glob('../../assets/gully/stage-*-idle.webp', { eager: true, import: 'default' });
-const idleOf = (stage) => ({ idle: IDLE[`../../assets/gully/stage-${String(stage).padStart(2, '0')}-idle.webp`] });
+const FILES = import.meta.glob('../../assets/gully/stage-*-{idle,thinking,win,oops}.webp', { eager: true, import: 'default' });
+const fileOf = (stage, pose) => FILES[`../../assets/gully/stage-${String(stage).padStart(2, '0')}-${pose}.webp`];
 
-/** Artwork by growth stage. A stage without a pose falls back to its idle image. */
-const ART = {
-  1: { idle: newbornIdle, thinking: newbornThinking, happy: newbornWin, oops: newbornOops },
-  2: { idle: babyIdle, thinking: babyThinking, happy: babyWin, oops: babyOops },
-  ...Object.fromEntries([3, 4, 5, 6, 7, 8, 9, 10].map((stage) => [stage, idleOf(stage)])),
-};
+/** Artwork by growth stage: her four poses at each one. */
+const ART = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((stage) => [
+    stage,
+    { idle: fileOf(stage, 'idle'), thinking: fileOf(stage, 'thinking'), happy: fileOf(stage, 'win'), oops: fileOf(stage, 'oops') },
+  ]),
+);
 
 /** Her growth stage inside a level, so every screen of the level shows the same Gully. */
 export const GullyStage = createContext(1);
 
-/** Just her picture. */
-export function GullyFace({ stage, size }) {
+/** Poses only the newborn has. They stay out of ART, which keeps every pose loaded. */
+const EXTRA = { 1: { wave: newbornWave, sleep: newbornSleep } };
+
+/** The picture file for a stage and pose, or her idle one. */
+export const gullyArt = (stage, pose = 'idle') => EXTRA[stage]?.[pose] ?? ART[stage][pose] ?? ART[stage].idle;
+
+/** Just her picture. A pose the stage does not have falls back to idle. */
+export function GullyFace({ stage, size, pose = 'idle' }) {
   return (
     <span className="gully-face" style={{ width: size, height: size }} aria-hidden="true">
-      <img src={ART[stage].idle} alt="" draggable="false" />
+      <img src={gullyArt(stage, pose)} alt="" draggable="false" />
     </span>
   );
 }
@@ -51,7 +52,6 @@ export function Mascot({
   interactive = true,
   still = false,
   stage: ownStage,
-  growing = false,
   onTap,
 }) {
   const levelStage = useContext(GullyStage);
@@ -115,7 +115,6 @@ export function Mascot({
         animState === 'jump' ? 'mascot--jump' : '',
         animState === 'shake' ? 'mascot--shake' : '',
         still ? 'mascot--still' : '',
-        growing ? 'mascot--grow' : '',
       ]
         .filter(Boolean)
         .join(' ')}

@@ -74,7 +74,7 @@
 | `FX-23` | G. Hub & Habit | 7-Tile Flip Counter Roll-Up | `#fx-23` | Home Hub | Planned |
 | `FX-24` | G. Hub & Habit | Daily Goal Star Stamp (`10/10`) | `#fx-24` | Home Hub | Planned |
 | `FX-25` | G. Hub & Habit | Streak Flame Flicker & Freeze Shield Shimmer | `#fx-25` | Home Hub | Planned |
-| `FX-27` | F. Gully | Gully Grows (glow, then she pops up at her next stage) | `#fx-27` | First boss win of a world | Shipped |
+| `FX-27` | F. Gully | World Finished: last ball, stars, Gully grows, next world opens (World 10: the cup). `WorldFinished.jsx` | `#fx-27` | First boss win of a world | Shipped |
 | `FX-28` | F. Gully | Gully Lights Up the Lane (warm light spreads from her, the panel slides away, then she asks his name) | `#fx-28` | Welcome screens | Shipped |
 | `FX-26` | H. Audio | Pitch-Climbing Combo Chime (Pentatonic Web Audio) | `#fx-26` | All modes (muted by default) | Planned |
 

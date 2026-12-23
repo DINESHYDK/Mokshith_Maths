@@ -67,3 +67,61 @@ export function playGentleOops(enabled) {
   // Soft warm descending nudge — never a harsh buzzer!
   playTone({ freq: 240, slideTo: 185, type: 'sine', duration: 0.13, gain: 0.07 });
 }
+
+/** A short breath of filtered noise, for hits and swishes. */
+function playNoise({ from, to = from, q = 1, duration = 0.1, gain = 0.1, delay = 0 }) {
+  const ctx = getContext();
+  if (!ctx) return;
+  const now = ctx.currentTime + delay;
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(from, now);
+  filter.frequency.exponentialRampToValueAtTime(to, now + duration);
+  const vol = ctx.createGain();
+  vol.gain.setValueAtTime(gain, now);
+  vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  source.connect(filter).connect(vol).connect(ctx.destination);
+  source.start(now);
+}
+
+/* World finished (FX-27). The bat hit is a stand-in until there is a real recording. */
+export function playBatHit(enabled) {
+  if (!enabled) return;
+  playNoise({ from: 1900, to: 500, q: 1.2, duration: 0.07, gain: 0.35 });
+  playTone({ freq: 330, slideTo: 150, type: 'triangle', duration: 0.09, gain: 0.16 });
+  playNoise({ from: 500, to: 2600, q: 2, duration: 0.5, gain: 0.05, delay: 0.06 });
+}
+
+export function playStarLand(enabled, index) {
+  if (!enabled) return;
+  const freq = [659, 784, 1047][index];
+  playTone({ freq, type: 'triangle', duration: 0.22, gain: 0.1 });
+  playTone({ freq: freq * 2, duration: 0.3, gain: 0.04, delay: 0.03 });
+}
+
+/** Notes that climb while she glows. */
+export function playGrowing(enabled) {
+  if (!enabled) return;
+  [262, 294, 330, 392, 440, 523, 587, 659, 784].forEach((freq, i) => {
+    playTone({ freq, duration: 0.34, gain: 0.03 + i * 0.006, delay: i * 0.27 });
+  });
+}
+
+export function playGrown(enabled) {
+  if (!enabled) return;
+  [523, 659, 784, 1047].forEach((freq, i) => playTone({ freq, type: 'triangle', duration: 0.7, gain: 0.07, delay: i * 0.03 }));
+  [1319, 1568, 2093].forEach((freq, i) => playTone({ freq, duration: 0.25, gain: 0.04, delay: 0.25 + i * 0.09 }));
+}
+
+export function playUnlock(enabled) {
+  if (!enabled) return;
+  [0, 0.18].forEach((delay) => playNoise({ from: 2400, q: 4, duration: 0.04, gain: 0.16, delay }));
+  playTone({ freq: 392, type: 'triangle', duration: 0.14, gain: 0.09, delay: 0.5 });
+  playTone({ freq: 784, type: 'triangle', duration: 0.4, gain: 0.09, delay: 0.6 });
+}

@@ -570,6 +570,7 @@
 .lv-slot--wrong { border-color: var(--feedback-error); color: var(--feedback-error); }
 
 .lv-message { margin: 0; min-height: 2.7em; display: grid; place-items: center; font-weight: 700; line-height: 1.35; color: var(--text-secondary); }
+.lv-stage__top .lv-message { flex: 1; min-height: 0; padding: 0 6px; text-align: center; }
 .lv-message--right { font: 600 1.25rem/1.35 var(--font-display); color: var(--feedback-success); }
 
 .lv-options { width: 100%; display: grid; gap: 12px; }
@@ -802,7 +803,7 @@
   .lv-sheet__card .tactile-btn, .lv-sheet__more button { min-height: 48px; }
   .lv-sheet__card .mv-block--h { width: 30px; height: 30px; }
   .lv-sheet__card .mv-block--t { height: 30px; }
-  .lv-message:empty { min-height: 0; }
+  .lv-stage--corner .lv-message:empty { min-height: 0; }
   .lv-stage { padding-block: 4px 6px; }
   .lv-stage .mv-dots { --space: 84px; }
   .lv-result__card { gap: 4px; }

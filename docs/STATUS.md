@@ -141,3 +141,23 @@
 - Stage 4 had a tapered bat, so the flat blade from stage 5 was placed on it. The draft is unchanged.
 - The user chose idea 2 for the Times Titan. Stages 3 to 10 have only an idle picture, so she jumps or shakes but keeps the same face.
 - Checked in Chromium at 320x568 for all 10 worlds, plus boss wins and losses. Not checked on a real phone.
+
+## Gully's hello cards
+- From the notification demo in `docs/temp.html`: Gully says hello in the morning, afternoon and evening, once each, and cheers a streak at 3, 7, 14 days and on. Rules and words are in `src/engine/greetings.js`.
+- The card lies over the top of a tab, leaves after 9 seconds and never blocks Play. It never mentions missed days, and never shows right after a round unless it is a streak cheer.
+- Lock-screen notifications are not built. They need the game online plus a small sender (planned with Cloudflare), a grown-up's yes, and agreed times.
+
+## Test mode characters and the world-finished demo
+- Playtest mode opens every Gully stage on the Gully tab (tap one to see it) and adds a row with all bosses. Normal play and production builds are unchanged.
+- `docs/temp.html#world-finished` is the first demo of the celebration below.
+
+## The world-finished celebration is in the game
+- The first win over a boss plays four parts: last ball, stars and score, Gully grows, next world opens. World 10 ends with the cup and every character. A tap moves on, and progress is saved before it starts.
+- `src/components/levels/WorldFinished.jsx`. The Test button in playtest mode plays it for any world.
+- Sounds are made in code and follow the sound button, which starts off. Waiting for four free recordings from the user in `art/sounds/`: `bat`, `cheer`, `roar` and `clap`.
+- Not checked on a real phone.
+
+## Gully has every face, and the cup is real
+- Stages 3 to 10 now have win, oops and thinking pictures (H-06), 24 in all. The game shows them after answers, in hints and in the celebration.
+- The Champions Cup picture (H-07) replaces the line drawing at the end of World 10. The original is `art/cup.png`.
+- `scripts/cut_gully.py` gives all poses of a stage one crop, so she never jumps when her face changes.

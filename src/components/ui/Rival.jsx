@@ -3,13 +3,15 @@ import './Rival.css';
 const ART = import.meta.glob('../../assets/rivals/*.webp', { eager: true, import: 'default' });
 const artOf = (name) => ART[`../../assets/rivals/${name}.webp`];
 
-const idleOf = (world) => artOf(world === 1 ? 'captain-carry-idle' : `world-${String(world).padStart(2, '0')}`);
+const nameOf = (world) => (world === 1 ? 'captain-carry' : `world-${String(world).padStart(2, '0')}`);
+
+/** The picture file for a boss and mood, or the idle one. */
+export const rivalArt = (world, mood = 'idle') => artOf(`${nameOf(world)}-${mood}`) ?? artOf(nameOf(world));
 
 /**
  * The boss of a world. See docs/CHARACTER.md.
- * `mood` is idle, surprised, clap or proud. Only Captain Carry has the extra pictures; the others keep their idle one.
+ * `mood` is idle, surprised, clap or proud. A boss without that picture keeps the idle one.
  */
 export function Rival({ world, size, mood = 'idle' }) {
-  const src = (world === 1 && artOf(`captain-carry-${mood}`)) || idleOf(world);
-  return <img src={src} alt="" draggable="false" className="rival" style={{ width: size, height: size }} />;
+  return <img src={rivalArt(world, mood)} alt="" draggable="false" className="rival" style={{ width: size, height: size }} />;
 }

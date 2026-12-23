@@ -387,44 +387,6 @@ a:focus-visible {
   animation: none;
 }
 
-/* FX-27: Gully reaches her next stage */
-.mascot--grow .mascot__body {
-  animation: mascotGrow 900ms var(--ease-bounce);
-}
-
-.mascot--grow::before {
-  content: '';
-  position: absolute;
-  inset: -35%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 243, 196, 0.85), rgba(184, 242, 106, 0.35) 45%, transparent 68%);
-  pointer-events: none;
-  animation: growGlow 1400ms ease-out both;
-}
-
-@keyframes mascotGrow {
-  0% {
-    transform: scale(0.55);
-  }
-  60% {
-    transform: scale(1.14);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes growGlow {
-  0% {
-    opacity: 1;
-    transform: scale(0.4);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.25);
-  }
-}
-
 .mascot--jump .mascot__body {
   animation: mascotJump 460ms var(--ease-bounce);
 }

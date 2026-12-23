@@ -187,7 +187,7 @@ describe('Lessons of Worlds 3 to 10', () => {
       expect(Boolean(p.title && p.text && (p.visual || p.play)), name).toBe(true);
       expect(Boolean(p.play) === Boolean(p.done), name).toBe(true);
     }
-    for (const w of WORLDS) expect([w.built, Boolean(w.boss.name && w.boss.won)]).toEqual([true, true]);
+    for (const w of WORLDS) expect([w.built, Boolean(w.boss.name && w.boss.loses)]).toEqual([true, true]);
   });
 
   it('teaches only true sums', () => {

@@ -1,10 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
+import { WORLDS } from '../engine/index.js';
+import { WorldFinished } from '../components/levels/WorldFinished.jsx';
 import { TactileButton } from '../components/ui/TactileButton.jsx';
 import './PlaytestPanel.css';
 
-/** The Test button on the map, and its two tools. */
+const SAMPLE = { stars: 3, correct: 22, total: 24, brainScoreDelta: 30, beatClock: true, newLights: 9 };
+
+/** The Test button on the map, and its tools. */
 export default function PlaytestPanel({ onReset, onReplayOnboarding }) {
+  const [world, setWorld] = useState(null); // the celebration being watched
   const dialogRef = useRef(null);
   const run = (action) => () => {
     dialogRef.current.close();
@@ -25,10 +30,15 @@ export default function PlaytestPanel({ onReset, onReplayOnboarding }) {
       <dialog ref={dialogRef} className="playtest-card" aria-labelledby="playtest-title">
         <h2 id="playtest-title">Playtest mode</h2>
         <p>Every built level is open. Real progress is saved separately and is not changed here.</p>
+        <p id="playtest-worlds">Watch a world being finished:</p>
+        <div className="playtest-worlds" role="group" aria-labelledby="playtest-worlds">
+          {WORLDS.map((w) => <button key={w.id} type="button" onClick={run(() => setWorld(w.num))}>{w.num}</button>)}
+        </div>
         <TactileButton fullWidth onClick={run(onReset)}>Reset test progress</TactileButton>
         <TactileButton fullWidth variant="outline-dark" onClick={run(onReplayOnboarding)}>Replay onboarding</TactileButton>
         <TactileButton fullWidth variant="outline-dark" onClick={() => dialogRef.current.close()}>Close</TactileButton>
       </dialog>
+      {world ? <WorldFinished world={world} outcome={SAMPLE} totalStars={world * 27} soundEnabled onDone={() => setWorld(null)} /> : null}
     </>
   );
 }

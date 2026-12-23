@@ -128,6 +128,8 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
       mul: { rating: 260, tier: 1, recentAttempts: [] },
     },
     nemesisFacts: [],
+    helloSeen: '',        // last hello card, '2026-01-10:morning', see greetings.js
+    streakCheerSeen: '',  // last streak cheer, '2026-01-10:3'
     streak: {
       current: 0,
       longest: 0,

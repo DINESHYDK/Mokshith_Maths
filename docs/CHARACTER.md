@@ -67,7 +67,7 @@ Check `docs/EFFECTS.md` before building any motion, and turn movement off when t
 
 **World 1 needs five images**: four for stage 1, plus `stage-02/idle.png` for the reveal after the boss. Make later stages when their world is built.
 
-**Adding artwork**: put the originals in `art/gully/`, run `python scripts/cut_gully.py` (needs Pillow and numpy), then list new poses in `ART` in `src/components/ui/Mascot.jsx`. Idle pictures are found on their own. A missing pose falls back to idle; stages 3 to 10 have only idle so far.
+**Adding artwork**: put the originals in `art/gully/`, run `python scripts/cut_gully.py` (needs Pillow and numpy), and the app finds the four poses by file name. All 10 stages have all four. The small star that the Gemini app adds in the corner is left out by the script.
 
 **Welcome screens** use five more newborn poses: `sleep`, `drowsy`, `giggle`, `wave` and `dream`.
 
@@ -160,11 +160,11 @@ Originals are in `art/captain-carry/`. `scripts/cut_gully.py` cuts them too, and
 
 ## The Times Titan, the World 2 boss
 
-A giant of 12 soft blocks, 3 across and 4 down, so he is a times table himself. He is big, strong and gentle, and he loves showing off his tables. Like Captain Carry he is never scary or mean. He is idea 2 of task C-13, chosen by the user. Task C-23 asks for three more poses.
+A giant of 12 soft blocks, 3 across and 4 down, so he is a times table himself. He is big, strong and gentle, and he loves showing off his tables. Like Captain Carry he is never scary or mean. He is idea 2 of task C-13, chosen by the user. He has the same three reactions as Captain Carry.
 
 ## The bosses of Worlds 3 to 10
 
-Names, first words and winning lines live in `themes.js`. Originals are in `art/bosses/`, and `Rival.jsx` shows them. All of them are funny and a little too sure of themselves, never scary or mean. Each has one idle picture.
+Names, first words and losing lines live in `themes.js`. Originals are in `art/bosses/`, and `Rival.jsx` shows them. All of them are funny and a little too sure of themselves, never scary or mean. Worlds 3 to 10 have one idle picture each.
 
 | World | Boss | Looks like | Who they are | Picture task |
 | --- | --- | --- | --- | --- |

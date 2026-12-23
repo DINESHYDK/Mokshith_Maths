@@ -9,6 +9,7 @@ import {
   getQueue,
   getRecord,
   getStageInWorld,
+  getWorldStars,
   inningsTimeMs,
   isWorldOpen,
   levelsOf,
@@ -19,6 +20,7 @@ import { GullyStage } from '../ui/Mascot.jsx';
 import { ConceptPlayer } from './ConceptPlayer.jsx';
 import { LevelResult } from './LevelResult.jsx';
 import { LevelRound } from './LevelRound.jsx';
+import { WorldFinished } from './WorldFinished.jsx';
 import { roundName } from './roundNames.js';
 import '../gameplay/Gameplay.css';
 import './Levels.css';
@@ -27,10 +29,10 @@ import './Levels.css';
  * Runs one level: lesson, rounds and results.
  * intent: 'next' (continue the path) | 'practice' (extra nets) | 'trick' (just the lesson)
  */
-export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onToggleSound, onRoundDone, onExit, onOpenLevel }) {
+export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onToggleSound, onRoundDone, onExit, onOpenLevel, onOpenWorld }) {
   const record = getRecord(profile.worldProgress, level.id);
   const lessons = CONCEPTS[skillOf(level)];
-  const [stage] = useState(() => getStageInWorld(profile.worldProgress, level.world)); // she only grows on the result screen
+  const [stage] = useState(() => getStageInWorld(profile.worldProgress, level.world)); // she only grows in the celebration
 
   const startRound = (kind, extra) => {
     const current = getRecord(profile.worldProgress, level.id);
@@ -67,9 +69,10 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
 
   const handleFinish = (results, beatClock) => {
     const result = onRoundDone({ level, kind: round.kind, extra: round.extra, results, beatClock, bossRun: round.bossRun });
-    if (result.type === 'cleared' || result.type === 'bossWon') playNemesisFanfare(soundEnabled);
+    const celebrates = result.type === 'bossWon' && result.firstClear;
+    if (result.type === 'cleared' || (result.type === 'bossWon' && !celebrates)) playNemesisFanfare(soundEnabled);
     setOutcome(result);
-    setView('result');
+    setView(celebrates ? 'celebration' : 'result');
   };
 
   const world = WORLDS[level.world - 1];
@@ -98,6 +101,14 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
           onToggleSound={onToggleSound}
           onFinish={handleFinish}
           onExit={onExit}
+        />
+      ) : view === 'celebration' ? (
+        <WorldFinished
+          world={level.world}
+          outcome={outcome}
+          totalStars={getWorldStars(profile.worldProgress)}
+          soundEnabled={soundEnabled}
+          onDone={() => (nextWorld ? onOpenWorld(nextWorld.num) : onExit())}
         />
       ) : (
         <LevelResult
