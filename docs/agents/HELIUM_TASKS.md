@@ -4,13 +4,15 @@
 
 | Task | What | Status |
 | --- | --- | --- |
-| H-01 | Three Baby Gully images | READY |
-| H-02 | Play World 1 from Level 6 and report problems | REDO |
-| H-03 | Research for World 2, times tables | READY |
+| H-01 | Three Baby Gully images | MOVED to C-04 |
+| H-02 | Play World 1 from Level 6 and report problems | MOVED to C-07 |
+| H-03 | Research for World 2, times tables | MOVED to C-08 |
 | H-04 | Check that every word is easy to read | DONE |
-| H-05 | Sleeping Gully image | READY |
+| H-05 | Sleeping Gully image | MOVED to C-01 |
 
-Status: `READY` (do it), `REVIEW` (Claude is checking), `DONE`, `REDO` (see the note under the task). Only Claude changes it.
+**Nothing is waiting here right now.** The open tasks moved to `docs/agents/CHATGPT.md`, so two agents never do the same job.
+
+Status: `READY` (do it), `MOVED` (do not do it), `REVIEW` (Claude is checking), `DONE`, `REDO` (see the note under the task). Only Claude changes it.
 
 ## Report format
 

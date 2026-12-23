@@ -69,7 +69,7 @@ Check `docs/EFFECTS.md` before building any motion, and turn movement off when t
 
 **Adding artwork**: put the originals in `art/gully/`, run `python scripts/cut_gully.py` (needs Pillow and numpy), then list the new files in `ART` in `src/components/ui/Mascot.jsx`. A missing pose falls back to idle.
 
-**Before World 2**: Baby Gully still needs `thinking`, `win` and `oops` (task H-01 in `docs/agents/HELIUM_TASKS.md`).
+**Before World 2**: Baby Gully still needs `thinking`, `win` and `oops` (task C-04 in `docs/agents/CHATGPT.md`).
 
 **Headband**: the onboarding choice was removed, because the first headband appears at stage 4. The old `sparkyVisor` profile field is kept but unused.
 
