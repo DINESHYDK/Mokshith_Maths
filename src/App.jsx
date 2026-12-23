@@ -211,7 +211,7 @@ export default function App() {
     <>
     {PlaytestPanel && nav.tab === 'map' ? (
       <Suspense fallback={null}>
-        <PlaytestPanel onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
+        <PlaytestPanel name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
       </Suspense>
     ) : null}
     <Home
@@ -219,6 +219,7 @@ export default function App() {
       tab={nav.tab}
       world={nav.world ?? currentWorld}
       mood={mood}
+      soundEnabled={soundEnabled}
       shieldBanner={shieldBanner}
       onTab={toTab}
       onOpenWorlds={() => open({ view: 'worlds' })}

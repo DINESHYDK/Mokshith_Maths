@@ -8,7 +8,7 @@ import { MapTab } from './MapTab.jsx';
 import './Home.css';
 
 /** The three tabs. Every other screen opens on top and hides the tab bar. */
-export function Home({ profile, tab, world, mood, shieldBanner, onTab, onOpenWorlds, onOpenWall, onBack, onPlayLevel, onChangeMood, onLaunchMode, onOpenCoach, onGreeted }) {
+export function Home({ profile, soundEnabled, tab, world, mood, shieldBanner, onTab, onOpenWorlds, onOpenWall, onBack, onPlayLevel, onChangeMood, onLaunchMode, onOpenCoach, onGreeted }) {
   const stage = getGullyStage(profile.worldProgress);
   const theme = WORLDS[world - 1];
   const tabs = [
@@ -24,7 +24,7 @@ export function Home({ profile, tab, world, mood, shieldBanner, onTab, onOpenWor
       ) : tab === 'arcade' ? (
         <ArcadeTab profile={profile} mood={mood} onChangeMood={onChangeMood} onLaunchMode={onLaunchMode} />
       ) : (
-        <GullyTab profile={profile} onOpenCoach={onOpenCoach} />
+        <GullyTab profile={profile} soundEnabled={soundEnabled} onOpenCoach={onOpenCoach} />
       )}
       {shieldBanner ? null : <GreetingCard profile={profile} onSeen={onGreeted} />}
       <nav className="home-tabs" aria-label="Main">

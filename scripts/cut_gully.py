@@ -5,6 +5,7 @@ Usage: python scripts/cut_gully.py                    every picture (needs Pillo
 
 Reads art/gully/stage-XX/<pose>.png, writes src/assets/gully/stage-XX-<pose>.webp.
 Reads art/cup.png, writes src/assets/cup.webp.
+Reads art/DiaryMilkSilk.png (already cut out), writes src/assets/gift.webp.
 Reads art/captain-carry/<pose>.png, writes src/assets/rivals/captain-carry-<pose>.webp.
 Reads art/bosses/world-XX.png and world-XX-<pose>.png, writes src/assets/rivals/ files of the same name.
 Every pose of a stage shares one crop, so she stays in place when the pose changes.
@@ -24,7 +25,8 @@ MARGIN = 12
 BOSS_CROP = {"world-02": (16, -55, 992)}  # bosses with several poses share a crop
 BOSS_HOLES = {"world-03": [(435, 200)], "world-07": [(518, 152)]}  # a point inside each handle
 GULLY_HOLES = {"stage-08-win": [(672, 484)]}
-CUP_HOLES = [(235, 390), (790, 390)]
+CUP_HOLES = [(222, 345), (800, 345)]
+GIFT_CROP = (900, 40, 1700, 1640)
 CORNER_MARK = (967, 967)  # pictures from the Gemini app have a small star in this corner of the background
 
 
@@ -114,6 +116,16 @@ def save(pairs, crop=None, smallest=0, **options):
         print(out.name, crop, out.stat().st_size // 1024, "KB")
 
 
+def save_gift():
+    """The real chocolate he wins. Its background is already see-through, so it only needs a crop without the corner star."""
+    image = Image.open(ROOT / "art/DiaryMilkSilk.png").crop(GIFT_CROP)
+    image = image.crop(image.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox())
+    image = image.resize((round(image.width * 960 / image.height), 960), Image.LANCZOS)
+    out = ROOT / "src/assets/gift.webp"
+    image.save(out, quality=86, alpha_quality=92, method=6)
+    print(out.name, image.size, out.stat().st_size // 1024, "KB")
+
+
 def jobs():
     fixed_left = (1024 - CROP) // 2
     for folder in sorted((ROOT / "art/gully").glob("stage-*")):
@@ -142,5 +154,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(max_workers=4) as pool:
         work = [pool.submit(save, pairs, crop, **options) for pairs, crop, options in jobs()
                 if not wanted or any(name in out.stem for name in wanted for _, out in pairs)]
+        if not wanted or "gift" in wanted:
+            work.append(pool.submit(save_gift))
         for job in work:
             job.result()

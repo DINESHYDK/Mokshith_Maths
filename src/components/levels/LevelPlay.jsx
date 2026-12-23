@@ -107,6 +107,7 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
           world={level.world}
           outcome={outcome}
           totalStars={getWorldStars(profile.worldProgress)}
+          name={profile.player?.nickname || profile.player?.name}
           soundEnabled={soundEnabled}
           onDone={() => (nextWorld ? onOpenWorld(nextWorld.num) : onExit())}
         />

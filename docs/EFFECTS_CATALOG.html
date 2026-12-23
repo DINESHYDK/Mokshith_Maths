@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MokshithSpark — Effects &amp; Dopamine Catalog (FX-01 to FX-28)</title>
+  <title>MokshithSpark — Effects &amp; Dopamine Catalog (FX-01 to FX-29)</title>
   <style>
     :root {
       --bg: #161926;
@@ -743,7 +743,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="btn-toggle-sb" class="icon-btn" aria-label="Toggle sidebar">☰ Menu</button>
-          <span id="crumb" class="crumb"><strong>All 28 Effects</strong> &bull; Overview</span>
+          <span id="crumb" class="crumb"><strong>All 29 Effects</strong> &bull; Overview</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="btn-audio-toggle" class="icon-btn" aria-pressed="true">Sound: On</button>
@@ -757,7 +757,7 @@
           <div class="hero">
             <h1>MokshithSpark Effects &amp; Dopamine Catalog</h1>
             <p>
-              All <strong>28 finalized effects</strong> (<code>FX-01</code> to <code>FX-28</code>) in one living specification. Click any item in the collapsible sidebar—or a card below—to inspect it <strong>individually</strong> with a live playable demo, exact timings, mode rules, and copy-ready code notes. Companion fast-lookup file: <code>docs/EFFECTS.md</code>.
+              All <strong>29 finalized effects</strong> (<code>FX-01</code> to <code>FX-29</code>) in one living specification. Click any item in the collapsible sidebar—or a card below—to inspect it <strong>individually</strong> with a live playable demo, exact timings, mode rules, and copy-ready code notes. Companion fast-lookup file: <code>docs/EFFECTS.md</code>.
             </p>
           </div>
 
@@ -1175,6 +1175,18 @@
           };
         }
       },
+      { id:'FX-29', cat:'F. Sparky Mascot', name:'The Real Gift', mode:'After the World 10 cup', timing:'He taps 3 times, then about 4s. This card shows only the turn.', status:'Shipped',
+        use:'The last surprise: a gift box with his name falls into the stadium, opens after three taps, and a real chocolate rises out in 3D.',
+        trigger:'The button after the cup, or "Your champion\'s gift" on the Gully tab',
+        reduced:'The box and the chocolate simply appear. No silk, bubbles or turning.',
+        spec:`<WorldFinished world={10} giftOnly />`,
+        mount(stage) {
+          stage.innerHTML = `<div style="perspective:900px"><img id="gf" alt="Chocolate" height="190" src="../src/assets/gift.webp"></div><div class="stage-controls"><button class="icon-btn primary" id="gf-play">Reveal</button></div>`;
+          stage.querySelector('#gf-play').onclick = () => {
+            stage.querySelector('#gf').animate([{ transform:'translateY(60px) scale(.25) rotateY(-1080deg)' }, { transform:'scale(1.14) rotateY(-20deg)', offset:.85 }, { transform:'none' }], { duration:2400, easing:'cubic-bezier(.2,.6,.25,1)' });
+          };
+        }
+      },
       { id:'FX-28', cat:'F. Sparky Mascot', name:'Gully Lights Up the Lane', mode:'Welcome screens', timing:'1700ms, then the name page', status:'Shipped',
         use:'The player wakes Gully with six taps. Warm light spreads from her and the night gets brighter before she asks for a name.',
         trigger:'Sixth tap on sleeping Gully',
@@ -1292,7 +1304,7 @@
         !q || f.id.toLowerCase().includes(q) || f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q) || f.use.toLowerCase().includes(q)
       );
 
-      let html = `<button class="sb-overview-btn ${activeId === null ? 'active' : ''}" id="sb-all-btn"><span>All 28 Effects</span><span>${EFFECTS.length}</span></button>`;
+      let html = `<button class="sb-overview-btn ${activeId === null ? 'active' : ''}" id="sb-all-btn"><span>All 29 Effects</span><span>${EFFECTS.length}</span></button>`;
       const cats = [...new Set(filtered.map(f => f.cat))];
       cats.forEach(cat => {
         const items = filtered.filter(f => f.cat === cat);
@@ -1332,7 +1344,7 @@
       history.replaceState(null, '', '#overview');
       viewOverview.classList.remove('hidden');
       viewDetail.classList.add('hidden');
-      crumb.innerHTML = `<strong>All 28 Effects</strong> &bull; Overview`;
+      crumb.innerHTML = `<strong>All 29 Effects</strong> &bull; Overview`;
       buildSidebar(document.getElementById('sb-search').value);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

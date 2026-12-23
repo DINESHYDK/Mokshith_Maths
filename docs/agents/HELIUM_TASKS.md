@@ -32,7 +32,7 @@ Four pictures in each batch. Most useful first, so it is fine if your limits run
 | 5 | Stage 10 oops, stage 3 thinking, stage 4 thinking | DONE, approved |
 | 6 | Stages 5, 6 and 7 thinking | DONE, approved |
 | 7 | Stages 8, 9 and 10 thinking | DONE, approved |
-| 8 | The Champions Cup (H-07) | DONE, approved: `cup_1.png`, with the tennis ball |
+| 8 | The Champions Cup (H-07) | DONE: the user chose `cup_2.png`, plain gold |
 
 **The user may make these in the Gemini app instead**, with the full prompts in `docs/agents/GEMINI_PROMPTS.md`. Then only check their files and report. The Gemini app's small corner star is fine: do not fail or redo a picture for it.
 

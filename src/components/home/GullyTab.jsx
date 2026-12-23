@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
+import { ChevronRight, Gift } from 'lucide-react';
+import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars, isWorldCleared } from '../../engine/index.js';
 import { PLAYTEST } from '../../playtest/playtest.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
+import { WorldFinished } from '../levels/WorldFinished.jsx';
 import { InstallCard } from './InstallCard.jsx';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
 import lane from '../../assets/scenes/lane-morning.webp';
@@ -18,12 +19,13 @@ const ROOM_LINES = [
   'Pads on. Bowl to me!', 'Did you see that six?', "I'm the captain now!", 'We made it to the stadium!',
 ];
 
-export function GullyTab({ profile, onOpenCoach }) {
+export function GullyTab({ profile, soundEnabled, onOpenCoach }) {
   const player = profile.player ?? {};
   const reached = getGullyStage(profile.worldProgress);
   const [picked, setPicked] = useState(null); // playtest only: a stage tapped on the shelf
   const stage = picked ?? reached;
   const isOpen = (num) => PLAYTEST || num <= reached;
+  const [seesGift, setSeesGift] = useState(false);
   const goal = player.dailyGoalQuestions || 20;
   const today = getSolvedToday(profile.recentSessions);
   const rank = getBrainRank(profile.brainScore);
@@ -55,6 +57,13 @@ export function GullyTab({ profile, onOpenCoach }) {
         <p>{rank.title}{rank.nextTitle ? `. ${rank.pointsToNext} points to ${rank.nextTitle}` : ''}</p>
       </div>
 
+      {isWorldCleared(profile.worldProgress, WORLDS.length) ? (
+        <button type="button" className="coach-btn gift-btn" onClick={() => setSeesGift(true)}>
+          Your champion's gift
+          <Gift size={24} strokeWidth={2.5} aria-hidden="true" />
+        </button>
+      ) : null}
+
       <h2>Watch her grow</h2>
       <ol className="gully-shelf" ref={shelfRef} tabIndex={0} aria-label="Growth stages">
         {WORLDS.map((w) => (
@@ -75,6 +84,8 @@ export function GullyTab({ profile, onOpenCoach }) {
       </ol>
 
       {BossShelf ? <Suspense fallback={null}><BossShelf /></Suspense> : null}
+
+      {seesGift ? <WorldFinished world={WORLDS.length} giftOnly name={name} soundEnabled={soundEnabled} onDone={() => setSeesGift(false)} /> : null}
 
       <InstallCard />
 

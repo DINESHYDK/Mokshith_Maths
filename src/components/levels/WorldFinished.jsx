@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Grid3x3, Lock, Star, Trophy } from 'lucide-react';
+import { ArrowRight, Gift as GiftIcon, Grid3x3, Lock, Star, Trophy } from 'lucide-react';
 import { GULLY_STAGES, WORLDS } from '../../engine/index.js';
 import { playBatHit, playGrowing, playGrown, playNemesisFanfare, playStarLand, playUnlock } from '../../utils/sound.js';
 import { WorldArt } from '../home/WorldArt.jsx';
 import { gullyArt } from '../ui/Mascot.jsx';
 import { rivalArt } from '../ui/Rival.jsx';
+import { GIFT_ART, Gift } from './Gift.jsx';
 import cup from '../../assets/cup.webp';
 import lane from '../../assets/scenes/lane-morning.webp';
 import nets from '../../assets/scenes/nets-evening.webp';
@@ -18,6 +19,7 @@ const PARTS = {
   grow: { ms: 8200, cues: [[1300, playGrowing], [3850, playGrown]] },
   next: { ms: null, cues: [[1950, playUnlock]] },
   cup: { ms: null, cues: [[900, playNemesisFanfare], [2600, playGrown]] },
+  gift: { ms: null, cues: [] },
 };
 const TAP_GUARD_MS = 450; // he may still be tapping from the last answer
 
@@ -157,16 +159,18 @@ function Cup() {
   );
 }
 
-const VIEWS = { ball: LastBall, stars: Stars, grow: Grows, next: NextWorld, cup: Cup };
+const VIEWS = { ball: LastBall, stars: Stars, grow: Grows, next: NextWorld, cup: Cup, gift: Gift };
 
 /**
  * FX-27: the celebration after the first win over a boss. It plays by itself, and a tap moves on.
  * His progress is already saved, so leaving early loses nothing.
+ * World 10 ends with a real gift. `giftOnly` opens just that, so he can see it again.
  */
-export function WorldFinished({ world, outcome, totalStars, soundEnabled, onDone }) {
+export function WorldFinished({ world, outcome, totalStars, name, giftOnly = false, soundEnabled, onDone }) {
   const last = world === WORLDS.length;
-  const parts = last ? ['ball', 'stars', 'cup'] : ['ball', 'stars', 'grow', 'next'];
+  const parts = giftOnly ? ['gift'] : last ? ['ball', 'stars', 'cup', 'gift'] : ['ball', 'stars', 'grow', 'next'];
   const [index, setIndex] = useState(0);
+  const [giftOpened, setGiftOpened] = useState(false);
   const [size, setSize] = useState({ w: 360, h: 640 });
   const boxRef = useRef(null);
   const shownAt = useRef(0);
@@ -186,7 +190,7 @@ export function WorldFinished({ world, outcome, totalStars, soundEnabled, onDone
     window.addEventListener('resize', measure);
     // Load the later pictures now, so nothing pops in half way.
     const later = last
-      ? [cup, ...WORLDS.flatMap((x) => [gullyArt(x.num, 'happy'), rivalArt(x.num, 'clap')])]
+      ? [cup, GIFT_ART, gullyArt(10, 'thinking'), ...WORLDS.flatMap((x) => [gullyArt(x.num, 'happy'), rivalArt(x.num, 'clap')])]
       : [gullyArt(world), gullyArt(world + 1), gullyArt(world + 1, 'happy'), rivalArt(world, 'clap'), rivalArt(world + 1)];
     for (const src of later) new Image().src = src;
     return () => window.removeEventListener('resize', measure);
@@ -194,10 +198,10 @@ export function WorldFinished({ world, outcome, totalStars, soundEnabled, onDone
 
   useEffect(() => {
     shownAt.current = performance.now();
-    const timers = cues.filter(([, , star]) => star === undefined || star < outcome.stars).map(([at, play]) => setTimeout(() => play(soundEnabled), at));
+    const timers = cues.filter(([, , star]) => star === undefined || star < outcome?.stars).map(([at, play]) => setTimeout(() => play(soundEnabled), at));
     if (ms) timers.push(setTimeout(goOn, ms));
     return () => timers.forEach(clearTimeout);
-  }, [cues, goOn, ms, outcome.stars, soundEnabled]);
+  }, [cues, goOn, ms, outcome?.stars, soundEnabled]);
 
   const View = VIEWS[part];
   return (
@@ -209,13 +213,17 @@ export function WorldFinished({ world, outcome, totalStars, soundEnabled, onDone
       aria-label="World finished"
     >
       <div className="wf__part" key={part} aria-live="polite">
-        <View world={world} outcome={outcome} totalStars={totalStars} w={size.w} h={size.h} />
+        <View world={world} outcome={outcome} totalStars={totalStars} w={size.w} h={size.h} name={name} soundEnabled={soundEnabled} onOpened={() => setGiftOpened(true)} />
       </div>
       {ms ? (
         <button type="button" className="wf__tap">Tap to go on</button>
-      ) : (
+      ) : part === 'cup' ? (
+        <button type="button" className="wf__go" onClick={goOn}>
+          Wait, what is that? <GiftIcon size={22} strokeWidth={2.5} aria-hidden="true" />
+        </button>
+      ) : part === 'gift' && !giftOpened ? null : (
         <button type="button" className="wf__go" onClick={onDone}>
-          {next ? `Go to ${next.title}` : 'Back to the map'} <ArrowRight size={20} strokeWidth={2.75} aria-hidden="true" />
+          {next ? `Go to ${next.title}` : giftOnly ? 'Close' : "Let's go and get it!"} {giftOnly ? null : <ArrowRight size={20} strokeWidth={2.75} aria-hidden="true" />}
         </button>
       )}
     </section>

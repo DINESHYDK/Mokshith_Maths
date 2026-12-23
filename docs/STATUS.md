@@ -161,3 +161,10 @@
 - Stages 3 to 10 now have win, oops and thinking pictures (H-06), 24 in all. The game shows them after answers, in hints and in the celebration.
 - The Champions Cup picture (H-07) replaces the line drawing at the end of World 10. The original is `art/cup.png`.
 - `scripts/cut_gully.py` gives all poses of a stage one crop, so she never jumps when her face changes.
+
+## The real gift after the cup
+- After the World 10 cup, a gift box with the player's name falls into the stadium. Three taps open it, and a real Dairy Milk Silk rises out, turning in 3D (FX-29, `Gift.jsx`, `Gift.css`, `giftSky.js`). A finger can turn the chocolate.
+- "Your champion's gift" on the Gully tab plays it again once World 10 is won. Playtest mode has "Watch the real gift".
+- The user chose the plain gold cup (`cup_2`), so it replaced the tennis ball cup.
+- Must do before a public release: only the brother's account may see the gift. Everyone else's World 10 ends with the cup. The rule is in `docs/CLOUD_PLAN.md`, "The real gift".
+- Not checked on a real phone.

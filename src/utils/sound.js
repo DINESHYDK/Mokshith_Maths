@@ -119,6 +119,30 @@ export function playGrown(enabled) {
   [1319, 1568, 2093].forEach((freq, i) => playTone({ freq, duration: 0.25, gain: 0.04, delay: 0.25 + i * 0.09 }));
 }
 
+/* The real gift (FX-29) */
+export function playGiftLand(enabled) {
+  if (!enabled) return;
+  playTone({ freq: 130, slideTo: 55, duration: 0.22, gain: 0.22 });
+  playNoise({ from: 420, to: 160, duration: 0.14, gain: 0.2 });
+}
+
+/** Each tap climbs, so the third one feels close. */
+export function playGiftTap(enabled, index) {
+  if (!enabled) return;
+  playNoise({ from: 900 + index * 500, q: 2, duration: 0.09, gain: 0.14 });
+  [392, 523, 659].slice(0, index + 1).forEach((freq, i) => playTone({ freq, type: 'triangle', duration: 0.16, gain: 0.08, delay: i * 0.07 }));
+}
+
+/** Lid pops, the chocolate spins up, a big chord as it arrives, then sparkles. Timed to Gift.css. */
+export function playGiftOpen(enabled) {
+  if (!enabled) return;
+  playTone({ freq: 180, slideTo: 720, type: 'triangle', duration: 0.16, gain: 0.16, delay: 0.4 });
+  playNoise({ from: 500, to: 5200, q: 0.8, duration: 0.8, gain: 0.1, delay: 0.42 });
+  [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319].forEach((freq, i) => playTone({ freq, duration: 0.3, gain: 0.05, delay: 0.75 + i * 0.19 }));
+  [131, 262, 523, 659, 784, 1047].forEach((freq) => playTone({ freq, type: 'triangle', duration: 1.8, gain: 0.06, delay: 2.85 }));
+  [1568, 2093, 1760, 2637, 2093, 3136].forEach((freq, i) => playTone({ freq, duration: 0.35, gain: 0.03, delay: 3.1 + i * 0.13 }));
+}
+
 export function playUnlock(enabled) {
   if (!enabled) return;
   [0, 0.18].forEach((delay) => playNoise({ from: 2400, q: 4, duration: 0.04, gain: 0.16, delay }));

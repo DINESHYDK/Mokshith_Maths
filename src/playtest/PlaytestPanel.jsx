@@ -8,7 +8,7 @@ import './PlaytestPanel.css';
 const SAMPLE = { stars: 3, correct: 22, total: 24, brainScoreDelta: 30, beatClock: true, newLights: 9 };
 
 /** The Test button on the map, and its tools. */
-export default function PlaytestPanel({ onReset, onReplayOnboarding }) {
+export default function PlaytestPanel({ name, onReset, onReplayOnboarding }) {
   const [world, setWorld] = useState(null); // the celebration being watched
   const dialogRef = useRef(null);
   const run = (action) => () => {
@@ -34,11 +34,12 @@ export default function PlaytestPanel({ onReset, onReplayOnboarding }) {
         <div className="playtest-worlds" role="group" aria-labelledby="playtest-worlds">
           {WORLDS.map((w) => <button key={w.id} type="button" onClick={run(() => setWorld(w.num))}>{w.num}</button>)}
         </div>
+        <TactileButton fullWidth onClick={run(() => setWorld('gift'))}>Watch the real gift</TactileButton>
         <TactileButton fullWidth onClick={run(onReset)}>Reset test progress</TactileButton>
         <TactileButton fullWidth variant="outline-dark" onClick={run(onReplayOnboarding)}>Replay onboarding</TactileButton>
         <TactileButton fullWidth variant="outline-dark" onClick={() => dialogRef.current.close()}>Close</TactileButton>
       </dialog>
-      {world ? <WorldFinished world={world} outcome={SAMPLE} totalStars={world * 27} soundEnabled onDone={() => setWorld(null)} /> : null}
+      {world ? <WorldFinished world={world === 'gift' ? WORLDS.length : world} giftOnly={world === 'gift'} name={name} outcome={SAMPLE} totalStars={world * 27} soundEnabled onDone={() => setWorld(null)} /> : null}
     </>
   );
 }

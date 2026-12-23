@@ -92,6 +92,17 @@ Because Mokshith plays on mobile, **gameplay must stay instant and never wait on
 
 ---
 
+### The real gift: one account only (must do before a public release)
+
+Decided by the user. Players will sign in with a name and a password. The Dairy Milk Silk scene after the World 10 cup (FX-29, `Gift.jsx`) is a promise of a real chocolate, so **only the account named Mokshith may see it**.
+
+- The sign-in name ignores capital letters: `Mokshith`, `mokshith` and `MOKSHITH` are the same account. Names are unique, so nobody else can take it.
+- Create this account before sign-ups open. The user has chosen its password and types it in then. Never write the password in code, docs or Git, and store only its hash, on the server.
+- Do not check the name or password in the app's code, since anyone can read that code. Add a `gift` column to `profiles` (`text`, default `null`) that only the server can change, and set it to `dairy-milk-silk` for this one account.
+- Without that value, World 10 ends with the cup and a "Back to the map" button, the Gully tab has no gift button, and the gift picture is not sent to the player.
+- Keep the value on his phone after he signs in, so the gift also works offline.
+- Test it with two accounts: his sees the gift, and any other does not, even when its display name is Mokshith.
+
 ## 5. Step-by-Step Build Plan (When Ready)
 
 1. Create Supabase project and run SQL migration for the 4 tables above + RLS policies.
