@@ -397,3 +397,49 @@
   .gully-room { height: 250px; }
   .level-card { gap: 9px; padding: 12px; }
 }
+
+/* Table Wall */
+.wall-count { margin-left: auto; font: 600 1.05rem var(--font-display); color: var(--w); white-space: nowrap; }
+.wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; flex: none; }
+
+.wall__light {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--surface-card);
+  font: 600 clamp(0.62rem, 2.9vw, 0.9rem) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.wall__light--1 { background: color-mix(in srgb, var(--w) 42%, var(--surface-card)); color: var(--text-primary); }
+.wall__light--2 { background: var(--feedback-warning); color: #2b2100; }
+.wall .is-picked { outline: 2px solid var(--w); outline-offset: -1px; }
+.wall-key { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font: 700 0.95rem var(--font-ui); }
+.wall-key i { width: 20px; flex: none; }
+.wall-key i:not(:first-child) { margin-left: 12px; }
+.wall-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.wall-tables button { min-height: 48px; border-radius: 14px; border: 2px solid var(--border-subtle); background: var(--surface-card); color: var(--text-primary); font: 600 1.15rem var(--font-display); }
+.wall-tables [aria-pressed='true'] { background: var(--w); color: var(--w-ink); border-color: var(--border-sticker); }
+.wall-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, auto); gap: 8px 18px; font: 600 1.1rem var(--font-display); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.wall-facts b { color: var(--text-primary); }
+
+.wall-btn {
+  position: relative;
+  z-index: 5;
+  align-self: flex-start;
+  min-height: 48px;
+  margin: 10px 0 0 16px;
+  padding: 6px 16px 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  border: 2px solid var(--border-subtle);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 1rem var(--font-display);
+}
+
+.wall-btn svg { color: var(--feedback-warning); }
+.trail--low { margin-top: 0; padding-top: 0; -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }

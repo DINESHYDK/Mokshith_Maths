@@ -2,15 +2,20 @@ import { useMemo, useState } from 'react';
 import {
   CONCEPTS,
   WORLDS,
-  WORLD_1_LEVELS,
   generateRound,
+  bossMatch,
   getBossRun,
+  getGullyStage,
   getPaceBySkill,
   getQueue,
   getRecord,
   inningsTimeMs,
+  isWorldOpen,
+  levelsOf,
+  skillOf,
 } from '../../engine/index.js';
 import { playNemesisFanfare } from '../../utils/sound.js';
+import { GullyStage } from '../ui/Mascot.jsx';
 import { ConceptPlayer } from './ConceptPlayer.jsx';
 import { LevelResult } from './LevelResult.jsx';
 import { LevelRound } from './LevelRound.jsx';
@@ -24,18 +29,19 @@ import './Levels.css';
  */
 export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onToggleSound, onRoundDone, onExit, onOpenLevel }) {
   const record = getRecord(profile.worldProgress, level.id);
-  const lessons = CONCEPTS[level.num];
+  const lessons = CONCEPTS[skillOf(level)];
+  const [stage] = useState(() => getGullyStage(profile.worldProgress)); // she only grows on the result screen
 
   const startRound = (kind, extra) => {
     const current = getRecord(profile.worldProgress, level.id);
-    const bossRun = kind === 'innings' ? getBossRun(current, profile.worldProgress) : null;
+    const bossRun = kind === 'innings' ? getBossRun(level, current, profile.worldProgress) : null;
     const skills = bossRun?.innings[bossRun.played];
     return {
       kind,
       extra,
       bossRun,
       name: roundName(level, current, kind),
-      timeLimitMs: skills ? inningsTimeMs(skills, getPaceBySkill(profile.worldProgress)) : null,
+      timeLimitMs: skills ? inningsTimeMs(skills, getPaceBySkill(profile.worldProgress, level.world)) : null,
       questions: generateRound({ level, kind, record: current, tricky: profile.levelFacts, skills }),
     };
   };
@@ -66,8 +72,10 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
     setView('result');
   };
 
-  const world = WORLDS[0];
+  const world = WORLDS[level.world - 1];
+  const nextWorld = isWorldOpen(profile.worldProgress, level.world + 1) ? WORLDS[level.world] : null;
   return (
+    <GullyStage.Provider value={stage}>
     <div className="gp-shell lv-shell" style={{ '--w': world.color, '--w-ink': world.ink }}>
       {view === 'lesson' ? (
         <ConceptPlayer
@@ -83,6 +91,7 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
           key={round.questions[0].factKey + round.kind + (round.bossRun?.played ?? '')}
           title={round.name}
           kind={round.kind}
+          world={level.world}
           questions={round.questions}
           timeLimitMs={round.timeLimitMs}
           soundEnabled={soundEnabled}
@@ -95,7 +104,9 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
           level={level}
           outcome={outcome}
           record={record}
-          nextLevel={WORLD_1_LEVELS[level.num] ?? null}
+          nextLevel={levelsOf(level.world)[level.num] ?? null}
+          nextWorld={nextWorld}
+          match={level.kind === 'boss' ? bossMatch(level) : null}
           onNext={goNext}
           onPractice={() => {
             setRound(startRound('practice', true));
@@ -106,5 +117,6 @@ export function LevelPlay({ level, intent = 'next', profile, soundEnabled, onTog
         />
       )}
     </div>
+    </GullyStage.Provider>
   );
 }

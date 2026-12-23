@@ -4,7 +4,7 @@ import { WORLDS, getGullyStage, getWorldStars } from '../../engine/index.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
 
-const STAGE_NAMES = ['Newborn', 'Baby'];
+const STAGE_NAMES = ['Newborn', 'Baby', 'Toddler'];
 
 export function GullyTab({ profile, onOpenCoach }) {
   const player = profile.player ?? {};
@@ -25,7 +25,7 @@ export function GullyTab({ profile, onOpenCoach }) {
     <div className="home-page">
       <h1 className="sr-only">Gully</h1>
       <div className="gully-room">
-        <Mascot size={168} stage={stage} message={stage === 2 ? 'Look, I have a bat!' : `Hi${name ? ` ${name}` : ''}! Ready to bat?`} />
+        <Mascot size={168} stage={stage} message={stage >= 2 ? 'Look, I have a bat!' : `Hi${name ? ` ${name}` : ''}! Ready to bat?`} />
       </div>
 
       <dl className="gully-stats">

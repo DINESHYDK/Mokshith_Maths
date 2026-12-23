@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, HandHelping, RotateCcw, Star, Trophy } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
+import { ArrowRight, Grid3x3, HandHelping, RotateCcw, Star, Trophy } from 'lucide-react';
 import { getQueue } from '../../engine/index.js';
-import { CaptainCarry } from '../ui/CaptainCarry.jsx';
-import { Mascot } from '../ui/Mascot.jsx';
+import { GullyStage, Mascot } from '../ui/Mascot.jsx';
+import { Rival } from '../ui/Rival.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { roundName } from './roundNames.js';
 
@@ -16,7 +16,13 @@ function Stars({ count }) {
   );
 }
 
-function wording(o, level, world) {
+const BOSS_WINS = {
+  1: { name: 'Captain Carry', grew: 'And Gully grew! She is a baby ball now, with her very first bat.' },
+  2: { name: 'the Times Titan', grew: 'And Gully grew! She is a toddler now.' },
+};
+
+function wording(o, level, world, nextWorld) {
+  const boss = BOSS_WINS[level.world];
   switch (o.type) {
     case 'next':
       return o.kind === 'learn' || o.kind === 'reteach'
@@ -34,9 +40,9 @@ function wording(o, level, world) {
         ? { title: `Level ${level.num} cleared!`, text: world ? `${world.title} is open.` : 'You did it!' }
         : { title: 'Goal reached again!', text: o.newStars > 0 ? 'You earned a new star.' : 'Your best stars are saved.' };
     case 'bossWon':
-      return { title: 'You beat Captain Carry!', text: o.firstClear ? 'And Gully grew! She is a baby ball now, with her very first bat.' : 'Gully Lane is yours. World 2, Table Nets, is coming soon.' };
+      return { title: `You beat ${boss.name}!`, text: o.firstClear ? boss.grew : nextWorld ? `World ${nextWorld.num}, ${nextWorld.title}, is open.` : 'The next world is coming soon.' };
     case 'bossLost':
-      return { title: 'What a match!', text: 'Captain Carry just held on. Practise the tricky parts, then play again.' };
+      return { title: 'What a match!', text: `${boss.name[0].toUpperCase()}${boss.name.slice(1)} just held on. Practise the tricky parts, then play again.` };
     case 'close':
       return { title: 'So close!', text: 'A quick practice with 5 questions, then try the goal again.' };
     default:
@@ -44,36 +50,38 @@ function wording(o, level, world) {
   }
 }
 
-export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPractice, onOpenLevel, onExit }) {
+export function LevelResult({ level, outcome: o, record, nextLevel, nextWorld, match, onNext, onPractice, onOpenLevel, onExit }) {
   const won = o.type === 'cleared' || o.type === 'bossWon';
   const grows = o.type === 'bossWon' && o.firstClear;
+  const opensWorld = grows && nextWorld;
+  const stage = useContext(GullyStage);
   const [grown, setGrown] = useState(false);
 
-  // FX-27: he sees newborn Gully celebrate first, then she grows.
+  // FX-27: he sees Gully celebrate first, then she grows.
   useEffect(() => {
     if (!grows) return undefined;
     const timer = setTimeout(() => setGrown(true), 1300);
     return () => clearTimeout(timer);
   }, [grows]);
 
-  const { title, text } = wording(o, level, nextLevel);
+  const { title, text } = wording(o, level, nextLevel, nextWorld);
   const scored = o.kind !== 'learn' && o.kind !== 'reteach';
-  const goalLine = o.type === 'close' || o.type === 'anotherWay' ? 'The goal is 8 of 10.' : o.type === 'bossLost' ? 'The goal is 36 of 45.' : '';
+  const goalLine = o.type === 'close' || o.type === 'anotherWay' ? 'The goal is 8 of 10.' : o.type === 'bossLost' ? `The goal is ${match.goal} of ${match.total}.` : '';
   const nextKind = getQueue(level, record)[0];
 
   return (
     <div className="gp-inner lv-result">
       <section className="lv-result__card">
         <div className="lv-duo">
-          <Mascot size={104} mood={won ? 'happy' : 'idle'} stage={grown ? 2 : 1} growing={grown} interactive={false} />
-          {o.type === 'bossWon' || o.type === 'bossLost' ? <CaptainCarry size={o.type === 'bossLost' ? 104 : 72} /> : null}
+          <Mascot size={104} mood={won ? 'happy' : 'idle'} stage={grown ? stage + 1 : stage} growing={grown} interactive={false} />
+          {o.type === 'bossWon' || o.type === 'bossLost' ? <Rival world={level.world} size={o.type === 'bossLost' ? 104 : 72} /> : null}
         </div>
         <h1>{title}</h1>
         {won ? <Stars count={o.stars} /> : null}
         <p className="lv-result__text">{text}</p>
         {scored ? (
           <p className="lv-result__score">
-            <b>{o.type === 'innings' ? `${o.runCorrect} of ${o.played * 15}` : `${o.correct} of ${o.total}`}</b> right on the first try. {goalLine}
+            <b>{o.type === 'innings' ? `${o.runCorrect} of ${o.played * match.size}` : `${o.correct} of ${o.total}`}</b> right on the first try. {goalLine}
           </p>
         ) : null}
         {o.type === 'bossWon' ? (
@@ -82,7 +90,12 @@ export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPr
             {o.beatClock ? 'Speed Trophy won! You beat the clock in all 3 innings.' : 'Play again any time to go for the Speed Trophy.'}
           </p>
         ) : null}
-        {o.brainScoreDelta > 0 ? <p className="lv-result__brain">Brain Score +{o.brainScoreDelta}</p> : null}
+        <div className="lv-result__gains">
+          {o.brainScoreDelta > 0 ? <p className="lv-result__brain">Brain Score +{o.brainScoreDelta}</p> : null}
+          {o.newLights > 0 ? (
+            <p className="lv-result__lights"><Grid3x3 size={18} strokeWidth={2.5} aria-hidden="true" /> Table Wall +{o.newLights}</p>
+          ) : null}
+        </div>
         {o.defeated?.length ? <p className="lv-result__extra">Tricky sum beaten: {o.defeated[0].replace('-', '−')}</p> : null}
         {o.suggestHelp ? (
           <p className="lv-result__extra">
@@ -100,6 +113,11 @@ export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPr
                 Level {nextLevel.num}: {nextLevel.title} <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />
               </TactileButton>
             ) : null}
+            {opensWorld ? (
+              <TactileButton size="lg" fullWidth className="lv-btn" onClick={onExit}>
+                Go to {nextWorld.title} <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />
+              </TactileButton>
+            ) : null}
             {o.stars < 3 ? (
               <TactileButton fullWidth variant="outline-dark" onClick={onNext}>
                 <RotateCcw size={18} strokeWidth={2.6} aria-hidden="true" /> Play for more stars
@@ -113,7 +131,7 @@ export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPr
             {roundName(level, record, nextKind)} <ArrowRight size={18} strokeWidth={2.75} aria-hidden="true" />
           </TactileButton>
         )}
-        <TactileButton fullWidth variant="outline-dark" onClick={onExit}>Done for now</TactileButton>
+        {opensWorld ? null : <TactileButton fullWidth variant="outline-dark" onClick={onExit}>Done for now</TactileButton>}
       </div>
     </div>
   );

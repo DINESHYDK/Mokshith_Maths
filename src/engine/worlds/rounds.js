@@ -2,7 +2,10 @@
  * Builds the questions for each round, the boss weighting and the boss clock.
  * Pure module.
  */
-import { SKILLS, makeQuestion, shuffle } from './world1.js';
+import { makeFactKey } from '../schemas.js';
+import { bossMatch, levelsOf, makeQuestion, skillOf, skillsOf, worldOfSkill } from './levels.js';
+import { shuffle } from './world1.js';
+import { timesFormats } from './world2.js';
 
 export const ROUND_SIZE = {
   learn: 5,
@@ -10,13 +13,8 @@ export const ROUND_SIZE = {
   practice: 10,
   tuneup: 5,
   goal: 10,
-  innings: 15,
   bosstune: 10,
 };
-export const BOSS_TOTAL = 45;
-export const BOSS_GOAL = 36;
-export const GOAL_CORRECT = 8;
-
 /** Two easy starts, no more than two hard ones together, and an easy finish. */
 const PACING = {
   5: [1, 1, 2, 2, 1],
@@ -27,7 +25,7 @@ const PACING = {
 const bag = (counts) => Object.entries(counts).flatMap(([format, n]) => Array(n).fill(format));
 
 function formatsFor(skill, kind) {
-  if (kind === 'learn' || kind === 'reteach' || kind === 'tuneup') return bag({ straight: 5 });
+  if (worldOfSkill(skill) === 2) return bag(timesFormats(skill, kind));
   if (kind === 'goal') {
     if (skill <= 3) return bag({ straight: 5, missing: 2, picture: 1, story: 2 });
     if (skill === 4) return bag({ straight: 4, missing: 2, picture: 1, story: 1, choice: 2 });
@@ -55,6 +53,12 @@ function build(slots, rng, prefix) {
   });
 }
 
+/** World 1 brings in new question types slowly. Later worlds use them all. */
+function allows(skill, format) {
+  if (worldOfSkill(skill) === 1) return format === 'choice' ? skill >= 4 : format === 'truefalse' ? skill >= 3 : true;
+  return format !== 'missing' || skill < 17; // that would be long division
+}
+
 /** Put the gentlest skills in the two opening slots and the last slot. */
 function sandwichSkills(skills, rng) {
   const sorted = [...skills].sort((x, y) => x - y);
@@ -73,9 +77,9 @@ function mixedSlots(skills, { allowTrueFalse, rng }) {
     if (i > 1 && !last) {
       const roll = rng();
       if (roll < 0.17) format = 'story';
-      else if (roll < 0.32) format = 'missing';
-      else if (roll < 0.46 && skill >= 4 && choices < 2) format = 'choice';
-      else if (roll < 0.58 && allowTrueFalse && skill >= 3 && trueFalse < 2) format = 'truefalse';
+      else if (roll < 0.32) format = allows(skill, 'missing') ? 'missing' : 'straight';
+      else if (roll < 0.46 && allows(skill, 'choice') && choices < 2) format = 'choice';
+      else if (roll < 0.58 && allowTrueFalse && allows(skill, 'truefalse') && trueFalse < 2) format = 'truefalse';
     }
     if (format === 'choice') choices += 1;
     if (format === 'truefalse') trueFalse += 1;
@@ -84,12 +88,13 @@ function mixedSlots(skills, { allowTrueFalse, rng }) {
 }
 
 /**
- * Boss weighting: each skill appears at least 3 times. The other 21 questions
+ * Boss weighting: each skill appears at least 3 times. The other questions
  * lean towards skills with fewer stars.
  */
-export function planBoss(starsBySkill = {}) {
-  const weights = SKILLS.map((s) => 4 - Math.min(3, Math.max(1, starsBySkill[s] ?? 1)));
-  const spare = BOSS_TOTAL - SKILLS.length * 3;
+export function planBoss(starsBySkill, level) {
+  const skills = skillsOf(level.world);
+  const weights = skills.map((s) => 4 - Math.min(3, Math.max(1, starsBySkill[s] ?? 1)));
+  const spare = bossMatch(level).total - skills.length * 3;
   const sum = weights.reduce((x, y) => x + y, 0);
   const exact = weights.map((w) => (spare * w) / sum);
   const extra = exact.map(Math.floor);
@@ -100,16 +105,19 @@ export function planBoss(starsBySkill = {}) {
     extra[i] += 1;
     left -= 1;
   }
-  return Object.fromEntries(SKILLS.map((s, i) => [s, 3 + extra[i]]));
+  return Object.fromEntries(skills.map((s, i) => [s, 3 + extra[i]]));
 }
 
-/** Deal the 45 skills evenly into three innings of 15. */
+/** Deal the skills evenly into three innings. */
 export function dealInnings(counts) {
-  const all = SKILLS.flatMap((s) => Array(counts[s]).fill(s));
+  const all = Object.entries(counts).flatMap(([s, n]) => Array(n).fill(Number(s)));
   return [0, 1, 2].map((k) => all.filter((_, i) => i % 3 === k));
 }
 
-const DEFAULT_PACE = { 1: 6000, 2: 8000, 3: 8000, 4: 10000, 5: 10000, 6: 15000, 7: 18000, 8: 26000 };
+const DEFAULT_PACE = {
+  1: 6000, 2: 8000, 3: 8000, 4: 10000, 5: 10000, 6: 15000, 7: 18000, 8: 26000,
+  11: 6000, 12: 8000, 13: 8000, 14: 10000, 15: 10000, 16: 9000, 17: 22000, 18: 45000,
+};
 
 /** Boss clock: his own pace for each skill plus 25%. */
 export function inningsTimeMs(skills, paceBySkill = {}) {
@@ -137,22 +145,27 @@ export function measurePace(results) {
  * @param record  saved progress for this level
  * @param tricky  facts he missed earlier, each with a `skill`
  * @param skills  skill numbers for this innings
+ * @param now     decides which missed facts are ready to come back
  */
-export function generateRound({ level, kind, record = {}, tricky = [], skills = null, rng = Math.random }) {
+export function generateRound({ level, kind, record = {}, tricky = [], skills = null, rng = Math.random, now = Date.now() }) {
   const prefix = `${level.id}-${kind}`;
   if (kind === 'innings') return build(mixedSlots(skills, { allowTrueFalse: false, rng }), rng, prefix);
 
   if (kind === 'bosstune') {
-    const weak = record.weak?.length ? record.weak : [7, 8];
+    const weak = record.weak?.length ? record.weak : skillsOf(level.world).slice(-2);
     const list = Array.from({ length: 10 }, (_, i) => weak[i % weak.length]);
     return build(mixedSlots(list, { allowTrueFalse: false, rng }), rng, prefix);
   }
 
   const missed = (record.missed ?? []).slice(0, 3);
 
+  // Missed facts that have rested long enough go first.
+  const due = shuffle(tricky.filter((f) => isDue(f, now)), rng);
+
   if (level.kind === 'mixed') {
+    const own = skillsOf(level.world);
     if (kind === 'tuneup' || kind === 'reteach') {
-      const pool = missed.length ? missed.map((f) => f.skill) : [5, 6, 7];
+      const pool = missed.length ? missed.map((f) => f.skill) : own.slice(4, 7);
       return build(
         PACING[5].map((difficulty, i) => {
           const again = i > 0 && i < 4 ? missed[i - 1] : null;
@@ -164,19 +177,21 @@ export function generateRound({ level, kind, record = {}, tricky = [], skills = 
         prefix
       );
     }
-    const extras = shuffle(SKILLS, rng).slice(0, 2);
-    const slots = mixedSlots([...SKILLS, ...extras], { allowTrueFalse: kind === 'practice', rng });
+    // From World 2 the two extra questions are the harder skills of earlier worlds.
+    const older = Array.from({ length: level.world - 1 }, (_, i) => skillsOf(i + 1).slice(-4)).flat();
+    const extras = shuffle(older.length ? older : own, rng).slice(0, 2);
+    const slots = mixedSlots([...own, ...extras], { allowTrueFalse: kind === 'practice', rng });
     if (kind === 'practice') {
       // Bring back up to two tricky facts, never next to each other.
       const spots = [3, 6];
-      shuffle(tricky, rng).slice(0, 2).forEach((f, i) => {
+      [...due, ...shuffle(tricky.filter((f) => !due.includes(f)), rng)].slice(0, 2).forEach((f, i) => {
         slots[spots[i]] = { skill: f.skill, fact: f, factKey: keyOf(f), format: 'straight', difficulty: 2 };
       });
     }
     return build(slots, rng, prefix);
   }
 
-  const skill = level.num;
+  const skill = skillOf(level);
   const count = ROUND_SIZE[kind];
   let formats = Array(5).fill('straight');
   if (count !== 5) formats = placeFormats(formatsFor(skill, kind), rng);
@@ -188,9 +203,26 @@ export function generateRound({ level, kind, record = {}, tricky = [], skills = 
       slots[i + 1] = { skill, fact: f, factKey: keyOf(f), format: 'straight', difficulty: 2 };
     });
   }
+  if (kind === 'practice' && level.world > 1) {
+    // Two questions look back, so old tricks stay fresh: missed facts first, then earlier levels.
+    const earlier = levelsOf(level.world).slice(0, level.num - 1).map(skillOf);
+    [3, 6].forEach((spot, i) => {
+      const f = due[i];
+      if (f) slots[spot] = { skill: f.skill, fact: f, factKey: keyOf(f), format: 'straight', difficulty: 2 };
+      else if (earlier.length) slots[spot] = { skill: shuffle(earlier, rng)[0], format: 'straight', difficulty: 2 };
+    });
+  }
   return build(slots, rng, prefix);
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+const REST_DAYS = [1, 3, 7]; // after a miss, then after each time he gets it right
+
+export function isDue(fact, now) {
+  const seen = Date.parse(fact.lastSeenAt ?? '');
+  return Number.isFinite(seen) && now - seen >= (REST_DAYS[fact.fastCorrectStreak ?? 0] ?? 7) * DAY;
+}
+
 function keyOf(f) {
-  return f.skill === 4 ? `place:${f.n}` : `${f.op}:${f.a}${f.op === 'add' ? '+' : '-'}${f.b}`;
+  return f.skill === 4 ? `place:${f.n}` : makeFactKey(f.op, f.a, f.b);
 }

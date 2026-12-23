@@ -8,20 +8,17 @@ const SHORT = ['learn', 'practice', 'goal'];
 const LONG = ['learn', 'practice', 'practice', 'goal'];
 
 export const WORLD_1_LEVELS = [
-  { id: 'gully-1', num: 1, title: 'First Runs', skillText: 'Add small numbers, up to 10', rounds: SHORT, xPct: 50 },
-  { id: 'gully-2', num: 2, title: 'Make Ten', skillText: 'Add small numbers past 10', rounds: SHORT, xPct: 74 },
-  { id: 'gully-3', num: 3, title: 'Take Away', skillText: 'Take away within 20', rounds: SHORT, xPct: 54 },
-  { id: 'gully-4', num: 4, title: 'Number Houses', skillText: 'Hundreds, tens and ones', rounds: SHORT, xPct: 27 },
-  { id: 'gully-5', num: 5, title: 'Quick Singles', skillText: 'Add or take away a single digit', rounds: SHORT, xPct: 46 },
-  { id: 'gully-6', num: 6, title: 'Big Partnership', skillText: 'Add two 2-digit numbers', rounds: LONG, xPct: 73 },
-  { id: 'gully-7', num: 7, title: 'Run Chase', skillText: 'Take away 2-digit numbers', rounds: LONG, xPct: 54 },
-  { id: 'gully-8', num: 8, title: 'Hundred Club', skillText: 'Add and take away 3-digit numbers', rounds: LONG, xPct: 27 },
-  { id: 'gully-9', num: 9, title: 'Mixed Nets', skillText: 'A mix of everything so far', kind: 'mixed', rounds: ['practice', 'practice', 'practice', 'goal'], xPct: 46 },
-  { id: 'gully-10', num: 10, title: 'Captain Carry', skillText: 'The boss match', kind: 'boss', rounds: ['innings', 'innings', 'innings'], xPct: 50 },
+  { world: 1, id: 'gully-1', num: 1, title: 'First Runs', skillText: 'Add small numbers, up to 10', rounds: SHORT, xPct: 50 },
+  { world: 1, id: 'gully-2', num: 2, title: 'Make Ten', skillText: 'Add small numbers past 10', rounds: SHORT, xPct: 74 },
+  { world: 1, id: 'gully-3', num: 3, title: 'Take Away', skillText: 'Take away within 20', rounds: SHORT, xPct: 54 },
+  { world: 1, id: 'gully-4', num: 4, title: 'Number Houses', skillText: 'Hundreds, tens and ones', rounds: SHORT, xPct: 27 },
+  { world: 1, id: 'gully-5', num: 5, title: 'Quick Singles', skillText: 'Add or take away a single digit', rounds: SHORT, xPct: 46 },
+  { world: 1, id: 'gully-6', num: 6, title: 'Big Partnership', skillText: 'Add two 2-digit numbers', rounds: LONG, xPct: 73 },
+  { world: 1, id: 'gully-7', num: 7, title: 'Run Chase', skillText: 'Take away 2-digit numbers', rounds: LONG, xPct: 54 },
+  { world: 1, id: 'gully-8', num: 8, title: 'Hundred Club', skillText: 'Add and take away 3-digit numbers', rounds: LONG, xPct: 27 },
+  { world: 1, id: 'gully-9', num: 9, title: 'Mixed Nets', skillText: 'A mix of everything so far', kind: 'mixed', rounds: ['practice', 'practice', 'practice', 'goal'], xPct: 46 },
+  { world: 1, id: 'gully-10', num: 10, title: 'Captain Carry', skillText: 'The boss match', kind: 'boss', inningsSize: 15, rounds: ['innings', 'innings', 'innings'], xPct: 50 },
 ];
-
-/** Skills 1-8 are the ones mixed into Level 9 and the boss. */
-export const SKILLS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 const int = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -430,7 +427,7 @@ function arithmeticQuestion(fact, format, rng) {
  * Build one question. Pass `fact` to bring back a specific fact he missed.
  * format: straight | missing | picture | story | truefalse | choice
  */
-export function makeQuestion({ skill, format = 'straight', difficulty = 2, fact = null, exclude = new Set(), rng = Math.random, id = 'q' }) {
+export function makeSumQuestion({ skill, format = 'straight', difficulty = 2, fact = null, exclude = new Set(), rng = Math.random, id = 'q' }) {
   const usedFact =
     fact ??
     (skill === 4

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CONCEPTS, SKILLS, WORLDS, WORLD_1_LEVELS, countUpStops, dealInnings, finishRound, followsRule, generateRound,
+  CONCEPTS, WORLDS, WORLD_1_LEVELS, countUpStops, dealInnings, finishRound, followsRule, generateRound,
   getBossRun, getGullyStage,
-  getQueue, getRecord, getWorldLevelStatus, inningsTimeMs, measurePace, planBoss, starsFor,
+  getQueue, getRecord, makeQuestion, skillsOf, getWorldLevelStatus, inningsTimeMs, measurePace, planBoss, starsFor,
 } from '../index.js';
-import { makeQuestion } from './world1.js';
 
 function seeded(seed) {
   let s = seed >>> 0;
@@ -15,6 +14,7 @@ function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const SKILLS = skillsOf(1);
 const level = (n) => WORLD_1_LEVELS[n - 1];
 const answers = (right, total, extra = {}) =>
   Array.from({ length: total }, (_, i) => ({
@@ -195,7 +195,7 @@ describe('Boss match', () => {
   it('always has 45 questions, at least 3 per skill, and leans to weaker skills', () => {
     for (let mix = 0; mix < 3 ** 8; mix += 7) {
       const stars = Object.fromEntries(SKILLS.map((s, i) => [s, (Math.floor(mix / 3 ** i) % 3) + 1]));
-      const plan = planBoss(stars);
+      const plan = planBoss(stars, level(10));
       expect(Object.values(plan).reduce((a, b) => a + b)).toBe(45);
       for (const s of SKILLS) {
         expect(plan[s]).toBeGreaterThanOrEqual(3);
@@ -203,7 +203,7 @@ describe('Boss match', () => {
       }
       expect(dealInnings(plan).map((i) => i.length)).toEqual([15, 15, 15]);
     }
-    const half = planBoss({ 1: 3, 2: 3, 3: 3, 4: 3, 5: 1, 6: 1, 7: 1, 8: 1 });
+    const half = planBoss({ 1: 3, 2: 3, 3: 3, 4: 3, 5: 1, 6: 1, 7: 1, 8: 1 }, level(10));
     expect(half[8]).toBe(7);
     expect(half[1]).toBeLessThanOrEqual(5);
   });
@@ -212,7 +212,7 @@ describe('Boss match', () => {
     for (let seed = 1; seed <= 60; seed += 1) {
       const rng = seeded(seed);
       const stars = Object.fromEntries(SKILLS.map((s) => [s, 1 + Math.floor(rng() * 3)]));
-      for (const skills of dealInnings(planBoss(stars))) {
+      for (const skills of dealInnings(planBoss(stars, level(10)))) {
         const round = generateRound({ level: level(10), kind: 'innings', skills, rng });
         expect(round).toHaveLength(15);
         expect(new Set(round.map((q) => q.factKey)).size).toBe(15);
@@ -224,7 +224,7 @@ describe('Boss match', () => {
   function playBoss(rights, clocks, record = getRecord({}, 'gully-10')) {
     let result = { record };
     rights.forEach((right, i) => {
-      const bossRun = getBossRun(result.record, {});
+      const bossRun = getBossRun(level(10), result.record, {});
       result = finishRound({ level: level(10), record: result.record, kind: 'innings', results: answers(right, 15), beatClock: clocks[i], bossRun });
     });
     return result;

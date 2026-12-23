@@ -90,7 +90,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--lime);flex:none;marg
 
 <header class="wrap">
   <div><h1>From 3 + 4 to exam&#8209;ready, in 10 worlds</h1>
-  <p>This is the full level plan for the game. It covers every level, what it teaches, sample questions, and what happens when he passes, misses or gets stuck. World 1 is built. Worlds 2 to 10 are still a plan.</p>
+  <p>This is the full level plan for the game. It covers every level, what it teaches, sample questions, and what happens when he passes, misses or gets stuck. Worlds 1 and 2 are built. Worlds 3 to 10 are still a plan.</p>
   <p><b>How to review:</b> open any level, type in its notes box, pick your answers at the bottom, then press Copy my review and paste it to Claude.</p></div>
   <svg viewBox="0 0 220 220" role="img" aria-label="Placeholder drawing of Gully, a lime tennis ball"><ellipse cx="110" cy="206" rx="62" ry="8" fill="#0d101a"/><circle cx="110" cy="100" r="80" fill="#B8F26A"/><path d="M54 43c30 34 30 80 0 114M166 43c-30 34-30 80 0 114" fill="none" stroke="#FFF7DF" stroke-width="7"/><circle cx="90" cy="92" r="13" fill="#fff"/><circle cx="130" cy="92" r="13" fill="#fff"/><circle cx="92" cy="93" r="7" fill="#202538"/><circle cx="128" cy="93" r="7" fill="#202538"/><path d="M88 121q22 24 44 0" fill="none" stroke="#202538" stroke-width="6" stroke-linecap="round"/><rect x="66" y="188" width="36" height="17" rx="8" fill="#7DD3FC"/><rect x="118" y="188" width="36" height="17" rx="8" fill="#7DD3FC"/></svg>
 </header>
@@ -112,7 +112,8 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--lime);flex:none;marg
   <tr><td><b>World 1 in total</b></td><td></td><td><b>315</b></td><td></td></tr>
   <tr><td>Worlds 2 to 10, levels 1 to 8 (draft)</td><td>5 + 10 + 10</td><td>25</td><td>8 of 10</td></tr>
   <tr><td>Worlds 2 to 9, level 9 (draft)</td><td>10 + 10</td><td>20</td><td>8 of 10</td></tr>
-  <tr><td>Worlds 2 to 9, boss (draft)</td><td>15</td><td>15</td><td>12 of 15</td></tr>
+  <tr><td>World 2, boss</td><td>30</td><td>3 innings of 10</td><td>24 of 30</td></tr>
+  <tr><td>Worlds 3 to 9, boss (draft)</td><td>15</td><td>15</td><td>12 of 15</td></tr>
   <tr><td>World 10, levels 9 and 10</td><td>25 each</td><td>25</td><td>20 of 25</td></tr>
   <tr><td><b>Whole game</b></td><td></td><td><b>2,445</b></td><td></td></tr></tbody></table></div>
   <p>That total assumes he passes everything first time. Worlds 2 to 10 will be adjusted after World 1 is playtested. Extra practice is unlimited, and no question repeats within a round.</p>
@@ -221,14 +222,14 @@ const W=[
 ['Boss: Captain Carry','Use it all in one match',[['56 + 37','93'],['80 - 46','34'],['612 - 378','234']],'Check with the opposite: add back after subtracting.','Rushing the carry.',N]]},
 {n:'Table Nets',c:'#7DD3FC',g:'Baby',b:'The Times Titan',s:'Practice nets where every ball is a times table.',l:[
 ['Equal Overs','Multiply by 2, 5 and 10',[['4 × 2','8'],['7 × 5','35'],['9 × 10','90']],'For ×5, do ×10 and take half.','Adding the numbers instead of making groups.',N],
-['Triples and Doubles','Multiply by 3 and 4',[['5 × 3','15'],['6 × 4','24'],['9 × 4','36']],'For ×4, double and double again.','Doubling only once.',N],
-['Six and Nine','Multiply by 6 and 9',[['4 × 6','24'],['7 × 9','63'],['8 × 6','48']],'For ×9, do ×10 and take one group away.','Taking away 1 instead of one group.',N],
-['Tough Tables','Multiply by 7 and 8',[['3 × 7','21'],['7 × 8','56'],['8 × 8','64']],'For ×7, do ×5 and ×2, then add.','Mixing up 7 × 8 = 56 and 6 × 9 = 54.',N],
+['Double Double','Multiply by 4 and 8',[['5 × 4','20'],['6 × 8','48'],['9 × 8','72']],'For ×4, double and double again. For ×8, double once more.','Doubling one time too few.',N],
+['Triple Six','Multiply by 3 and 6',[['5 × 3','15'],['8 × 6','48'],['9 × 6','54']],'×6 is double ×3. An over has 6 balls.','Giving the fact next door: 42 for 8 × 6.',N],
+['Tough Tables','Multiply by 9 and 7',[['7 × 9','63'],['6 × 7','42'],['8 × 7','56']],'For ×9, do ×10 and take one group away. For ×7, do ×5 and ×2, then add.','Taking away 1 instead of one group.',N],
 ['Eleven and Twelve','Multiply by 11 and 12',[['6 × 11','66'],['7 × 12','84'],['12 × 12','144']],'For ×12, do ×10 and ×2, then add.','Using the repeat-digit trick on 11 × 11 or 11 × 12.',N],
 ['Ten Times Bigger','Multiply by 10 and 100',[['23 × 10','230'],['47 × 100','4700'],['60 × 100','6000']],'Digits move one house left for ×10, two for ×100.','Losing a zero that was already there.',N],
 ['Split and Hit','Multiply 2-digit by 1-digit',[['12 × 4','48'],['27 × 6','162'],['89 × 7','623']],'Split into tens and ones, multiply both, then add.','Multiplying only the ones.',N],
-['Double Digits','Multiply 2-digit by 2-digit',[['12 × 11','132'],['24 × 13','312'],['47 × 36','1692']],'Split the second number: 24 × 10, then 24 × 3.','Forgetting that the tens digit means tens.',N],
-['Mixed Nets','Tables plus World 1 skills',[['8 × 7','56'],['45 × 6','270'],['34 × 21 + 6','720']],'Pick the easiest number to split.','Forgetting the last small step.',N],
+['Double Digits','Multiply 2-digit by 2-digit',[['12 × 11','132'],['24 × 13','312'],['47 × 23','1081']],'Split the second number: 24 × 10, then 24 × 3.','Forgetting that the tens digit means tens.',N],
+['Mixed Nets','Tables plus World 1 skills',[['8 × 7','56'],['45 × 6','270'],['407 + 195','602']],'Pick the easiest number to split.','Multiplying when the sign says add.',N],
 ['Boss: The Times Titan','Win a multiplication match',[['9 × 8','72'],['63 × 7','441'],['58 × 24','1392']],'Guess roughly first, then work it out.','Answers that are 10 times too small.',N]]},
 {n:'Fair Share Ground',c:'#FB923C',g:'Toddler',b:'The Splitter',s:'Sharing kits, snacks and overs so every team gets the same.',l:[
 ['Share It Out','Divide by 2, 5 and 10',[['12 ÷ 2','6'],['35 ÷ 5','7'],['90 ÷ 10','9']],'Ask how many equal groups fit.','Mixing up the groups and the size of each group.',N],
@@ -337,7 +338,7 @@ W.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'
 function open_(i){const w=W[i];document.querySelectorAll('#tabs button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.style.setProperty('--c',W[j].c)});
  const box=$('world');box.style.setProperty('--c',w.c);
  box.innerHTML=`<div class="whead"><div><h3>World ${i+1}: ${w.n}</h3><p>${w.s}</p><dl><div><dt>Gully in this world</dt><dd>Stage ${i+1}: ${w.g}</dd></div><div><dt>Boss</dt><dd>${w.b}</dd></div><div><dt>Clearing it opens</dt><dd>${i<9?'World '+(i+2)+' and Gully stage '+(i+2)+': '+W[i+1].g:'Daily Match, weekly mocks and seasons'}</dd></div></dl></div>${ball}</div>`+
- w.l.map((l,j)=>{const id=(i+1)+'-'+(j+1),big=i===9&&j>7;const goal=i===0&&j===9?'45 questions in 3 innings. Goal: 36 correct':i===0&&j===8?'40 questions in 4 rounds. Goal: 8 of 10':i===0&&j>4?'35 questions in 4 rounds. Goal: 8 of 10':big?'25 questions. Goal: 20 correct':j===9?'15 questions. Goal: 12 correct':j===8?'20 questions in 2 rounds. Goal: 8 of 10':'25 questions in 3 rounds. Goal: 8 of 10';
+ w.l.map((l,j)=>{const id=(i+1)+'-'+(j+1),big=i===9&&j>7;const goal=i===1?['25','25','35','35','35','25','35','35','40','30'][j]+' questions in '+(j===9?'3 innings. Goal: 24 correct':([2,3,4,6,7,8].includes(j)?4:3)+' rounds. Goal: 8 of 10'):i===0&&j===9?'45 questions in 3 innings. Goal: 36 correct':i===0&&j===8?'40 questions in 4 rounds. Goal: 8 of 10':i===0&&j>4?'35 questions in 4 rounds. Goal: 8 of 10':big?'25 questions. Goal: 20 correct':j===9?'15 questions. Goal: 12 correct':j===8?'20 questions in 2 rounds. Goal: 8 of 10':'25 questions in 3 rounds. Goal: 8 of 10';
  return `<details><summary><span class="num">${j+1}</span><span class="t"><b>${l[0]}</b>${l[1]}</span><span class="q" id="s${id}">${show(l[2][1][0])}</span></summary><div class="body"><div><h4>Sample questions</h4><div class="ex">${l[2].map(e=>`<div><span>${show(e[0])}</span><span>${show(e[1])}</span></div>`).join('')}</div></div><div style="display:grid;gap:12px;align-content:start"><div><h4>${j>7?'Match tip':'The trick'}</h4><p>${show(l[3])}</p></div><div><h4>Common mistake to help with</h4><p>${show(l[4])}</p></div><div><h4>How he plays</h4><p>${goal}. Answers with: ${l[5].toLowerCase()}.</p></div></div><div class="full"><label class="l" for="n${id}">Your notes on Level ${id}</label><textarea id="n${id}" data-id="${id}"></textarea></div></div></details>`}).join('');
  box.querySelectorAll('textarea').forEach(t=>{const id=t.dataset.id,m=()=>t.closest('details').querySelector('.t').classList.toggle('noted',!!t.value.trim());t.value=st.notes[id]||'';m();t.oninput=()=>{st.notes[id]=t.value;save();m()}})}
 open_(0);

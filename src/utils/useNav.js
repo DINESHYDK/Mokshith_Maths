@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Where the app opens. `view` is null on a tab, or the screen on top of it. */
-export const HOME = { tab: 'map', world: 1, view: null, depth: 0 };
+/** Where the app opens. `view` is null on a tab, or the screen on top of it. `world` is null for the newest open world. */
+export const HOME = { tab: 'map', world: null, view: null, depth: 0 };
 
 /** Screens that are safe to reopen with the browser's Forward button. Rounds are not. */
-const REOPENS = ['worlds', 'coach', 'onboarding'];
+const REOPENS = ['worlds', 'coach', 'onboarding', 'wall'];
 /** Leaving these by accident would lose work, so they may stop the Back button. */
 const ROUNDS = ['level', 'placement', 'quick-10', 'blitz', 'true-false'];
 
@@ -75,9 +75,9 @@ export function useNav() {
   /** The map is always the first page, so Back from another tab returns to it. */
   const toTab = useCallback((tab) => {
     const now = ref.current;
-    if (tab === now.tab && now.world === 1) return;
+    if (tab === now.tab && now.world === null) return;
     if (tab === 'map') home();
-    else if (now.depth) replace({ tab, world: 1 });
+    else if (now.depth) replace({ tab, world: null });
     else open({ tab });
   }, [home, open, replace]);
 

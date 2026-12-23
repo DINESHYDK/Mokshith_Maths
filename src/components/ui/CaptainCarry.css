@@ -1,1 +1,2 @@
 .captain { display: block; flex: none; user-select: none; pointer-events: none; }
+.rival-badge { flex: none; display: grid; place-items: center; border-radius: 34%; background: var(--accent-lavender); color: var(--accent-lavender-ink); border: 3px solid var(--border-sticker); }

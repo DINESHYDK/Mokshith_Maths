@@ -178,6 +178,7 @@
 
 .mv-blockrows { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; }
 .mv-blocks { display: flex; align-items: flex-end; justify-content: center; gap: 16px; }
+.lv-sheet__card .mv-blocks { gap: 10px; }
 .mv-blocks__col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; color: var(--text-secondary); font-size: 0.92rem; }
 .mv-blocks__pile { display: grid; gap: 4px; }
 .mv-blocks__pile--h { grid-template-columns: repeat(3, auto); }
@@ -265,9 +266,37 @@
 .mv-big { text-align: center; font-weight: 800; color: var(--text-secondary); font-size: 1.1rem; }
 .mv-big strong { display: block; font: 700 5rem/1.1 var(--font-display); color: var(--w); }
 
-.mv-captain { display: grid; justify-items: center; gap: 6px; }
-.mv-captain p { margin: 0; padding: 10px 16px; border-radius: 18px; background: var(--surface-tile); font: 600 1.1rem/1.3 var(--font-display); }
+.mv-rival { display: grid; justify-items: center; gap: 6px; }
+.mv-rival p { margin: 0; padding: 10px 16px; border-radius: 18px; background: var(--surface-tile); font: 600 1.1rem/1.3 var(--font-display); }
 .lv-duo { display: flex; align-items: flex-end; justify-content: center; gap: 18px; }
+
+/* --space is the height the picture may use, so many rows mean smaller balls. */
+.mv-dots { --space: 176px; --dot: min(var(--max), calc(var(--space) / var(--rows) - 3px)); display: grid; grid-template-columns: repeat(var(--cols), var(--dot)); gap: 3px; justify-content: center; }
+.mv-dots i { display: block; height: var(--dot); border-radius: 50%; background: var(--accent-lime); border: 1.5px solid rgba(0, 0, 0, 0.35); position: relative; }
+.mv-dots .is-b { background: var(--accent-peach); transform: translateX(7px); }
+.mv-dots .is-dim { opacity: 0.18; }
+.mv-dots .is-out { opacity: 0.5; }
+.mv-dots .is-out::after { content: ''; position: absolute; inset: 40% -20%; border-radius: 2px; background: var(--text-primary); transform: rotate(-45deg); }
+
+.mv-shift { display: grid; grid-template-columns: 46px repeat(4, 48px); gap: 4px; align-items: center; justify-items: center; font: 700 1.7rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.mv-shift small { font-size: 0.95rem; color: var(--text-secondary); }
+.mv-shift span { font-size: 1.15rem; color: var(--w); }
+.mv-shift b { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--surface-tile); }
+.mv-shift .is-empty { opacity: 0.4; }
+
+.mv-box { width: 100%; max-width: 310px; display: grid; gap: 5px; }
+.mv-box__part { min-height: 58px; padding: 8px; border-radius: 14px; display: grid; place-content: center; justify-items: center; font: 600 1.15rem/1.2 var(--font-display); color: var(--bg-canvas); background: var(--accent-sky); }
+.mv-box__part b { font-size: 1.5rem; }
+.mv-box__part--1 { background: var(--accent-peach); }
+.mv-box__part--2 { background: var(--accent-lavender); }
+.mv-box__part--3 { background: var(--accent-lime); }
+
+.mv-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 310px; }
+.mv-skip b { min-width: 40px; padding: 6px 7px; border-radius: 10px; background: var(--surface-tile); font: 600 1.05rem var(--font-display); text-align: center; }
+
+.play-build--tall { min-height: 196px; }
+.play-turn { animation: playTurn 420ms var(--ease-snappy); }
+@keyframes playTurn { from { transform: rotate(-90deg); } }
 
 /* Hands-on parts of a lesson */
 .play-ball {
@@ -518,6 +547,8 @@
 .lv-result__text { font-size: 1.12rem; font-weight: 700; color: var(--text-secondary); line-height: 1.4; }
 .lv-result__score { font-weight: 700; }
 .lv-result__score b { font: 700 1.35rem var(--font-display); }
+.lv-result__gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+.lv-result__lights { display: flex; align-items: center; gap: 6px; font: 600 1.05rem var(--font-display); color: var(--feedback-warning); }
 .lv-result__brain { font: 600 1.05rem var(--font-display); color: var(--accent-lime); }
 .lv-result__extra { display: flex; gap: 10px; align-items: center; text-align: left; padding: 12px 16px; border-radius: 16px; background: var(--surface-tile); font-weight: 700; line-height: 1.35; }
 .lv-result__extra svg { flex: none; color: var(--feedback-warning); }
@@ -534,6 +565,9 @@
 
 @media (max-height: 680px) {
   .lv-stage__top { min-height: 48px; }
+  .lv-stage .mv-dots { --space: 104px; }
+  .lv-result__card { gap: 8px; }
+  .lv-result__card .mascot { zoom: 0.82; }
   .lv-stage--above .lv-stage__top { margin-bottom: 4px; }
   .lv-stage--above .lv-hint-btn { top: 8px; }
   .lv-sheet__card { gap: 9px; padding-top: 16px; }
@@ -567,6 +601,10 @@
   .lv-sheet__card .mv-block--t { height: 30px; }
   .lv-message:empty { min-height: 0; }
   .lv-stage { padding-block: 4px 6px; }
+  .lv-stage .mv-dots { --space: 84px; }
+  .lv-result__card { gap: 4px; }
+  .lv-result__card .mascot, .lv-result__card .captain, .lv-result__card .rival-badge { zoom: 0.62; }
+  .lv-result__card h1, .lv-result__card h2 { font-size: 1.6rem; }
   .lv-stage .lv-eq { font-size: 1.6rem; }
   .lv-stage .mv-ball { width: 17px; height: 17px; }
   .lv-stage .mv-balls__group { gap: 4px; }

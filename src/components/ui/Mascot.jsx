@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import newbornIdle from '../../assets/gully/stage-01-idle.webp';
 import newbornThinking from '../../assets/gully/stage-01-thinking.webp';
 import newbornWin from '../../assets/gully/stage-01-win.webp';
@@ -24,6 +24,9 @@ const ART = {
   2: { idle: babyIdle, thinking: babyThinking, happy: babyWin, oops: babyOops },
 };
 
+/** Her growth stage inside a level, so every screen of the level shows the same Gully. */
+export const GullyStage = createContext(1);
+
 /** Just her picture. Stages without artwork borrow the newest one, for use as a shadow. */
 export function GullyFace({ stage, size }) {
   return (
@@ -43,10 +46,12 @@ export function Mascot({
   message = '',
   interactive = true,
   still = false,
-  stage = 1,
+  stage: ownStage,
   growing = false,
   onTap,
 }) {
+  const levelStage = useContext(GullyStage);
+  const stage = ownStage ?? levelStage;
   const [animState, setAnimState] = useState('idle');
   const [bubbleText, setBubbleText] = useState(message);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -89,7 +94,7 @@ export function Mascot({
     }, 1100);
   };
 
-  const art = ART[stage] ?? ART[1];
+  const art = ART[stage] ?? ART[2]; // a stage without artwork borrows the newest one
   const pose = animState === 'jump' ? 'happy' : animState === 'shake' ? 'oops' : mood;
   const shown = art[pose] ? pose : 'idle';
   // Only a tappable Gully is a button; elsewhere she is decoration.

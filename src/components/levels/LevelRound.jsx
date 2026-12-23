@@ -3,8 +3,8 @@ import { ArrowLeft, Lightbulb, Timer, Volume2, VolumeX } from 'lucide-react';
 import { makeQuestion } from '../../engine/index.js';
 import { playCorrectChime, playGentleOops, playKeyPop } from '../../utils/sound.js';
 import { ThumbNumpad } from '../gameplay/ThumbNumpad.jsx';
-import { CaptainCarry } from '../ui/CaptainCarry.jsx';
 import { Mascot } from '../ui/Mascot.jsx';
+import { Rival } from '../ui/Rival.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { HelpSheet } from './HelpSheet.jsx';
 import { MathVisual } from './MathVisual.jsx';
@@ -33,7 +33,7 @@ const mmss = (ms) => {
  * Plays one round of map questions. There is no clock unless `timeLimitMs` is given (boss only),
  * and running out of time never ends the round.
  */
-export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEnabled, onToggleSound, onFinish, onExit }) {
+export function LevelRound({ title, kind, world, questions, timeLimitMs = null, soundEnabled, onToggleSound, onFinish, onExit }) {
   const [list, setList] = useState(questions);
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState('');
@@ -61,7 +61,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
   const guided = kind === 'learn' || kind === 'reteach';
   const strict = kind === 'goal' || kind === 'innings';
   const canHint = !strict || tries.length > 0 || helped;
-  const boss = kind === 'innings'; // she and Captain Carry face each other from the corners
+  const boss = kind === 'innings'; // she and the rival face each other from the corners
 
   const questionRef = useRef(null);
   const [fit, setFit] = useState({ id: null, seat: 0 });
@@ -288,7 +288,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
               <Lightbulb size={18} strokeWidth={2.6} aria-hidden="true" /> Hint
             </button>
           ) : null}
-          {boss ? <CaptainCarry size={56} /> : null}
+          {boss ? <Rival world={world} size={world === 1 ? 56 : 44} /> : null}
         </div>
         <div className="lv-question" ref={questionRef}>
           {q.text ? <p className={q.eq ? 'lv-question__small' : 'lv-question__text'}>{q.text}</p> : null}

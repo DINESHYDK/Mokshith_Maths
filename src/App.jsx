@@ -8,10 +8,12 @@ import {
   resetPlayerProfile,
   savePlayerProfile,
 } from './storage/profileStore.js';
+import { getCurrentWorld } from './engine/index.js';
 import { getGameModeById } from './modes/index.js';
 import { PlacementMode } from './modes/PlacementMode.jsx';
 import { WelcomeFlow } from './components/onboarding/WelcomeFlow.jsx';
 import { Home } from './components/home/Home.jsx';
+import { TableWall } from './components/home/TableWall.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { CoachView } from './components/coach/CoachView.jsx';
@@ -24,6 +26,7 @@ export default function App() {
   // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level' | an arcade mode id
   const { nav, open, replace, back, home, toTab } = useNav();
   const activeView = nav.view;
+  const currentWorld = getCurrentWorld(profile.worldProgress);
   const [activeLevel, setActiveLevel] = useState(null);
   const [levelIntent, setLevelIntent] = useState('next');
   const [sessionKey, setSessionKey] = useState(0);
@@ -122,8 +125,10 @@ export default function App() {
   }
 
   if (activeView === 'worlds') {
-    return <WorldsScreen profile={profile} onBack={back} onPick={(world) => (world === 1 ? home() : open({ tab: 'map', world, view: null }))} />;
+    return <WorldsScreen profile={profile} onBack={back} onPick={(world) => (world === currentWorld ? home() : open({ tab: 'map', world, view: null }))} />;
   }
+
+  if (activeView === 'wall') return <TableWall profile={profile} onBack={back} />;
 
   // Private Coach View (1120px laptop-first responsive bento)
   if (activeView === 'coach') {
@@ -193,11 +198,12 @@ export default function App() {
     <Home
       profile={profile}
       tab={nav.tab}
-      world={nav.world}
+      world={nav.world ?? currentWorld}
       mood={mood}
       shieldBanner={shieldBanner}
       onTab={toTab}
       onOpenWorlds={() => open({ view: 'worlds' })}
+      onOpenWall={() => open({ view: 'wall' })}
       onBack={back}
       onPlayLevel={handlePlayLevel}
       onChangeMood={setMood}

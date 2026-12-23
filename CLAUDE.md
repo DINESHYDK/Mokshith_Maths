@@ -29,10 +29,13 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 - **Round screens**: `GameplayScreen.jsx` runs Quick 10 and placement. Blitz and True/False implement their own loops, so a change to arcade round behavior usually has to be made in all three. World map levels use `src/components/levels/LevelRound.jsx`. Refs such as `lockRef` and `typedRef` guard against double-taps; state alone is too late.
 - **`src/storage/profileStore.js`** has the pure `apply*ToProfile` updaters and the load/save functions. Modes never write storage; they call `onComplete(modeId, payload)`.
 - **Two round paths**: arcade modes come from the `src/modes/index.js` registry and save through `applyRoundToProfile`. World map levels run in `LevelPlay.jsx` and save through `applyLevelRoundToProfile`. Map rounds must not touch `skillRatings` or `nemesisFacts`; their missed facts go to `levelFacts`.
-- **`src/engine/worlds/`**: `world1.js` (levels, number rules, questions, hints), `rounds.js` (round mix, boss weighting and clock), `progress.js` (`finishRound` decides stars and the next round, stored as a `queue`), `concepts.js` (lesson pages as data), `themes.js`. `MathVisual.jsx` and `ConceptPlays.jsx` draw the visual and activity types that data names.
+- **`src/engine/worlds/`**: `world1.js` and `world2.js` (levels, number rules, questions, hints), `levels.js` (looks up any world's levels, skills and boss size, and routes `makeQuestion`), `rounds.js` (round mix, boss weighting and clock), `progress.js` (`finishRound` decides stars and the next round, stored as a `queue`), `concepts.js` and `concepts2.js` (lesson pages as data, keyed by skill), `themes.js`. `MathVisual.jsx` and `ConceptPlays.jsx` draw the visual and activity types that data names.
+
+- **Skill numbers never repeat**: World 1 uses 1-10, World 2 uses 11-20 (`skillOf(level)`). Facts, lessons and pace are keyed by skill, so use `skillOf`, not `level.num`.
 
 ### Changes that span files
 
+- **New world**: add its level file and register it in `BY_WORLD` and `makeQuestion` (`levels.js`), add lessons, set `built: true` in `themes.js`, add formats and pace in `rounds.js`, then its boss in `Rival.jsx` and `BOSS_WINS` in `LevelResult.jsx`.
 - **New arcade mode**: register it in `src/modes/index.js`, then add its card in `home/ArcadeTab.jsx` (hardcoded, not driven by the registry), its id in `ROUNDS` in `useNav.js`, its label in `CoachView.jsx`, and any personal best in `applyRoundToProfile`.
 - **New profile field**: add the default in `createDefaultPlayerProfile`. If it is a nested object, also add a merge in `loadPlayerProfile`, or saved profiles will lack its new keys.
 - **`mathspark.profile.v1`** is the live storage key despite the app's rename. Changing it without a migration erases the player's progress.

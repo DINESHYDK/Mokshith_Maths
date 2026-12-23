@@ -8,7 +8,9 @@ import {
   calibrateFromPlacement,
   createDefaultPlayerProfile,
   createSessionLog,
+  countWall,
   finishRound,
+  lightWall,
   getRecord,
   recordNemesisAttempt,
   updateDailyStreak,
@@ -51,6 +53,9 @@ export function loadPlayerProfile() {
       },
       worldProgress: {
         ...(parsed.worldProgress ?? {}),
+      },
+      tableWall: {
+        ...(parsed.tableWall ?? {}),
       },
       levelFacts: Array.isArray(parsed.levelFacts) ? parsed.levelFacts : [],
       skillRatings: {
@@ -322,6 +327,7 @@ export function applyLevelRoundToProfile(prev, { level, kind, extra, results, be
   }
 
   const { shieldSavedStreak, ...streak } = updateDailyStreak(prev.streak, getLocalDateKey(now));
+  const tableWall = lightWall(prev.tableWall, results);
   const totalDurationMs = results.reduce((sum, r) => sum + r.responseMs, 0);
   const sessionLog = {
     ...createSessionLog({
@@ -339,6 +345,7 @@ export function applyLevelRoundToProfile(prev, { level, kind, extra, results, be
     }),
     levelId: level.id,
     levelNum: level.num,
+    levelWorld: level.world,
     round: kind,
   };
 
@@ -350,10 +357,11 @@ export function applyLevelRoundToProfile(prev, { level, kind, extra, results, be
       totalSolved: prev.totalSolved + results.length,
       worldProgress: { ...(prev.worldProgress ?? {}), [level.id]: record },
       levelFacts: levelFacts.slice(-MAX_LEVEL_FACTS),
+      tableWall,
       streak: { ...prev.streak, ...streak },
       recentSessions: [sessionLog, ...(prev.recentSessions ?? [])].slice(0, MAX_RECENT_SESSIONS),
     },
-    outcome: { ...outcome, brainScoreDelta, defeated: defeated.map((f) => f.display) },
+    outcome: { ...outcome, brainScoreDelta, newLights: level.world > 1 ? countWall(tableWall) - countWall(prev.tableWall) : 0, defeated: defeated.map((f) => f.display) },
     shieldSavedStreak,
   };
 }

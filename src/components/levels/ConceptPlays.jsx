@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ball, BlockSet, NumberLine } from './MathVisual.jsx';
+import { Ball, BlockSet, Dots, NumberLine, Shift } from './MathVisual.jsx';
 
 /** Hands-on lesson activities. Each calls onDone once it is finished. */
 
@@ -233,7 +233,73 @@ function TradePlay({ tens, ones, onDone, onTap }) {
   );
 }
 
-const PLAYS = { count: CountPlay, fill: FillPlay, take: TakePlay, hop: HopPlay, build: BuildPlay, trade: TradePlay };
+/** One tap brings out one more equal group. */
+function RowsPlay({ each, groups, onDone, onTap }) {
+  const [n, setN] = useState(0);
+  const finished = n === groups;
+  useDone(finished, onDone);
+  return (
+    <>
+      <div className="play-build play-build--tall">{n ? <Dots rows={n} cols={each} /> : <span>Tap the button to start</span>}</div>
+      <p className="play-count" aria-live="polite">{n} × {each} = {n * each}</p>
+      <button type="button" className="play-btn" disabled={finished} onClick={() => { onTap?.(); setN((v) => Math.min(groups, v + 1)); }}>
+        {finished ? 'All out!' : `Add ${each} more`}
+      </button>
+    </>
+  );
+}
+
+/** Starts with one row and doubles it. */
+function DoublePlay({ cols, times, onDone, onTap }) {
+  const [done, setDone] = useState(0);
+  const finished = done === times;
+  useDone(finished, onDone);
+  const rows = 2 ** done;
+  return (
+    <>
+      <div className="play-build play-build--tall"><Dots rows={rows} cols={cols} /></div>
+      <p className="play-count" aria-live="polite">{cols} × {rows} = {cols * rows}</p>
+      <button type="button" className="play-btn" disabled={finished} onClick={() => { onTap?.(); setDone((v) => Math.min(times, v + 1)); }}>
+        {finished ? 'Done!' : 'Double it'}
+      </button>
+    </>
+  );
+}
+
+/** The same tray of balls, turned on its side. */
+function TurnPlay({ rows, cols, onDone, onTap }) {
+  const [turned, setTurned] = useState(false);
+  const [seen, setSeen] = useState(false);
+  useDone(seen, onDone);
+  return (
+    <>
+      <div className="play-build play-build--tall">
+        <div key={String(turned)} className={seen ? 'play-turn' : ''}><Dots rows={turned ? cols : rows} cols={turned ? rows : cols} /></div>
+      </div>
+      <p className="play-count" aria-live="polite">{turned ? `${cols} rows of ${rows}` : `${rows} rows of ${cols}`}</p>
+      <button type="button" className="play-btn" onClick={() => { onTap?.(); setTurned((v) => !v); setSeen(true); }}>Turn the tray</button>
+    </>
+  );
+}
+
+function ShiftPlay({ n, by, onDone, onTap }) {
+  const [value, setValue] = useState(1);
+  const finished = value === by;
+  useDone(finished, onDone);
+  return (
+    <>
+      <Shift n={n} by={value} />
+      <button type="button" className="play-btn" disabled={finished} onClick={() => { onTap?.(); setValue((v) => Math.min(by, v * 10)); }}>
+        {finished ? `${n} × ${by}` : value === 1 ? 'Times 10' : 'Times 10 again'}
+      </button>
+    </>
+  );
+}
+
+const PLAYS = {
+  count: CountPlay, fill: FillPlay, take: TakePlay, hop: HopPlay, build: BuildPlay, trade: TradePlay,
+  rows: RowsPlay, double: DoublePlay, turn: TurnPlay, shift: ShiftPlay,
+};
 
 export function ConceptPlay({ play, onDone, onTap }) {
   const Play = PLAYS[play.type];

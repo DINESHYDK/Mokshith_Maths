@@ -110,6 +110,7 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
     },
     levelProgress: {}, // stars from the retired Spark Island map, kept as history
     worldProgress: {}, // { 'gully-1': { stars, queue, goalMisses, missed, paceMs, ... } }
+    tableWall: {},     // Table Wall lights: { '3x7': 2 }, see world2.js
     levelFacts: [],    // facts missed on the world map, each tagged with its skill
     brainScore: THRESHOLDS.STARTING_BRAIN_SCORE,
     totalSolved: 0,

@@ -1,4 +1,4 @@
-import { CaptainCarry } from '../ui/CaptainCarry.jsx';
+import { Rival } from '../ui/Rival.jsx';
 
 /** Draws the picture data from src/engine/worlds. Never shows a hidden answer. */
 
@@ -148,6 +148,63 @@ function Column({ a, b, show }) {
   );
 }
 
+/**
+ * Rows of balls. `cut` leaves a gap after that many columns, `crossed` crosses out the
+ * last columns and `dim` fades every column from that one on.
+ */
+export function Dots({ rows, cols, cut, crossed = 0, dim = cols }) {
+  const size = Math.min(24, 262 / cols - 3);
+  return (
+    <div
+      className="mv-dots"
+      role="img"
+      aria-label={`${rows} ${rows === 1 ? 'row' : 'rows'} of ${cols} balls${crossed ? `, ${crossed} crossed out in each row` : ''}`}
+      style={{ '--max': `${size}px`, '--rows': rows, '--cols': cols }}
+    >
+      {Array.from({ length: rows * cols }, (_, i) => {
+        const col = i % cols;
+        const kind = `${cut && col >= cut ? 'is-b' : ''} ${col === cut ? 'is-cut' : ''} ${col >= cols - crossed ? 'is-out' : ''} ${col >= dim ? 'is-dim' : ''}`;
+        return <i key={i} className={kind} />;
+      })}
+    </div>
+  );
+}
+
+const HOUSES = ['Th', 'H', 'T', 'O'];
+
+/** A number in its houses, and the same number after times 10 or 100. */
+export function Shift({ n, by, hide = false }) {
+  const row = (value) => String(value).padStart(4, ' ').split('');
+  const cell = (d, i) => <b key={i} className={d === ' ' ? 'is-empty' : ''}>{d}</b>;
+  return (
+    <div className="mv-shift" role="img" aria-label={hide ? `${n} in place value houses` : `${n} becomes ${n * by}`}>
+      <span />{HOUSES.map((h) => <small key={h}>{h}</small>)}
+      <span />{row(n).map(cell)}
+      <span>×{by}</span>{row(n * by).map((d, i) => cell(hide && d !== ' ' ? '?' : d, i))}
+    </div>
+  );
+}
+
+/** A big times sum cut into smaller boxes. `show` fills in the answers. */
+function Box({ cols, rows, show }) {
+  const parts = rows.flatMap((r) => cols.map((c) => [c, r]));
+  return (
+    <div
+      className="mv-box"
+      role="img"
+      aria-label={parts.map(([c, r]) => `${c} times ${r}${show ? ` is ${c * r}` : ''}`).join(', ')}
+      style={{ gridTemplateColumns: cols.length > 1 ? '1.5fr 1fr' : '1fr' }}
+    >
+      {parts.map(([c, r], i) => (
+        <div key={i} className={`mv-box__part mv-box__part--${i % 4}`}>
+          <span>{c} × {r}</span>
+          {show ? <b>{c * r}</b> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function MathVisual({ visual }) {
   if (!visual) return null;
   switch (visual.type) {
@@ -171,11 +228,23 @@ export function MathVisual({ visual }) {
           ))}
         </ol>
       );
-    case 'captain':
+    case 'array':
+      return <Dots {...visual} />;
+    case 'shift':
+      return <Shift {...visual} />;
+    case 'box':
+      return <Box {...visual} />;
+    case 'skip':
       return (
-        <div className="mv-captain">
+        <div className="mv-skip">
+          {Array.from({ length: visual.to / visual.step }, (_, i) => <b key={i}>{(i + 1) * visual.step}</b>)}
+        </div>
+      );
+    case 'rival':
+      return (
+        <div className="mv-rival">
           <p>“{visual.say}”</p>
-          <CaptainCarry size={190} />
+          <Rival world={visual.world} size={180} />
         </div>
       );
     case 'big':

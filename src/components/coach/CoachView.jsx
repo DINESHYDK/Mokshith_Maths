@@ -45,7 +45,7 @@ const ROUND_LABELS = {
 };
 
 function sessionTitle(s) {
-  if (s.mode === 'level') return `Level ${s.levelNum ?? ''} • ${ROUND_LABELS[s.round] ?? 'Round'}`;
+  if (s.mode === 'level') return `World ${s.levelWorld ?? 1}, Level ${s.levelNum ?? ''} • ${ROUND_LABELS[s.round] ?? 'Round'}`;
   return `${MODE_LABELS[s.mode] ?? s.mode} • ${MOOD_LABELS[s.mood] ?? s.mood}`;
 }
 

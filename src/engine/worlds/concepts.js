@@ -3,15 +3,10 @@
  * `play` pages ask him to move something; `visual` pages show a picture.
  * Pure data, drawn by src/components/levels/.
  */
-const line = (stops, sign = '+') => ({
-  type: 'line',
-  stops,
-  jumps: stops.slice(1).map((s, i) => `${sign}${Math.abs(s - stops[i])}`),
-});
-const hop = (stops, sign = '+') => ({ ...line(stops, sign), type: 'hop' });
-const steps = (...items) => ({ type: 'steps', items });
+import { hop, line, steps } from './conceptKit.js';
+import { WORLD_2_CONCEPTS } from './concepts2.js';
 
-export const CONCEPTS = {
+const WORLD_1_CONCEPTS = {
   1: {
     first: [
       { title: 'Adding means joining', text: 'Here are 3 balls and 2 balls. Tap every ball to count them.', play: { type: 'count', groups: [3, 2] }, done: '5 balls! So 3 + 2 = 5.' },
@@ -131,7 +126,7 @@ export const CONCEPTS = {
   },
   10: {
     first: [
-      { title: 'Captain Carry is waiting!', text: 'The match has 3 innings with 15 questions each. You can rest between them.', visual: { type: 'captain', say: 'Think you can beat me, little ball?' } },
+      { title: 'Captain Carry is waiting!', text: 'The match has 3 innings with 15 questions each. You can rest between them.', visual: { type: 'rival', world: 1, say: 'Think you can beat me, little ball?' } },
       { title: 'How to win', text: 'Get 36 of the 45 right on the first try. Tricky skills will come up more often.', visual: { type: 'big', value: '36', label: 'out of 45 to win' } },
       { title: 'The clock is a bonus', text: 'Beat it to earn the Speed Trophy. If it runs out, just keep playing. You can still win!', visual: { type: 'big', value: '🏆', label: 'Speed Trophy' } },
     ],
@@ -140,3 +135,6 @@ export const CONCEPTS = {
     ],
   },
 };
+
+/** Keyed by skill number, see skillOf() in levels.js. */
+export const CONCEPTS = { ...WORLD_1_CONCEPTS, ...WORLD_2_CONCEPTS };

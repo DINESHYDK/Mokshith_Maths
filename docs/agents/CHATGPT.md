@@ -38,6 +38,9 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-11 | Give Gully a real cricket bat (4 pictures). **Do this first** | READY |
 | C-09 | Gully stages 3, 4 and 5 | DONE, apart from the bats in C-11 |
 | C-10 | Gully stages 6 to 10 | READY, after C-11 |
+| **Batch 5: World 2, Table Nets** | | |
+| C-13 | The Times Titan, 3 design ideas for the World 2 boss | READY, **right after C-11** |
+| C-14 | Practice nets background | READY, after C-13 |
 | C-12 | Captain Carry, 3 more poses | READY, after C-10 |
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
@@ -399,6 +402,57 @@ Square 1:1 image, one character only, nothing cut off, empty space on all sides.
 ```
 
 **Checks:** same body size and position as `idle.png`; the face reads at 64 x 64; he looks kind in all three.
+
+---
+
+# Batch 5: World 2, Table Nets
+
+World 2 is built and he can play it now, so these come before C-10.
+
+## C-13: The Times Titan, the World 2 boss
+
+Attach `art/captain-carry/idle.png` for style only. Make **3 different ideas** so the user can choose. Save in `art/gully/drafts/times-titan/` as `idea-1.png`, `idea-2.png` and `idea-3.png`.
+
+He is big, strong and gentle, and he loves showing off his times tables. He is never scary or mean.
+
+Start every prompt with:
+```text
+Design a new character in the same soft 3D animated-film style, lighting and level of detail as the attached character. He is a different character, not a version of him, and not a ball. The Times Titan is a friendly boss in a children's maths and cricket game: big, strong, gentle and very proud of himself. Big expressive eyes, clear simple shape that reads when tiny, floating white gloves, no arms. Main colour is lavender (#D8B4FE) with sky blue details. No lime green and no dark red.
+```
+
+Then add one idea:
+```text
+Idea 1: a chunky, friendly bowling machine. A rounded square body with a kind face on the front, two soft wheels on top like fluffy hair, a short round ball chute as his nose and two small sturdy feet. Gloves on his sides, wide proud grin.
+```
+```text
+Idea 2: a big soft giant built from neat rows of equal rounded blocks, 3 across and 4 down, like a tray of equal groups. His face covers the middle blocks. Two small sturdy feet, both gloves raised as if showing his muscles, cheerful show-off smile.
+```
+```text
+Idea 3: a large padded cricket kit bag standing upright like a strong man, with a zip for a smile line, two thick straps like braces over his shoulders and a small sky blue headband. One glove on his side, one glove giving a thumbs up.
+```
+
+Finish with:
+```text
+Square 1:1 image, one character only, nothing cut off, empty space on all sides. Plain flat #161926 navy background. No floor, shadow, glow, text, numbers, letters, maths signs, logo or watermark.
+```
+
+**Checks:** reads at 64 x 64; looks strong but kind; cannot be confused with Gully or Captain Carry. In the report, say which idea reads best when tiny and why.
+
+## C-14: Practice nets
+
+Attach `art/scenes/drafts/lane-night.png` for style only. Save as `art/scenes/drafts/nets-evening.png`. Portrait, same size as that picture.
+
+```text
+A small cricket practice area in an Indian town in the early evening, in the same soft 3D animated-film style as the attached picture, but a new place. Simple, rounded, slightly toy-like shapes and little detail.
+
+Layout, very important: portrait image, camera at a low child's-eye height, looking straight down one practice lane. Tall soft nets on simple poles stand on the left and right and meet far away. The top half is almost empty sky. The lower part is a smooth, plain practice pitch, wide and empty, where a character will stand. Three simple stumps are far away in the centre. Keep the centre and the whole bottom third plain and uncluttered.
+
+Colours: deep navy sky (#0B0E1C at the top) fading to muted sky blue (#2B5A78) near the ground, pale blue nets, one or two small warm lamps. Calm and inviting.
+
+No people, animals, characters, balls, bats, text, signs, letters, logos, flags or religious symbols.
+```
+
+**Checks:** the bottom third is plain; white text would still read at the top; no text or person anywhere.
 
 ---
 

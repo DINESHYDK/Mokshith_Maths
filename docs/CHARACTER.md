@@ -157,3 +157,9 @@ Square 1:1 image, one character only, nothing cut off. Plain flat #161926 navy b
 An old red leather cricket ball with a white seam, grey eyebrows, a curled moustache and a tilted navy cap. He is Gully's friendly rival: proud, funny and a little too sure of himself. He is never scary or mean, and he claps when he loses. His name comes from "carry the 1".
 
 Originals are in `art/captain-carry/`. `scripts/cut_gully.py` cuts them too, and `src/components/ui/CaptainCarry.jsx` shows him.
+
+## The Times Titan, the World 2 boss
+
+He has no picture yet (task C-13). Until then `src/components/ui/Rival.jsx` shows a lavender badge with a × sign. He is big, strong and gentle, and he loves showing off his tables. Like Captain Carry he is never scary or mean.
+
+After his match Gully becomes a Toddler (stage 3). Her stage 3 pictures wait for the bat fix in C-11, so the app shows the Baby pictures until then.

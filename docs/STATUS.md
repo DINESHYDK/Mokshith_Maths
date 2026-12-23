@@ -97,3 +97,10 @@
 - In level rounds Gully is now centred just above the question, with Hint in the corner (option 1 in `docs/sketches/gully-placement.html`, chosen by the user). The boss match keeps her and Captain Carry in the corners.
 - When a question is too tall, `LevelRound` moves her to the corner, then drops the tip, which Hint still shows. This also fixes the hundreds blocks bumping into the tip on small phones.
 - In the help panel she thinks beside the hint, which is now her speech bubble. The panel is tighter on small phones.
+
+## World 2: Table Nets
+- Ten levels of times tables, from ×2 to 2-digit × 2-digit, and the Times Titan boss (3 innings of 10, 24 of 30). It opens when Captain Carry is beaten, and the app then starts on World 2.
+- New lesson activities: bring out equal groups, turn the tray, double it, and slide digits for ×10 and ×100. Wrong choices are the facts next door.
+- Table Wall (12 x 12) lights up as he gets facts right. Missed facts return in net practice after 1, 3 and 7 days.
+- The engine now handles many worlds through `levels.js`. World 1 plays as before, and Gully shows her grown-up stage inside rounds.
+- Waiting for art: the Times Titan (a × badge stands in), Toddler Gully (Baby pictures stand in) and the nets scene. Not checked on a real phone.

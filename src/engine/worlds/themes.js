@@ -4,7 +4,7 @@
  */
 export const WORLDS = [
   { num: 1, id: 'gully-lane', title: 'Gully Lane', scene: 'Morning street', topic: 'Adding and taking away', color: '#B8F26A', ink: '#182606', built: true },
-  { num: 2, id: 'table-nets', title: 'Table Nets', scene: 'Practice nets', topic: 'Times tables', color: '#7DD3FC', ink: '#082336', built: false },
+  { num: 2, id: 'table-nets', title: 'Table Nets', scene: 'Practice nets', topic: 'Times tables', color: '#7DD3FC', ink: '#082336', built: true },
   { num: 3, id: 'fair-share', title: 'Fair Share Ground', scene: 'Sunset ground', topic: 'Sharing and dividing', color: '#FB923C', ink: '#3A1703', built: false },
   { num: 4, id: 'number-detectives', title: 'Number Detectives', scene: 'Detective night', topic: 'Secrets of numbers', color: '#C4A1FF', ink: '#240F45', built: false },
   { num: 5, id: 'fraction-park', title: 'Fraction Park', scene: 'Picnic park', topic: 'Fractions', color: '#F9A8D4', ink: '#4A0E2E', built: false },

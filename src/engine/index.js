@@ -10,6 +10,8 @@ export * from './adaptive.js';
 export * from './instantMatch.js';
 export * from './worlds/themes.js';
 export * from './worlds/world1.js';
+export * from './worlds/world2.js';
+export * from './worlds/levels.js';
 export * from './worlds/rounds.js';
 export * from './worlds/progress.js';
 export * from './worlds/concepts.js';

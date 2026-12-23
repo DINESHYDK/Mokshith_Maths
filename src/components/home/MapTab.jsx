@@ -1,16 +1,19 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, Flame, Lock, Play, Shield, Star, Trophy } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Flame, Grid3x3, Lock, Play, Shield, Star, Trophy } from 'lucide-react';
 import {
   WORLDS,
-  WORLD_1_LEVELS,
+  bossMatch,
+  countWall,
   getGullyStage,
   getQueue,
   getRecord,
   getWorldLevelStatus,
   getWorldStars,
   isWorldCleared,
+  isWorldOpen,
+  levelsOf,
 } from '../../engine/index.js';
-import { CaptainCarry } from '../ui/CaptainCarry.jsx';
+import { Rival } from '../ui/Rival.jsx';
 import { Mascot } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { roundName } from '../levels/roundNames.js';
@@ -21,16 +24,16 @@ const GAP = 114;
 const LAND = 1320;
 const yOf = (i) => LAND - 80 - i * GAP; // Level 1 is at the bottom, so he climbs
 
-export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onPlayLevel }) {
+export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onOpenWall, onBack, onPlayLevel }) {
   const progress = profile.worldProgress;
-  const open = world.built;
-  const cleared = isWorldCleared(progress);
+  const open = isWorldOpen(progress, world.num);
+  const levels = levelsOf(world.built ? world.num : 1); // a world still being made shows a plain trail
   const statusOf = (lvl) => (open ? getWorldLevelStatus(lvl, progress) : 'locked');
-  const current = WORLD_1_LEVELS.find((l) => statusOf(l) === 'current');
-  const start = open ? current ?? WORLD_1_LEVELS[WORLD_1_LEVELS.length - 1] : WORLD_1_LEVELS[0];
+  const current = levels.find((l) => statusOf(l) === 'current');
+  const start = open ? current ?? levels.at(-1) : levels[0];
 
   const [selectedId, setSelectedId] = useState(start.id);
-  const selected = WORLD_1_LEVELS.find((l) => l.id === selectedId) ?? start;
+  const selected = levels.find((l) => l.id === selectedId) ?? start;
   const trailRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -39,7 +42,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onP
   }, [start.num]);
 
   const road = useMemo(() => {
-    const pts = WORLD_1_LEVELS.map((l, i) => [l.xPct, yOf(i)]);
+    const pts = levels.map((l, i) => [l.xPct, yOf(i)]);
     let d = `M50 ${LAND + 20}L${pts[0].join(' ')}`;
     for (let i = 1; i < pts.length; i += 1) {
       const [a, b] = pts[i - 1];
@@ -47,7 +50,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onP
       d += `C${a} ${b - GAP / 2} ${x} ${y + GAP / 2} ${x} ${y}`;
     }
     return d;
-  }, []);
+  }, [levels]);
 
   const roadLine = { d: road, fill: 'none', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' };
 
@@ -71,14 +74,20 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onP
         </div>
       </header>
 
-      <div className="trail" ref={trailRef}>
+      {open && world.num === 2 ? (
+        <button type="button" className="wall-btn" onClick={onOpenWall}>
+          <Grid3x3 size={22} strokeWidth={2.5} aria-hidden="true" /> Table Wall: {countWall(profile.tableWall)} of 144
+        </button>
+      ) : null}
+
+      <div className={`trail ${open && world.num === 2 ? 'trail--low' : ''}`} ref={trailRef}>
         <div className="land" style={{ height: LAND }}>
           <div className="land__art"><WorldArt num={world.num} size={124} /></div>
           <svg viewBox={`0 0 100 ${LAND}`} preserveAspectRatio="none" aria-hidden="true">
             <path {...roadLine} stroke="var(--w)" strokeOpacity="0.17" strokeWidth="58" />
             <path {...roadLine} stroke="#FFF7DF" strokeOpacity="0.5" strokeWidth="3" strokeDasharray="9 12" />
           </svg>
-          {WORLD_1_LEVELS.map((lvl, i) => {
+          {levels.map((lvl, i) => {
             const status = statusOf(lvl);
             const record = getRecord(progress, lvl.id);
             const boss = lvl.kind === 'boss';
@@ -100,7 +109,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onP
                   {status === 'locked' ? (
                     <Lock size={24} strokeWidth={2.5} aria-hidden="true" />
                   ) : boss ? (
-                    <CaptainCarry size={84} />
+                    <Rival world={world.num} size={world.num === 1 ? 84 : 56} />
                   ) : (
                     lvl.num
                   )}
@@ -125,7 +134,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onP
         <section className="level-card">
           <div>
             <h2>{world.topic}</h2>
-            <p>{world.num === 2 && cleared ? 'Well played! This world is coming soon.' : `Beat the ${WORLDS[world.num - 2].title} boss to open this world.`}</p>
+            <p>{isWorldCleared(progress, world.num - 1) ? 'Well played! This world is coming soon.' : `Beat the ${WORLDS[world.num - 2].title} boss to open this world.`}</p>
           </div>
           <button type="button" className="home-plain-btn" onClick={onBack}>
             <ArrowLeft size={20} strokeWidth={2.75} aria-hidden="true" /> Go back
@@ -149,10 +158,10 @@ function LevelCard({ level, status, progress, onPlayLevel }) {
   return (
     <section className="level-card" aria-label="Selected level">
       <div className="level-card__head">
-        {boss ? <CaptainCarry size={64} /> : null}
+        {boss ? <Rival world={level.world} size={64} /> : null}
         <div className="level-card__text">
           <h2>{boss ? 'Boss: ' : `${level.num}. `}{level.title}</h2>
-          <p>{level.skillText}. Goal: {boss ? '36 of 45' : '8 of 10'}</p>
+          <p>{level.skillText}. Goal: {boss ? `${bossMatch(level).goal} of ${bossMatch(level).total}` : '8 of 10'}</p>
         </div>
         {record.stars > 0 ? <Stars count={record.stars} size={24} /> : null}
       </div>

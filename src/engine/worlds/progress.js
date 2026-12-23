@@ -2,8 +2,9 @@
  * Goal-based progress: which round comes next, stars, and what happens after a miss.
  * Pure module. Records live in profile.worldProgress[levelId].
  */
-import { WORLD_1_LEVELS } from './world1.js';
-import { BOSS_TOTAL, dealInnings, measurePace, planBoss } from './rounds.js';
+import { bossMatch, levelsOf, skillOf } from './levels.js';
+import { WORLDS } from './themes.js';
+import { dealInnings, measurePace, planBoss } from './rounds.js';
 
 export function getRecord(worldProgress, levelId) {
   return { stars: 0, queue: null, goalMisses: 0, missed: [], plays: 0, ...(worldProgress?.[levelId] ?? {}) };
@@ -18,20 +19,29 @@ export function starsFor(correct, total) {
 
 export function getWorldLevelStatus(level, worldProgress) {
   if (getRecord(worldProgress, level.id).stars > 0) return 'completed';
-  if (level.num === 1) return 'current';
-  const prev = WORLD_1_LEVELS[level.num - 2];
+  if (level.num === 1) return isWorldOpen(worldProgress, level.world) ? 'current' : 'locked';
+  const prev = levelsOf(level.world)[level.num - 2];
   return getRecord(worldProgress, prev.id).stars > 0 ? 'current' : 'locked';
 }
 
-export const getWorldStars = (worldProgress) =>
-  WORLD_1_LEVELS.reduce((sum, l) => sum + getRecord(worldProgress, l.id).stars, 0);
+/** Stars in one world, or in all of them. */
+export const getWorldStars = (worldProgress, world = null) =>
+  (world ? levelsOf(world) : WORLDS.flatMap((w) => levelsOf(w.num))).reduce((sum, l) => sum + getRecord(worldProgress, l.id).stars, 0);
 
-export const isWorldCleared = (worldProgress) =>
-  WORLD_1_LEVELS.every((l) => getRecord(worldProgress, l.id).stars > 0);
+/** A world is cleared once its boss is beaten. */
+export function isWorldCleared(worldProgress, world) {
+  const boss = levelsOf(world).at(-1);
+  return Boolean(boss) && getRecord(worldProgress, boss.id).stars > 0;
+}
+
+export const isWorldOpen = (worldProgress, world) =>
+  levelsOf(world).length > 0 && (world === 1 || isWorldCleared(worldProgress, world - 1));
+
+/** The newest world he has opened. The map starts here. */
+export const getCurrentWorld = (worldProgress) => WORLDS.filter((w) => isWorldOpen(worldProgress, w.num)).at(-1).num;
 
 /** Gully's growth stage: she grows when a world's boss is beaten. */
-export const getGullyStage = (worldProgress) =>
-  getRecord(worldProgress, WORLD_1_LEVELS.at(-1).id).stars > 0 ? 2 : 1;
+export const getGullyStage = (worldProgress) => 1 + WORLDS.filter((w) => isWorldCleared(worldProgress, w.num)).length;
 
 /** Rounds still to play. A cleared level goes straight back to its goal match. */
 export function getQueue(level, record) {
@@ -40,19 +50,19 @@ export function getQueue(level, record) {
   return [...level.rounds];
 }
 
-const bySkill = (worldProgress, field) =>
+const bySkill = (worldProgress, world, field) =>
   Object.fromEntries(
-    WORLD_1_LEVELS.filter((l) => !l.kind).map((l) => [l.num, worldProgress?.[l.id]?.[field] ?? undefined])
+    levelsOf(world).filter((l) => !l.kind).map((l) => [skillOf(l), worldProgress?.[l.id]?.[field] ?? undefined])
   );
 
-export const getStarsBySkill = (worldProgress) => bySkill(worldProgress, 'stars');
-export const getPaceBySkill = (worldProgress) => bySkill(worldProgress, 'paceMs');
+export const getStarsBySkill = (worldProgress, world) => bySkill(worldProgress, world, 'stars');
+export const getPaceBySkill = (worldProgress, world) => bySkill(worldProgress, world, 'paceMs');
 
 /** Current boss match, or a fresh one weighted by his stars. */
-export function getBossRun(record, worldProgress) {
+export function getBossRun(level, record, worldProgress) {
   return (
     record.boss ?? {
-      innings: dealInnings(planBoss(getStarsBySkill(worldProgress))),
+      innings: dealInnings(planBoss(getStarsBySkill(worldProgress, level.world), level)),
       played: 0,
       correct: 0,
       beatClock: true,
@@ -72,7 +82,7 @@ export function finishRound({ level, record, kind, extra = false, results, beatC
   const base = { kind, correct, total, stars: 0, newStars: 0, suggestHelp: false };
 
   if (!level.kind && (kind === 'practice' || kind === 'goal')) {
-    const pace = measurePace(results);
+    const pace = measurePace(results.filter((r) => r.skill === skillOf(level)));
     if (pace) next.paceMs = record.paceMs ? Math.round((record.paceMs + pace) / 2) : pace;
   }
   if (extra) return { record: next, outcome: { ...base, type: 'extra' } };
@@ -97,8 +107,8 @@ export function finishRound({ level, record, kind, extra = false, results, beatC
     }
 
     next.boss = null;
-    const stars = starsFor(run.correct, BOSS_TOTAL);
-    const outcome = { ...base, correct: run.correct, total: BOSS_TOTAL, stars, beatClock: run.beatClock };
+    const stars = starsFor(run.correct, bossMatch(level).total);
+    const outcome = { ...base, correct: run.correct, total: bossMatch(level).total, stars, beatClock: run.beatClock };
     if (stars > 0) {
       next.queue = [];
       next.weak = [];
