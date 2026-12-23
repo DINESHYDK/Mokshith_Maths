@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, HandHelping, RotateCcw, Star, Trophy } from 'lucide-react';
 import { getQueue } from '../../engine/index.js';
+import { CaptainCarry } from '../ui/CaptainCarry.jsx';
 import { Mascot } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { roundName } from './roundNames.js';
@@ -63,7 +64,10 @@ export function LevelResult({ level, outcome: o, record, nextLevel, onNext, onPr
   return (
     <div className="gp-inner lv-result">
       <section className="lv-result__card">
-        <Mascot size={104} mood={won ? 'happy' : 'idle'} stage={grown ? 2 : 1} growing={grown} interactive={false} />
+        <div className="lv-duo">
+          <Mascot size={104} mood={won ? 'happy' : 'idle'} stage={grown ? 2 : 1} growing={grown} interactive={false} />
+          {o.type === 'bossWon' || o.type === 'bossLost' ? <CaptainCarry size={o.type === 'bossLost' ? 104 : 72} /> : null}
+        </div>
         <h1>{title}</h1>
         {won ? <Stars count={o.stars} /> : null}
         <p className="lv-result__text">{text}</p>

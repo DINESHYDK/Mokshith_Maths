@@ -1,8 +1,9 @@
-"""Cut Gully's artwork out of its navy background and save small WebP files for the app.
+"""Cut Gully's and Captain Carry's artwork out of its navy background and save small WebP files for the app.
 
 Usage: python scripts/cut_gully.py        (needs Pillow and numpy)
 
 Reads art/gully/stage-XX/<pose>.png, writes src/assets/gully/stage-XX-<pose>.webp.
+Reads art/captain-carry/<pose>.png, writes src/assets/rivals/captain-carry-<pose>.webp.
 Every pose of a stage shares one crop, so she stays in place when the pose changes.
 """
 from pathlib import Path
@@ -40,13 +41,16 @@ def spread(a, r):
     return a
 
 
-def cut(path):
+def cut(path, solid_from=60, close_top=0):
     px = np.asarray(Image.open(path).convert("RGB").resize((1024, 1024), Image.LANCZOS), dtype=float)
     bg = background(px)
     diff = np.abs(px - bg).max(axis=2)
 
     # Solid shape: everything the outside cannot reach. Keeps dark pupils opaque.
-    mask = Image.fromarray(np.where(diff > 60, 255, 0).astype("uint8")).filter(ImageFilter.MedianFilter(5))
+    mask = Image.fromarray(np.where(diff > solid_from, 255, 0).astype("uint8")).filter(ImageFilter.MedianFilter(5))
+    if close_top:  # bridge thin dark gaps in the top part, such as the shadow under a cap
+        top = mask.crop((0, 0, 1024, close_top)).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21))
+        mask.paste(top, (0, 0))
     padded = Image.new("L", (1026, 1026), 0)
     padded.paste(mask, (1, 1))
     ImageDraw.floodfill(padded, (0, 0), 128)
@@ -71,10 +75,17 @@ def cut(path):
     return Image.fromarray(np.dstack([colour, alpha * 255]).round().astype("uint8"), "RGBA")
 
 
-for src in sorted((ROOT / "art/gully").glob("stage-*/*.png")):
-    stage = src.parent.name
-    left, top = (1024 - CROP) // 2, CROP_TOP.get(stage, DEFAULT_TOP)
-    out = ROOT / "src/assets/gully" / f"{stage}-{src.stem}.webp"
-    image = cut(src).crop((left, top, left + CROP, top + CROP)).resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
+def save(src, out, top, **options):
+    left = (1024 - CROP) // 2
+    image = cut(src, **options).crop((left, top, left + CROP, top + CROP)).resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
     image.save(out, quality=84, alpha_quality=90, method=6)
     print(out.name, out.stat().st_size // 1024, "KB")
+
+
+for src in sorted((ROOT / "art/gully").glob("stage-*/*.png")):
+    stage = src.parent.name
+    save(src, ROOT / "src/assets/gully" / f"{stage}-{src.stem}.webp", CROP_TOP.get(stage, DEFAULT_TOP))
+
+# His navy cap is close to the background colour, so a smaller difference already counts as him.
+for src in sorted((ROOT / "art/captain-carry").glob("*.png")):
+    save(src, ROOT / "src/assets/rivals" / f"captain-carry-{src.stem}.webp", 35, solid_from=14, close_top=420)

@@ -151,3 +151,9 @@ Square 1:1 image, one character only, nothing cut off. Plain flat #161926 navy b
 - Two seams, two gloves, no arms or legs, nothing cut off at the edges.
 - Same face, colour and size as image 1.
 - Her feeling is still clear when the image is shrunk to the size of a thumbnail.
+
+## Captain Carry, the World 1 boss
+
+An old red leather cricket ball with a white seam, grey eyebrows, a curled moustache and a tilted navy cap. He is Gully's friendly rival: proud, funny and a little too sure of himself. He is never scary or mean, and he claps when he loses. His name comes from "carry the 1".
+
+Originals are in `art/captain-carry/`. `scripts/cut_gully.py` cuts them too, and `src/components/ui/CaptainCarry.jsx` shows him.

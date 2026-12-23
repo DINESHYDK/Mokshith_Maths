@@ -40,11 +40,12 @@
 | Nemesis fact defeated (`3/3` fast) | `FX-16`, `FX-20` (salute), `FX-22` (unlock check) | All modes |
 | Round summary opens | `FX-17`, `FX-19` (if New Best), `FX-18` (if Rank Up) | All modes |
 | Boss beaten for the first time | `FX-27` | World map |
+| New player's sixth tap wakes Gully | `FX-28` | Welcome screens |
 | Returning to Home Hub | `FX-23`, `FX-24` (if `10/10`), `FX-25`, `FX-21` | Home Hub |
 
 ---
 
-## Full Effects Registry (`FX-01` – `FX-27`)
+## Full Effects Registry (`FX-01` – `FX-28`)
 
 | ID | Category | Name | Spec Anchor | Mode Rule | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -74,6 +75,7 @@
 | `FX-24` | G. Hub & Habit | Daily Goal Star Stamp (`10/10`) | `#fx-24` | Home Hub | Planned |
 | `FX-25` | G. Hub & Habit | Streak Flame Flicker & Freeze Shield Shimmer | `#fx-25` | Home Hub | Planned |
 | `FX-27` | F. Gully | Gully Grows (glow, then she pops up at her next stage) | `#fx-27` | First boss win of a world | Shipped |
+| `FX-28` | F. Gully | Gully Lights Up the Lane (warm light spreads from her, the panel slides away, then she asks his name) | `#fx-28` | Welcome screens | Shipped |
 | `FX-26` | H. Audio | Pitch-Climbing Combo Chime (Pentatonic Web Audio) | `#fx-26` | All modes (muted by default) | Planned |
 
 *\*Status values: `Planned` → `In Progress` → `Shipped`. Update both this file and `docs/EFFECTS_CATALOG.html` whenever an effect is added, tuned, or implemented.*

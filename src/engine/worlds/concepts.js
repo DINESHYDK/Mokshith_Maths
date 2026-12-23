@@ -131,7 +131,7 @@ export const CONCEPTS = {
   },
   10: {
     first: [
-      { title: 'Captain Carry is waiting!', text: 'The match has 3 innings with 15 questions each. You can rest between them.', visual: steps('Innings 1: 15 questions', 'Innings 2: 15 questions', 'Innings 3: 15 questions') },
+      { title: 'Captain Carry is waiting!', text: 'The match has 3 innings with 15 questions each. You can rest between them.', visual: { type: 'captain', say: 'Think you can beat me, little ball?' } },
       { title: 'How to win', text: 'Get 36 of the 45 right on the first try. Tricky skills will come up more often.', visual: { type: 'big', value: '36', label: 'out of 45 to win' } },
       { title: 'The clock is a bonus', text: 'Beat it to earn the Speed Trophy. If it runs out, just keep playing. You can still win!', visual: { type: 'big', value: '🏆', label: 'Speed Trophy' } },
     ],

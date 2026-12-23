@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, Play, Volume2, VolumeX } from 'lucide-react';
 import sleep from '../../assets/gully/stage-01-sleep.webp';
 import drowsy from '../../assets/gully/stage-01-drowsy.webp';
@@ -41,6 +41,10 @@ const CLASSES = [3, 4, 5, 6, 7];
 const MINUTES = [2, 5, 8, 10, 15];
 const QUESTIONS = { 2: 10, 5: 20, 8: 25, 10: 30, 15: 40 };
 
+const AWAKE_MS = 1700; // Gully lights up the lane before she asks his name
+
+const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Three warm-up sums, just for fun. Nothing here is scored or saved. */
 const WARM = [
   { sum: '4 + 3', answer: '7', ask: 'Show me three shots! No score, just fun.', cheer: 'What a shot!' },
@@ -59,6 +63,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
   const [classLevel, setClassLevel] = useState(CLASSES.includes(player?.classLevel) ? player.classLevel : 5);
   const [minutes, setMinutes] = useState(MINUTES.includes(player?.dailyMinutes) ? player.dailyMinutes : 5);
   const [taps, setTaps] = useState(0);
+  const [awake, setAwake] = useState(false);
   const [jump, setJump] = useState(0);
   const [ball, setBall] = useState(0);
   const [typed, setTyped] = useState('');
@@ -83,6 +88,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     typedRef.current = '';
     lockRef.current = false;
     setTaps(0);
+    setAwake(false);
     setBall(0);
     setTyped('');
     setReply(null);
@@ -103,7 +109,6 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
 
   const next = () => {
     if (askedRef.current !== at || tooSoon()) return;
-    playKeyPop(soundEnabled);
     if (at + 1 >= steps.length) {
       finish();
       return;
@@ -112,7 +117,13 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     onStep(at + 1);
   };
 
+  const pressNext = () => {
+    playKeyPop(soundEnabled);
+    next();
+  };
+
   const tapGully = () => {
+    if (awake) return;
     setJump((n) => n + 1);
     if (page !== 'wake') {
       playKeyPop(soundEnabled);
@@ -124,7 +135,8 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
       setTaps(tapsRef.current);
     } else if (tapsRef.current === WAKE.length) {
       playCorrectChime(soundEnabled);
-      next();
+      setAwake(true);
+      timerRef.current = setTimeout(next, calmMotion() ? 900 : AWAKE_MS);
     }
   };
 
@@ -158,20 +170,42 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     setTyped(typedRef.current);
   };
 
+  // Pages have panels of different heights. Remember where things were, then glide to the new place.
+  const view = `${page}-${warmDone}`;
+  const sheetRef = useRef(null);
+  const gullyRef = useRef(null);
+  const viewRef = useRef(view);
+  const before =
+    viewRef.current !== view && sheetRef.current
+      ? { sheet: sheetRef.current.getBoundingClientRect(), gully: gullyRef.current.getBoundingClientRect() }
+      : null;
+  useLayoutEffect(() => {
+    viewRef.current = view;
+    if (!before || calmMotion()) return;
+    const glide = { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+    const sheetNow = sheetRef.current.getBoundingClientRect();
+    const gullyNow = gullyRef.current.getBoundingClientRect();
+    sheetRef.current.animate([{ transform: `translateY(${before.sheet.top - sheetNow.top}px)` }, { transform: 'none' }], glide);
+    gullyRef.current.animate(
+      [{ transform: `translateY(${before.gully.bottom - gullyNow.bottom}px) scale(${before.gully.width / gullyNow.width})` }, { transform: 'none' }],
+      glide
+    );
+  }, [view]);
+
   let say = '';
   let pose = 'idle';
   let sheet = null;
 
   if (page === 'wake') {
     const w = WAKE[taps];
-    say = w.say;
-    pose = w.pose;
+    say = awake ? "I'm awake!" : w.say;
+    pose = awake ? 'win' : w.pose;
     sheet = (
       <>
-        <h2>{w.title}</h2>
-        <p>{w.text}</p>
-        <span className="wel-wake" role="img" aria-label={`${taps} of ${WAKE.length} taps`}>
-          {WAKE.map((_, i) => <i key={i} className={i < taps ? 'is-on' : ''} />)}
+        <h2>{awake ? 'You did it!' : w.title}</h2>
+        <p>{awake ? 'Gully is awake.' : w.text}</p>
+        <span className="wel-wake" role="img" aria-label={`${awake ? WAKE.length : taps} of ${WAKE.length} taps`}>
+          {WAKE.map((_, i) => <i key={i} className={i < taps || awake ? 'is-on' : ''} />)}
         </span>
       </>
     );
@@ -183,7 +217,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
         className="wel-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (who) next();
+          if (who) pressNext();
         }}
       >
         <input className="wel-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={14} autoComplete="off" autoCapitalize="words" enterKeyHint="done" aria-label="Your name" placeholder="Your name" />
@@ -199,7 +233,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
           {[1, 2, 3, 4].map((stage) => <GullyFace key={stage} stage={stage} size={40 + stage * 9} />)}
         </div>
         <h2>Each time you beat a boss, she grows</h2>
-        <TactileButton variant="lime" size="lg" fullWidth onClick={next}>I&apos;ll help you, Gully!</TactileButton>
+        <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>I&apos;ll help you, Gully!</TactileButton>
       </>
     );
   } else if (page === 'class') {
@@ -207,7 +241,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     sheet = (
       <>
         <GamifiedDial options={CLASSES} value={classLevel} onChange={(v) => { playKeyPop(soundEnabled); setClassLevel(v); }} label="Class" valueLabel={String(classLevel)} subLabel="class" accent="lime" />
-        <TactileButton variant="lime" size="lg" fullWidth onClick={next}>Class {classLevel}</TactileButton>
+        <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>Class {classLevel}</TactileButton>
       </>
     );
   } else if (page === 'time') {
@@ -216,7 +250,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
       <>
         <GamifiedDial options={MINUTES} value={minutes} onChange={(v) => { playKeyPop(soundEnabled); setMinutes(v); }} label="Minutes each day" valueLabel={String(minutes)} subLabel="minutes" accent="peach" />
         <p>About {QUESTIONS[minutes]} questions a day</p>
-        <TactileButton variant="lime" size="lg" fullWidth onClick={next}>{editing ? 'Save' : `${minutes} minutes. Deal!`}</TactileButton>
+        <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>{editing ? 'Save' : `${minutes} minutes. Deal!`}</TactileButton>
       </>
     );
   } else if (warmDone) {
@@ -246,7 +280,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
   }
 
   return (
-    <main className={`welcome welcome--${page} ${warmDone ? 'is-done' : ''}`} aria-label={editing ? 'Edit player' : 'Meet Gully'}>
+    <main className={`welcome welcome--${page} ${warmDone ? 'is-done' : ''} ${awake ? 'is-awake' : ''}`} aria-label={editing ? 'Edit player' : 'Meet Gully'}>
       {Object.entries(SCENES).map(([id, src]) => (
         <img key={id} src={src} alt="" draggable="false" className={`wel-scene wel-scene--${id} ${SCENE_OF[page] === id ? 'is-on' : ''}`} />
       ))}
@@ -265,16 +299,17 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
 
       <div className="wel-lane">
         {say ? <h1 key={page === 'name' ? page : say} className="wel-say" aria-live="polite">{say}</h1> : null}
-        <button type="button" className="wel-gully" onClick={tapGully} aria-label={page === 'wake' ? 'Gully is asleep. Tap to wake her.' : 'Gully'} style={page === 'wake' ? { '--awake': 0.72 + taps * 0.055 } : undefined}>
-          {page === 'wake' && taps < 4 ? <span className="wel-zzz" aria-hidden="true">{taps < 2 ? 'z z z' : 'z'}</span> : null}
+        <button ref={gullyRef} type="button" className="wel-gully" onClick={tapGully} aria-label={page === 'wake' ? 'Gully is asleep. Tap to wake her.' : 'Gully'} style={page === 'wake' ? { '--awake': awake ? 1.08 : 0.72 + taps * 0.055 } : undefined}>
+          {page === 'wake' && taps < 4 && !awake ? <span className="wel-zzz" aria-hidden="true">{taps < 2 ? 'z z z' : 'z'}</span> : null}
+          {editing ? null : <span className="wel-light" aria-hidden="true" />}
           {/* The key restarts the wobble on every tap */}
-          <span key={jump} className={`wel-gully__body ${jump ? (page === 'wake' ? 'is-wobble' : 'is-jump') : ''}`}>
+          <span key={jump} className={`wel-gully__body ${jump ? (page === 'wake' && !awake ? 'is-wobble' : 'is-jump') : ''}`}>
             {Object.entries(POSES).map(([id, src]) => <img key={id} src={src} alt="" draggable="false" className={id === pose ? 'is-on' : ''} />)}
           </span>
         </button>
       </div>
 
-      <section className="wel-sheet">{sheet}</section>
+      <section key={view} ref={sheetRef} className="wel-sheet">{sheet}</section>
     </main>
   );
 }

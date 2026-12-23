@@ -3,6 +3,7 @@ import { ArrowLeft, Lightbulb, Timer, Volume2, VolumeX } from 'lucide-react';
 import { makeQuestion } from '../../engine/index.js';
 import { playCorrectChime, playGentleOops, playKeyPop } from '../../utils/sound.js';
 import { ThumbNumpad } from '../gameplay/ThumbNumpad.jsx';
+import { CaptainCarry } from '../ui/CaptainCarry.jsx';
 import { Mascot } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { HelpSheet } from './HelpSheet.jsx';
@@ -262,6 +263,7 @@ export function LevelRound({ title, kind, questions, timeLimitMs = null, soundEn
               <Lightbulb size={18} strokeWidth={2.6} aria-hidden="true" /> Hint
             </button>
           ) : null}
+          {kind === 'innings' ? <CaptainCarry size={56} /> : null}
         </div>
         <div className="lv-question">
           {q.text ? <p className={q.eq ? 'lv-question__small' : 'lv-question__text'}>{q.text}</p> : null}

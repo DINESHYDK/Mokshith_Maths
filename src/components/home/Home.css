@@ -200,6 +200,7 @@
 
 .level-card h2 { font-size: 1.35rem; }
 .level-card p { color: var(--text-secondary); font: 700 0.98rem/1.35 var(--font-ui); }
+.level-card__text { flex: 1; min-width: 0; }
 .level-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .level-card .level-card__trophy { display: flex; align-items: center; gap: 6px; color: var(--feedback-warning); }
 .level-card__extra { display: flex; gap: 10px; }

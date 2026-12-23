@@ -1,3 +1,5 @@
+import { CaptainCarry } from '../ui/CaptainCarry.jsx';
+
 /** Draws the picture data from src/engine/worlds. Never shows a hidden answer. */
 
 export function Ball({ tone = 'a', crossed = false }) {
@@ -168,6 +170,13 @@ export function MathVisual({ visual }) {
             <li key={item}>{item}</li>
           ))}
         </ol>
+      );
+    case 'captain':
+      return (
+        <div className="mv-captain">
+          <p>“{visual.say}”</p>
+          <CaptainCarry size={190} />
+        </div>
       );
     case 'big':
       return (

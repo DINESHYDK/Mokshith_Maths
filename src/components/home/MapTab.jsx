@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, Crown, Flame, Lock, Play, Shield, Star, Trophy } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Flame, Lock, Play, Shield, Star, Trophy } from 'lucide-react';
 import {
   WORLDS,
   WORLD_1_LEVELS,
@@ -10,6 +10,7 @@ import {
   getWorldStars,
   isWorldCleared,
 } from '../../engine/index.js';
+import { CaptainCarry } from '../ui/CaptainCarry.jsx';
 import { Mascot } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { roundName } from '../levels/roundNames.js';
@@ -99,7 +100,7 @@ export function MapTab({ profile, world, shieldBanner, onOpenWorlds, onBack, onP
                   {status === 'locked' ? (
                     <Lock size={24} strokeWidth={2.5} aria-hidden="true" />
                   ) : boss ? (
-                    <Crown size={38} strokeWidth={2.4} aria-hidden="true" />
+                    <CaptainCarry size={84} />
                   ) : (
                     lvl.num
                   )}
@@ -148,7 +149,8 @@ function LevelCard({ level, status, progress, onPlayLevel }) {
   return (
     <section className="level-card" aria-label="Selected level">
       <div className="level-card__head">
-        <div>
+        {boss ? <CaptainCarry size={64} /> : null}
+        <div className="level-card__text">
           <h2>{boss ? 'Boss: ' : `${level.num}. `}{level.title}</h2>
           <p>{level.skillText}. Goal: {boss ? '36 of 45' : '8 of 10'}</p>
         </div>

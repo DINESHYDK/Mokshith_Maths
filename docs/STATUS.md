@@ -87,3 +87,8 @@
 - School, nickname, missions, tough spot and mood are no longer asked. Saved values are kept.
 - Coach View's Edit Profile opens only name, class and minutes. Back moves one page at a time.
 - Checked in a browser from 320x568 to 1280x800. Not checked on a real phone, including the name box with the phone's keyboard open.
+
+## Gully lights up the lane, and Captain Carry arrives
+- The sixth tap now plays FX-28: Gully jumps, warm light spreads over the lane, the panel slides away, then she asks his name. Every other welcome page glides to the next one too.
+- Captain Carry is the red cricket ball (C-05, idea 1). He is on the map, the boss card, the boss intro, all three innings and the boss results. He has one pose until C-12 is done.
+- The app icon, SEO and meta data wait until the end of the project. The user does not want the tennis ball icon.

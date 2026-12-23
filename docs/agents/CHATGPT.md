@@ -29,7 +29,7 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-03 | Stadium dream background | DONE |
 | **Batch 2: World 1 and 2** | | |
 | C-04 | Baby Gully, 3 poses: thinking, win, oops | DONE |
-| C-05 | Captain Carry, 3 design ideas for the boss | REVIEW, the user is choosing |
+| C-05 | Captain Carry, 3 design ideas for the boss | DONE, idea 1 was chosen |
 | C-06 | App icon | DONE |
 | **Batch 3: testing and research** | | |
 | C-07 | Play World 1 from Level 6 | DONE |
@@ -38,6 +38,7 @@ A maths game for phones. The player is 10, in Class 5 in India, and loves cricke
 | C-11 | Give Gully a real cricket bat (4 pictures). **Do this first** | READY |
 | C-09 | Gully stages 3, 4 and 5 | DONE, apart from the bats in C-11 |
 | C-10 | Gully stages 6 to 10 | READY, after C-11 |
+| C-12 | Captain Carry, 3 more poses | READY, after C-10 |
 
 Status: `READY` (do it), `WAIT` (do not start), `REVIEW` (Claude is checking), `REDO` (see the note under the task), `DONE`. Only Claude changes it.
 
@@ -367,6 +368,37 @@ Stage: stadium legend. A slim gold crown band around the top of her head, white 
 ```
 
 Finish with a new `lineup.png` of all 10 stages.
+
+## C-12: Captain Carry's poses
+
+The user chose idea 1, the red cricket ball. His approved picture is `art/captain-carry/idle.png`. Attach it to every prompt. Save in `art/gully/drafts/captain-carry/`.
+
+Start every prompt with:
+```text
+Edit the attached picture of Captain Carry. Keep his ball, scratches, seam, eyebrows, moustache, navy cap, white gloves, colours, body size, body position, lighting and background exactly the same. Change only his face and gloves:
+```
+
+**`clap.png`**, when he loses
+```text
+He claps with both gloves together in front of him. Warm, impressed smile, happy eyes and raised eyebrows. He is a good loser and proud of his rival.
+```
+
+**`surprised.png`**, when the player hits a six
+```text
+Wide eyes, eyebrows shot up, small round open mouth under the moustache, both gloves raised beside him. Funny and amazed, not scared.
+```
+
+**`proud.png`**, when he just holds on
+```text
+Eyes happily closed, big kind smile, one glove touching the brim of his cap in a friendly salute, the other on his side. Never mocking.
+```
+
+**Finish every prompt with:**
+```text
+Square 1:1 image, one character only, nothing cut off, empty space on all sides. Plain flat #161926 navy background. No floor, shadow, glow, text, numbers, logo or watermark.
+```
+
+**Checks:** same body size and position as `idle.png`; the face reads at 64 x 64; he looks kind in all three.
 
 ---
 

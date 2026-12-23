@@ -265,6 +265,10 @@
 .mv-big { text-align: center; font-weight: 800; color: var(--text-secondary); font-size: 1.1rem; }
 .mv-big strong { display: block; font: 700 5rem/1.1 var(--font-display); color: var(--w); }
 
+.mv-captain { display: grid; justify-items: center; gap: 6px; }
+.mv-captain p { margin: 0; padding: 10px 16px; border-radius: 18px; background: var(--surface-tile); font: 600 1.1rem/1.3 var(--font-display); }
+.lv-duo { display: flex; align-items: flex-end; justify-content: center; gap: 18px; }
+
 /* Hands-on parts of a lesson */
 .play-ball {
   width: 48px;
