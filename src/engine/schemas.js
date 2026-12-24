@@ -102,6 +102,7 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
     schemaVersion: 2,
     createdAt: nowIso,
     updatedAt: nowIso,
+    resetAt: '', // when a grown-up last started the game again, see mergeProfiles.js
     onboardingCompleted: false,
     player: {
       name: '',

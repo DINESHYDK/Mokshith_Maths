@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Gully Maths: a mobile-first mental math game (React 19 + Vite, plain JavaScript, plain CSS, no router, no backend).
+Gully Maths: a mobile-first mental math game (React 19 + Vite, plain JavaScript, plain CSS, no router, and a small Cloudflare Worker for accounts).
 
 ## Commands
 
@@ -10,6 +10,7 @@ Gully Maths: a mobile-first mental math game (React 19 + Vite, plain JavaScript,
 npm run dev          # Vite dev server on :5173, exposed on the LAN for phone testing
 npm run build        # production build to dist/
 npm run preview      # serve the production build
+npm run cloud        # production build on :8799 with accounts and a local test database
 npm test             # run all Vitest tests once
 npm run test:watch
 
@@ -40,6 +41,8 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Sound and vibration**: `src/utils/sound.js` and `haptics.js`. Each play function also starts its buzz, even when muted. The switches live in `profile.settings`. `press.js` gives every button its pop and tick on touch, so buttons need no `playKeyPop` of their own.
 
+- **Accounts and cloud saving**: `worker/index.js` is the server (`/api/*`, D1 tables in `migrations/`). `src/cloud/cloud.js` signs in and syncs, `src/storage/mergeProfiles.js` joins two phones' saves, and `components/account/AccountScreen.jsx` holds every account page. Only production builds sync (`CLOUD`), so use `npm run cloud` to test it. The password never leaves the phone. A new profile field needs a rule in `mergeProfiles` if the newer save should not simply win. The World 10 gift shows only when `canSeeGift()`.
+
 - **Offline app**: `src/pwa/install.js` handles installing and registers the service worker, in production builds only. The build writes `dist/sw.js` from `src/pwa/sw.template.js` with every built file listed. Never load anything from another site; it would fail offline. Test with `npm run build && npm run preview`.
 
 ### Changes that span files
@@ -59,7 +62,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 - `docs/ARCADE.md`: how the Arcade works (matches, runs, best scores, Net Practice) and what may come later.
 - `docs/CHARACTER.md`: Gully's look, voice, 10 growth stages, poses and image prompts. Read before changing the mascot or writing her lines.
 - `docs/EFFECTS.md`: check before adding any animation, sound or haptic. Reuse the matching `FX-XX` spec, and update its status there and in `docs/EFFECTS_CATALOG.html`. No game takes points away.
-- `docs/CLOUD_PLAN.md`: planned accounts and cloud saving on Cloudflare D1, not built.
+- `docs/CLOUD_PLAN.md`: accounts and cloud saving on Cloudflare D1: choices, rules and the steps left.
 - `docs/STATUS.md`: milestone log and the best record of current state.
 - `README.md`: for visitors. Its pictures are in `docs/images/`. Never show a real name or hint at the gift there.
 

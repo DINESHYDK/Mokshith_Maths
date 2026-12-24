@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "cloud": "vite build && npx --yes wrangler@4.40.0 d1 migrations apply gullymaths --local && npx --yes wrangler@4.40.0 dev --port 8799",
     "deploy": "vite build && npx --yes wrangler@4.40.0 deploy",
     "test": "vitest run",
     "test:watch": "vitest"

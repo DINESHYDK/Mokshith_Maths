@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Smartphone } from 'lucide-react';
 import { askToInstall, useInstallState } from '../../pwa/install.js';
 
-const STEPS = {
+export const INSTALL_STEPS = {
   apple: ['Open this page in Safari', 'Tap the Share button', 'Choose Add to Home Screen'],
   menu: ['Open the browser menu', 'Tap Install app or Add to Home screen', 'Open the game from its new icon'],
 };
@@ -12,7 +12,7 @@ export function InstallCard() {
   const state = useInstallState();
   const [open, setOpen] = useState(false);
   if (state === 'done' || state === 'none') return null;
-  const steps = STEPS[state];
+  const steps = INSTALL_STEPS[state];
   return (
     <section className="install-card">
       <button type="button" onClick={() => (steps ? setOpen((o) => !o) : askToInstall())} aria-expanded={steps ? open : undefined}>

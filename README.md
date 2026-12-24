@@ -46,13 +46,14 @@ Open the address it prints. To play on a phone, connect it to the same Wi-Fi and
 | `npm test` | Runs all the tests |
 | `npm run build` | Makes the finished game in `dist/` |
 | `npm run preview` | Opens the finished game, with offline play |
+| `npm run cloud` | Runs the finished game with accounts and a test database on this computer |
 | `npm run deploy` | Puts the finished game online (needs a Cloudflare login) |
 
 **Test mode:** with `npm run dev`, add `/?playtest=1` to the address. Every level is open, and real progress is not touched.
 
 ## How it is built
 
-React 19 and Vite, with plain JavaScript and CSS. There is no server: progress is saved on the phone.
+React 19 and Vite, with plain JavaScript and CSS. Progress is saved on the phone first. Players with an account also get a copy online, through a small Cloudflare Worker (`worker/`) and a D1 database.
 
 ```
 src/

@@ -2,8 +2,12 @@
   // Cloudflare hosting. `npm run deploy` builds the game and puts it online.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gullymaths",
+  "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  // The family only, until the privacy checks in docs/CLOUD_PLAN.md are done.
+  "vars": { "MAX_PLAYERS": 5 },
+  "d1_databases": [{ "binding": "DB", "database_name": "gullymaths", "database_id": "3c6619a8-c426-4888-937a-f0922b7d751c", "migrations_dir": "migrations" }]
 }

@@ -196,3 +196,9 @@
 - Vibration is two to three times longer after the user's first phone test. A page cannot make it stronger, only longer.
 - Hosting is ready for Cloudflare Workers (`wrangler.jsonc`, `public/_headers`), and works in a local copy, also offline. Not online yet.
 - The Test panel shows how late the phone itself plays sound.
+
+## Accounts and cloud saving
+- Players can make an account (name, password, year of birth), save a login card, log in on another phone, use a recovery code, log out and delete the account. Playing without one still works.
+- The phone saves first and the cloud gets a copy. Two phones are joined, so no star or best score is lost. Test mode and `npm run dev` never send anything.
+- After the welcome screens: account, login card, then installing. World 10's last scene now depends on the account.
+- Checked in Chromium at 390x844 and 320x568 with a database on this computer (`npm run cloud`). The real database is ready and empty. No real phone was used yet.

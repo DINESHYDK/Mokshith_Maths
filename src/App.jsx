@@ -21,6 +21,8 @@ import { Home } from './components/home/Home.jsx';
 import { TableWall } from './components/home/TableWall.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
+import { AccountScreen } from './components/account/AccountScreen.jsx';
+import { CLOUD, profileChanged, startCloud, useCloud } from './cloud/cloud.js';
 import { CoachView } from './components/coach/CoachView.jsx';
 import { buzz, setHaptics } from './utils/haptics.js';
 import { listenForPresses } from './utils/press.js';
@@ -47,10 +49,20 @@ export default function App() {
   const soundRef = useRef(soundEnabled);
   soundRef.current = soundEnabled;
   useEffect(() => listenForPresses(() => soundRef.current), []);
+  const { account } = useCloud();
+  const [offersAccount, setOffersAccount] = useState(false);
+  useEffect(() => startCloud(setProfile), []);
+  useEffect(profileChanged, [profile]);
   // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level'
-  // | 'my-match' | 'match-rules' | 'match' | 'scoreboard'. Arcade screens also carry nav.match.
+  // | 'my-match' | 'match-rules' | 'match' | 'scoreboard' | 'account'. Arcade screens also carry nav.match.
   const { nav, open, replace, back, home, toBase, toTab } = useNav();
   const activeView = nav.view;
+  // The welcome screens close first. Then the offer opens as its own page, so the Back button knows it.
+  useEffect(() => {
+    if (!offersAccount || nav.depth > 0) return;
+    open({ view: 'account', start: 'offer' });
+    setOffersAccount(false);
+  }, [offersAccount, nav.depth, open]);
   const currentWorld = getCurrentWorld(profile.worldProgress);
   const [activeLevel, setActiveLevel] = useState(null);
   const [levelIntent, setLevelIntent] = useState('next');
@@ -87,6 +99,8 @@ export default function App() {
     const next = applyOnboardingToProfile(profile, answers);
     savePlayerProfile(next);
     setProfile(next);
+    // Right after meeting Gully: first his account, then the icon on his phone. Both can wait.
+    if (CLOUD && !profile.onboardingCompleted && !account) setOffersAccount(true);
     home();
   };
 
@@ -130,6 +144,19 @@ export default function App() {
     setShieldBanner(false);
   };
 
+  /** The next player on this phone starts fresh. This one is safe in the cloud. */
+  if (offersAccount || activeView === 'account') {
+    return (
+      <AccountScreen
+        start={offersAccount ? 'offer' : nav.start}
+        stage={getGullyStage(profile.worldProgress)}
+        nickname={profile.player?.nickname || profile.player?.name}
+        onClose={back}
+        onSignedOut={handleResetProfile}
+      />
+    );
+  }
+
   // New player, or a grown-up editing his answers from Coach View
   if (!profile.onboardingCompleted || activeView === 'onboarding') {
     return (
@@ -142,6 +169,7 @@ export default function App() {
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
         onFinish={handleFinishOnboarding}
+        onLogin={CLOUD && !account && !profile.onboardingCompleted ? () => open({ view: 'account', start: 'login' }) : null}
       />
     );
   }
@@ -277,6 +305,7 @@ export default function App() {
       onPlayLevel={handlePlayLevel}
       onOpenArcade={openArcade}
       onOpenCoach={() => open({ view: 'coach' })}
+      onOpenAccount={CLOUD ? () => open({ view: 'account', start: 'home' }) : null}
       onGreeted={handleGreeted}
     />
     </>

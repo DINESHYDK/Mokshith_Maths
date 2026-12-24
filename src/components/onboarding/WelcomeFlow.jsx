@@ -60,7 +60,7 @@ const WARM = [
   { sum: '5 × 2', answer: '10', ask: 'Last ball!', cheer: 'Six runs!' },
 ];
 
-export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBack, soundEnabled, onToggleSound, onFinish }) {
+export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBack, soundEnabled, onToggleSound, onFinish, onLogin }) {
   const [editing] = useState(startsEditing);
   const steps = editing ? EDIT_STEPS : WELCOME_STEPS;
   const at = Math.min(step, steps.length - 1);
@@ -231,6 +231,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
         <span className="wel-wake" role="img" aria-label={`${awake ? WAKE.length : taps} of ${WAKE.length} taps`}>
           {WAKE.map((_, i) => <i key={i} className={i < taps || awake ? 'is-on' : ''} />)}
         </span>
+        {onLogin && !awake ? <button type="button" className="wel-skip" onClick={() => { if (!tooSoon()) onLogin(); }}>I already have an account</button> : null}
       </>
     );
   } else if (page === 'name') {

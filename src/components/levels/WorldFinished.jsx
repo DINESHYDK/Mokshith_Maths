@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gift as GiftIcon, Grid3x3, Lock, Star, Trophy } from 'lucide-react';
 import { GULLY_STAGES, WORLDS } from '../../engine/index.js';
+import { canSeeGift } from '../../cloud/cloud.js';
 import { loadRecordings, playBatHit, playGrowing, playGrown, playNemesisFanfare, playSparkle, playStarLand, playStep, playUnlock } from '../../utils/sound.js';
 import { WorldArt } from '../home/WorldArt.jsx';
 import { gullyArt } from '../ui/Mascot.jsx';
@@ -237,11 +238,12 @@ const VIEWS = { ball: LastBall, stars: Stars, grow: Grows, next: NextWorld, cup:
 /**
  * FX-27: the celebration after the first win over a boss. It plays by itself, and a tap moves on.
  * His progress is already saved, so leaving early loses nothing.
- * World 10 ends with a real gift. `giftOnly` opens just that, so he can see it again.
+ * World 10 ends with a real gift, for one account only (docs/CLOUD_PLAN.md). `giftOnly` opens just that, so he can see it again.
  */
 export function WorldFinished({ world, outcome, totalStars, name, giftOnly = false, soundEnabled, onDone }) {
   const last = world === WORLDS.length;
-  const parts = giftOnly ? ['gift'] : last ? ['ball', 'stars', 'cup', 'gift'] : ['ball', 'stars', 'grow', 'next'];
+  const [hasGift] = useState(canSeeGift);
+  const parts = giftOnly ? ['gift'] : last ? ['ball', 'stars', 'cup', ...(hasGift ? ['gift'] : [])] : ['ball', 'stars', 'grow', 'next'];
   const [index, setIndex] = useState(0);
   const [giftOpened, setGiftOpened] = useState(false);
   const [size, setSize] = useState({ w: 360, h: 640 });
@@ -291,13 +293,13 @@ export function WorldFinished({ world, outcome, totalStars, name, giftOnly = fal
       </div>
       {ms ? (
         <button type="button" className="wf__tap">Tap to go on</button>
-      ) : part === 'cup' ? (
+      ) : part === 'cup' && hasGift ? (
         <button type="button" className="wf__go" onClick={goOn}>
           Wait, what is that? <GiftIcon size={22} strokeWidth={2.5} aria-hidden="true" />
         </button>
       ) : part === 'gift' && !giftOpened ? null : (
         <button type="button" className="wf__go" onClick={onDone}>
-          {next ? `Go to ${next.title}` : giftOnly ? 'Close' : "Let's go and get it!"} {giftOnly ? null : <ArrowRight size={20} strokeWidth={2.75} aria-hidden="true" />}
+          {next ? `Go to ${next.title}` : giftOnly ? 'Close' : hasGift ? "Let's go and get it!" : 'Back to the map'} {giftOnly ? null : <ArrowRight size={20} strokeWidth={2.75} aria-hidden="true" />}
         </button>
       )}
     </section>

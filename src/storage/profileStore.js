@@ -114,7 +114,7 @@ export function saveSettings(settings) {
 /** Everything starts again, except his sound and vibration switches. */
 export function resetPlayerProfile() {
   const { settings } = loadPlayerProfile();
-  return savePlayerProfile({ ...createStartingProfile(), settings });
+  return savePlayerProfile({ ...createStartingProfile(), settings, resetAt: new Date().toISOString() });
 }
 
 /**

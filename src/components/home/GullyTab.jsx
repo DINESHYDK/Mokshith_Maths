@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ChevronRight, Gift, Vibrate, Volume2, VolumeX } from 'lucide-react';
+import { ChevronRight, Cloud, CloudOff, Gift, Vibrate, Volume2, VolumeX } from 'lucide-react';
 import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars, isWorldCleared } from '../../engine/index.js';
 import { PLAYTEST } from '../../playtest/playtest.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
+import { canSeeGift, useCloud } from '../../cloud/cloud.js';
 import { canVibrate } from '../../utils/haptics.js';
 import { playCorrectChime } from '../../utils/sound.js';
 import { WorldFinished } from '../levels/WorldFinished.jsx';
@@ -21,7 +22,8 @@ const ROOM_LINES = [
   'Pads on. Bowl to me!', 'Did you see that six?', "I'm the captain now!", 'We made it to the stadium!',
 ];
 
-export function GullyTab({ profile, settings, onSetting, onOpenCoach }) {
+export function GullyTab({ profile, settings, onSetting, onOpenCoach, onOpenAccount }) {
+  const { account, status } = useCloud();
   const player = profile.player ?? {};
   const reached = getGullyStage(profile.worldProgress);
   const [picked, setPicked] = useState(null); // playtest only: a stage tapped on the shelf
@@ -59,7 +61,7 @@ export function GullyTab({ profile, settings, onSetting, onOpenCoach }) {
         <p>{rank.title}{rank.nextTitle ? `. ${rank.pointsToNext} points to ${rank.nextTitle}` : ''}</p>
       </div>
 
-      {isWorldCleared(profile.worldProgress, WORLDS.length) ? (
+      {isWorldCleared(profile.worldProgress, WORLDS.length) && canSeeGift() ? (
         <button type="button" className="coach-btn gift-btn" onClick={() => setSeesGift(true)}>
           Your champion's gift
           <Gift size={24} strokeWidth={2.5} aria-hidden="true" />
@@ -88,6 +90,16 @@ export function GullyTab({ profile, settings, onSetting, onOpenCoach }) {
       {BossShelf ? <Suspense fallback={null}><BossShelf /></Suspense> : null}
 
       {seesGift ? <WorldFinished world={WORLDS.length} giftOnly name={name} soundEnabled={settings.sound} onDone={() => setSeesGift(false)} /> : null}
+
+      {onOpenAccount ? (
+        <section className="gully-settings" aria-label="Account">
+          <button type="button" onClick={onOpenAccount}>
+            {account && status !== 'offline' && status !== 'signed-out' ? <Cloud size={24} strokeWidth={2.5} aria-hidden="true" /> : <CloudOff size={24} strokeWidth={2.5} aria-hidden="true" />}
+            <span>{account?.name ?? 'Keep your stars safe'}<small>{!account ? 'Make an account' : { saved: 'Saved online', saving: 'Saving...', offline: 'Saved on this phone', 'signed-out': 'Log in again to save online' }[status]}</small></span>
+            <ChevronRight size={24} strokeWidth={2.75} aria-hidden="true" />
+          </button>
+        </section>
+      ) : null}
 
       <section className="gully-settings" aria-label="Sound and vibration">
         <button type="button" role="switch" aria-checked={settings.sound} onClick={() => { playCorrectChime(!settings.sound); onSetting({ sound: !settings.sound }); }}>

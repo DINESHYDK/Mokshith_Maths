@@ -1,6 +1,6 @@
 # Cloud Plan (`docs/CLOUD_PLAN.md`)
 
-**Status**: proposed on 2026-12-24, waiting for the user's yes. Not built. Today everything is saved on the phone only.
+**Status**: agreed and built on 2026-12-24, tested with a database on the computer. The real database (`gullymaths`, Asia) and its tables exist. What is left is in section 5.
 
 ## 1. The choice: Cloudflare D1 (SQLite)
 
@@ -19,9 +19,9 @@ The price of this choice: we write sign-in ourselves. Moving to Postgres later i
 
 ## 2. Tables
 
-- `players`: `id`, `sign_in_name` (unique, small letters), `birth_year`, `password_hash`, `salt`, `gift` (default null), `profile` (the whole save as JSON), `version`, `updated_at`.
+- `players`: `id`, `sign_in_name` (unique, small letters), `birth_year`, `password_hash`, `code_hash` (recovery code), `salt`, `gift` (default null), `profile` (the whole save as JSON), `version`, `updated_at`.
 - `logins`: `token_hash`, `player_id`, `expires_at`.
-- `attempts`: counts wrong passwords, to slow down guessing.
+- `attempts`: counts wrong passwords and sign-ups, to slow down guessing. The internet address is kept only as a hash, and old rows are cleared after a day.
 
 The save stays one JSON value because the game always reads and writes all of it. Split parts out only when something needs to search them, such as friends' scores.
 
@@ -45,7 +45,7 @@ Decided by the user: **an account needs only a name, a password and a year of bi
 - Slow down repeated wrong passwords, because names are easy to guess.
 - Playing without an account must keep working. When he makes one, his progress on the phone moves into it.
 
-**Forgotten password: the user agreed to a recovery code, to be built later.** Only the user's brother plays for now, so this is not needed yet, but it must be ready before anyone else signs up. With no email there is no reset link, and a year of birth is not enough proof, since every classmate knows it. Show a short recovery code once at sign-up and ask a grown-up to take a photo of it. Name, year of birth and code together allow a new password.
+**Forgotten password: a recovery code, built.** With no email there is no reset link, and a year of birth is not enough proof, since every classmate knows it. The code has 12 letters, is on the login card, and works once: using it makes a new code and a new card. Name, year of birth and code together allow a new password.
 
 **Login card (asked for by the user):** right after sign-up, show a card with the player's name, password and recovery code, Gully's picture, and a "Save picture" button.
 
@@ -53,6 +53,10 @@ Decided by the user: **an account needs only a name, a password and a year of bi
 - The card says "Keep this private. Show it only to your family." The sign-up page says not to use a password from another place, because anyone who sees the picture can read it.
 - He goes on by tapping "I saved it". Also let the phone's own password saver work (`autocomplete="username"` and `"new-password"`).
 - After a password change, offer a new card and say the old picture no longer works.
+
+**When we ask:** meet Gully, then "Keep your stars safe" (an account, or Later), then the login card, then "Put Gully on your phone". Nothing is forced. The account comes first so progress is safe before anything else, and because an installed iPhone app starts empty and needs a login.
+
+**Only 5 accounts can be made** (`MAX_PLAYERS` in `wrangler.jsonc`) until the checks below are done.
 
 **Before a public release:** India's data protection law (DPDP Act) has special rules for players under 18, including a parent's permission. Check what it needs for this game, and add a parent step and a privacy page.
 
@@ -65,15 +69,17 @@ Decided by the user. Players will sign in with a name and a password. The Dairy 
 - The sign-in name ignores capital letters, so every way of writing it is the same account. Names are unique, so nobody else can take it.
 - Create this account before sign-ups open. The user has chosen its password and types it in then. Never write the password in code, docs or Git, and store only its hash, on the server.
 - Do not check the name or password in the app's code, since anyone can read that code. Use the `gift` column of `players` (`text`, default `null`) that only the server can change, and set it to `dairy-milk-silk` for this one account.
-- Without that value, World 10 ends with the cup and a "Back to the map" button, the Gully tab has no gift button, and the gift picture is not sent to the player.
+- Without that value, World 10 ends with the cup and a "Back to the map" button, and the Gully tab has no gift button. The picture itself is still among the game's public files, so a determined person could find it. It gives nothing away about who gets it.
 - Keep the value on his phone after he signs in, so the gift also works offline.
 - Test it with two accounts: his sees the gift, and any other does not, even with the same display name.
 
 ## 5. Build steps
 
+All steps are done. Left: put it online, then the brother's account and its gift value. A new table or column needs a new file in `migrations/`, then `npx wrangler@4.40.0 d1 migrations apply gullymaths --remote` before the push.
+
 1. Host on Cloudflare Workers with the final address. Cloudflare now recommends Workers over Pages for new projects. The settings are in `wrangler.jsonc` and `public/_headers`. The headers keep the game out of search engines until the public release.
 2. Create the D1 database and tables. The user signs in to Cloudflare themselves.
 3. Write sign-up, sign-in, load and save as one small Worker script beside the game files.
-4. Password safety: the free plan allows about 10 ms of work per request, too little for a strong hash. So the phone does the slow part (PBKDF2), and the server hashes that result again with its own salt and a secret. Check this by measurement and a security review.
+4. Password safety: the free plan allows about 10 ms of work per request, too little for a strong hash. So the phone does the slow part (PBKDF2), and the server hashes that result again with its own salt. There is no extra secret: losing it would lock everyone out, and the slow part already protects a stolen table.
 5. Add the sync code beside `profileStore.js`, with tests for merging and for "no sync in test mode".
 6. Add the sign-in screen, then the gift rule above.
