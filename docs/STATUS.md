@@ -154,7 +154,7 @@
 ## The world-finished celebration is in the game
 - The first win over a boss plays four parts: last ball, stars and score, Gully grows, next world opens. World 10 ends with the cup and every character. A tap moves on, and progress is saved before it starts.
 - `src/components/levels/WorldFinished.jsx`. The Test button in playtest mode plays it for any world.
-- Sounds are made in code and follow the sound button, which starts off. Four are real recordings chosen by the user: `bat`, `grow`, `grown` and `walk` in `src/assets/sounds/`, with the full files in `art/sounds/` (sources in `docs/agents/reports/sounds-drafts.md`). Better `cheer`, `roar` and `clap` sounds will come later.
+- Sounds are made in code and follow the sound button. Four are real recordings chosen by the user: `bat`, `grow`, `grown` and `walk` in `src/assets/sounds/`, with the full files in `art/sounds/` (sources in `docs/agents/reports/sounds-drafts.md`). Better `cheer`, `roar` and `clap` sounds will come later.
 - Not checked on a real phone.
 
 ## Gully has every face, and the cup is real
@@ -177,6 +177,11 @@
 
 ## Growing sounds, the jump, and welcome sounds
 - Gully charges up, glows, hops and jumps when she grows, in time with the `grow` and `grown` recordings.
-- The welcome screens have sounds for each tap, yawn, giggle, sunrise, page, dial click and warm-up ball. Sound starts on for a new player and stays on until the app is closed. After that it starts off.
+- The welcome screens have sounds for each tap, yawn, giggle, sunrise, page, dial click and warm-up ball. 
 - Test mode: the map now opens the world after the last one finished. Before, it always went back to World 1. Normal play never had this problem.
 - Next world: Gully hops along the whole road, then leaps on top of the new world, and that landing opens the lock. The hop times are in `HOPS` in `WorldFinished.jsx`, and the step sounds are timed from the same animation.
+
+## Sound and vibration switches
+- The Gully tab has Sound and Vibration switches. Both start on, are saved in `profile.settings`, and survive a progress reset. The speaker buttons in games change the same sound switch.
+- Vibration (FX-03) is in `src/utils/haptics.js`: a tick for buttons and keys, and patterns for right answers, sixes, misses, the celebration and the gift. Sound functions start it, so both always match.
+- Phones without vibration (iPhones) do not see that switch. Not felt on a real phone yet.

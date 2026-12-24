@@ -897,11 +897,11 @@
           stage.querySelector('#d-clr').onclick = () => { val = ''; render(); };
         }
       },
-      { id:'FX-03', cat:'A. Tactile Feel', name:'Mobile Haptic Micro-Buzz', mode:'All modes (Android Chrome, toggleable)', timing:'8ms tap / [18,40,18]ms ok / [60,40,80]ms timed miss', status:'Planned',
+      { id:'FX-03', cat:'A. Tactile Feel', name:'Mobile Haptic Micro-Buzz', mode:'All modes (Android Chrome, toggleable)', timing:'12ms tap / [20,45,30]ms right / 45ms miss, timed or not', status:'Shipped',
         use:'Physical thumb sensation on phones even when sound effects are muted.',
         trigger:'Key press, correct accept, Nemesis defeat, wrong answer (gentle vs strong)',
         reduced:'Safe no-op when navigator.vibrate is unsupported or muted.',
-        spec:`export const HAPTICS = {\n  tap: () => navigator.vibrate?.(8),\n  correct: () => navigator.vibrate?.([14, 30, 14]),\n  defeat: () => navigator.vibrate?.([20, 35, 20, 35, 45]),\n  missTimed: () => navigator.vibrate?.([60, 40, 80]), // strong buzz in timed mode\n  missUntimed: () => navigator.vibrate?.(18),         // gentle nudge in chill mode\n};`,
+        spec:`// All patterns: src/utils/haptics.js\nbuzz('tap');   // 12\nbuzz('right'); // [20, 45, 30]\nbuzz('six');   // [25, 40, 25, 40, 60]\nbuzz('oops');  // 45, one soft nudge`,
         mount(stage) {
           stage.innerHTML = `<div id="hp" class="haptic-phone">READY</div><div class="stage-controls"><button class="icon-btn" id="hb1">Key Tap (8ms)</button><button class="icon-btn primary" id="hb2">Correct</button><button class="icon-btn" style="border-color:var(--error);color:var(--error)" id="hb3">Timed Miss (Strong)</button></div>`;
           const fire = (cls, txt, pat) => {

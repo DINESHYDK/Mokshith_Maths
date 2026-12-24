@@ -1,7 +1,7 @@
 /**
  * Cloud-ready local-first profile store (localStorage).
  * Uses the pure JSON shapes from src/engine/schemas.js so it can sync directly
- * to Supabase/Firebase later without changing gameplay or engine code.
+ * to the cloud later (docs/CLOUD_PLAN.md) without changing gameplay or engine code.
  */
 
 import { PLAYTEST } from '../playtest/playtest.js';
@@ -63,6 +63,7 @@ export function loadPlayerProfile() {
           ? parsed.player.missions
           : defaults.player.missions,
       },
+      settings: { ...defaults.settings, ...(parsed.settings ?? {}) },
       levelProgress: {
         ...(parsed.levelProgress ?? {}),
       },
@@ -105,9 +106,15 @@ export function savePlayerProfile(profile) {
   return profile;
 }
 
+/** Saves only his switches, so changing one half way through the welcome screens saves nothing else. */
+export function saveSettings(settings) {
+  savePlayerProfile({ ...loadPlayerProfile(), settings });
+}
+
+/** Everything starts again, except his sound and vibration switches. */
 export function resetPlayerProfile() {
-  const fresh = createStartingProfile();
-  return savePlayerProfile(fresh);
+  const { settings } = loadPlayerProfile();
+  return savePlayerProfile({ ...createStartingProfile(), settings });
 }
 
 /**

@@ -16,7 +16,7 @@
 3. **Marking Scheme (decided)**: No game takes points away. Right first time is 4 runs, every third in a row is 6, a second try is 1, and a miss is 0. See `docs/ARCADE.md`. So `FX-13T` and `FX-05` never show a minus.
 4. **Reduced Motion & Audio Defaults**:
    - Every effect must degrade cleanly under `@media (prefers-reduced-motion: reduce)` (opacity/instant state swap only, zero bounce/flash).
-   - Web Audio (`FX-26`) remains **muted by default** (toggleable in HUD); haptics (`FX-03`) are **toggleable** and feature-detected (`navigator.vibrate?.(...)`).
+   - Sound and vibration (`FX-03`) both start **on**. The switches are on the Gully tab and in `profile.settings`, so they are remembered. Each function in `sound.js` also starts its own buzz from `haptics.js`, so a new sound needs a pattern there.
 
 ---
 
@@ -51,7 +51,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `FX-01` | A. Tactile | Numpad Key Ripple + Spring Pop | `#fx-01` | Keypad modes | Planned |
 | `FX-02` | A. Tactile | Answer Slot Digit Fly-In | `#fx-02` | Keypad modes | Planned |
-| `FX-03` | A. Tactile | Mobile Haptic Micro-Buzz (`navigator.vibrate`) | `#fx-03` | All modes (Android, toggle) | Planned |
+| `FX-03` | A. Tactile | Mobile Haptic Micro-Buzz (`navigator.vibrate`) | `#fx-03` | Everywhere (Android, switch on the Gully tab) | Shipped |
 | `FX-04` | B. Per-Question | Speed Tier Flash Stamps (`LIGHTNING!` / `FAST!` / `SOLID!`) | `#fx-04` | All modes | Planned |
 | `FX-05` | B. Per-Question | Floating `+Brain / -Pts` Score Poppers | `#fx-05` | All modes (negative only in Timed)* | Planned |
 | `FX-06` | B. Per-Question | Correct-Answer Shockwave Ring | `#fx-06` | All modes | Planned |
@@ -78,6 +78,6 @@
 | `FX-28` | F. Gully | Gully Lights Up the Lane (warm light spreads from her, the panel slides away, then she asks his name). Sounds for each tap, page, dial click and warm-up ball are in `sound.js` | `#fx-28` | Welcome screens | Shipped |
 | `FX-29` | F. Gully | The Real Gift: a wrapped box falls into the stadium, three taps open it, and a real chocolate rises and turns in 3D with silk, bubbles and sparkles. `Gift.jsx`, `giftSky.js` | `#fx-29` | After the cup, and again from the Gully tab | Shipped |
 | `FX-30` | B. Per-Question | FOUR! and SIX! call: the word pops up next to Gully, and a red ball flies off. `MatchPlay.jsx`, `Arcade.css` | none | Arcade matches | Shipped |
-| `FX-26` | H. Audio | Pitch-Climbing Combo Chime (Pentatonic Web Audio) | `#fx-26` | All modes (muted by default) | Planned |
+| `FX-26` | H. Audio | Pitch-Climbing Combo Chime (Pentatonic Web Audio) | `#fx-26` | All modes (follows the sound switch) | Planned |
 
 *\*Status values: `Planned` → `In Progress` → `Shipped`. Update both this file and `docs/EFFECTS_CATALOG.html` whenever an effect is added, tuned, or implemented.*

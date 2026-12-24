@@ -8,7 +8,7 @@ import './PlaytestPanel.css';
 const SAMPLE = { stars: 3, correct: 22, total: 24, brainScoreDelta: 30, beatClock: true, newLights: 9 };
 
 /** The Test button on the map, and its tools. */
-export default function PlaytestPanel({ name, onOpenWorld, onReset, onReplayOnboarding }) {
+export default function PlaytestPanel({ soundEnabled, name, onOpenWorld, onReset, onReplayOnboarding }) {
   const [world, setWorld] = useState(null); // the celebration being watched
   const dialogRef = useRef(null);
   const run = (action) => () => {
@@ -39,7 +39,7 @@ export default function PlaytestPanel({ name, onOpenWorld, onReset, onReplayOnbo
         <TactileButton fullWidth variant="outline-dark" onClick={run(onReplayOnboarding)}>Replay onboarding</TactileButton>
         <TactileButton fullWidth variant="outline-dark" onClick={() => dialogRef.current.close()}>Close</TactileButton>
       </dialog>
-      {world ? <WorldFinished world={world === 'gift' ? WORLDS.length : world} giftOnly={world === 'gift'} name={name} outcome={SAMPLE} totalStars={world * 27} soundEnabled onDone={() => {
+      {world ? <WorldFinished world={world === 'gift' ? WORLDS.length : world} giftOnly={world === 'gift'} name={name} outcome={SAMPLE} totalStars={world * 27} soundEnabled={soundEnabled} onDone={() => {
         setWorld(null);
         if (world < WORLDS.length) onOpenWorld(world + 1); // as in a real win
       }} /> : null}

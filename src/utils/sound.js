@@ -1,12 +1,13 @@
 /**
  * Game sounds. They are made in code, except four recordings (see RECORDINGS).
- * Muted by default per design.md Section 7 (Optional Sound Effects).
+ * Each play function also starts that moment's vibration, even with the sound off. It has its own switch, see haptics.js.
  */
 
 import batUrl from '../assets/sounds/bat.wav';
 import growUrl from '../assets/sounds/grow.mp3';
 import grownUrl from '../assets/sounds/grown.mp3';
 import walkUrl from '../assets/sounds/walk.mp3';
+import { buzz } from './haptics.js';
 
 let audioCtx = null;
 
@@ -49,17 +50,20 @@ function playTone({ freq, type = 'sine', duration = 0.08, gain = 0.08, delay = 0
 }
 
 export function playKeyPop(enabled) {
+  buzz('tap');
   if (!enabled) return;
   playTone({ freq: 280, slideTo: 420, type: 'triangle', duration: 0.045, gain: 0.06 });
 }
 
 export function playCorrectChime(enabled, isFast = false) {
+  buzz(isFast ? 'six' : 'right');
   if (!enabled) return;
   playTone({ freq: isFast ? 587 : 523, type: 'triangle', duration: 0.09, gain: 0.09, delay: 0 });
   playTone({ freq: isFast ? 880 : 659, type: 'triangle', duration: 0.14, gain: 0.09, delay: 0.065 });
 }
 
 export function playNemesisFanfare(enabled) {
+  buzz('win');
   if (!enabled) return;
   playTone({ freq: 523, type: 'triangle', duration: 0.1, gain: 0.09, delay: 0 });
   playTone({ freq: 659, type: 'triangle', duration: 0.1, gain: 0.09, delay: 0.08 });
@@ -68,6 +72,7 @@ export function playNemesisFanfare(enabled) {
 }
 
 export function playGentleOops(enabled) {
+  buzz('oops');
   if (!enabled) return;
   // Soft warm descending nudge — never a harsh buzzer!
   playTone({ freq: 240, slideTo: 185, type: 'sine', duration: 0.13, gain: 0.07 });
@@ -135,6 +140,7 @@ function playRecording(name, gain, { rate = 1, from = 0, fade = 0 } = {}) {
 }
 
 export function playBatHit(enabled) {
+  buzz('bat');
   if (!enabled || playRecording('bat', 0.8)) return;
   playNoise({ from: 1900, to: 500, q: 1.2, duration: 0.07, gain: 0.35, delay: 0.065 });
   playTone({ freq: 330, slideTo: 150, type: 'triangle', duration: 0.09, gain: 0.16, delay: 0.065 });
@@ -142,6 +148,7 @@ export function playBatHit(enabled) {
 
 /** Her feet landing on the way to the next world. The grass recording has no clear hit, so a soft thump marks it. */
 export function playStep(enabled, index, big = false) {
+  buzz(big ? 'land' : 'step');
   if (!enabled) return;
   playTone({ freq: (big ? 150 : 175) - (index % 2) * 18, slideTo: 60, duration: big ? 0.2 : 0.09, gain: big ? 0.26 : 0.13 });
   if (playRecording('walk', big ? 7 : 5, { rate: [1, 0.92, 1.06, 0.95, 1.02][index % 5], from: 0.17, fade: big ? 0.36 : 0.24 })) return;
@@ -149,6 +156,7 @@ export function playStep(enabled, index, big = false) {
 }
 
 export function playStarLand(enabled, index) {
+  buzz('star');
   if (!enabled) return;
   const freq = [659, 784, 1047][index];
   playTone({ freq, type: 'triangle', duration: 0.22, gain: 0.1 });
@@ -157,6 +165,7 @@ export function playStarLand(enabled, index) {
 
 /** While she charges up and glows. */
 export function playGrowing(enabled) {
+  buzz('growing');
   if (!enabled || playRecording('grow', 0.9)) return;
   [262, 294, 330, 392, 440, 523, 587, 659, 784].forEach((freq, i) => {
     playTone({ freq, duration: 0.34, gain: 0.03 + i * 0.006, delay: i * 0.27 });
@@ -166,9 +175,11 @@ export function playGrowing(enabled) {
 /** While the new Gully hops, then jumps. */
 export function playGrown(enabled) {
   if (enabled && !playRecording('grown', 0.9)) playSparkle(enabled);
+  buzz('grown');
 }
 
 export function playSparkle(enabled) {
+  buzz('sparkle');
   if (!enabled) return;
   [523, 659, 784, 1047].forEach((freq, i) => playTone({ freq, type: 'triangle', duration: 0.7, gain: 0.07, delay: i * 0.03 }));
   [1319, 1568, 2093].forEach((freq, i) => playTone({ freq, duration: 0.25, gain: 0.04, delay: 0.25 + i * 0.09 }));
@@ -176,6 +187,7 @@ export function playSparkle(enabled) {
 
 /* The real gift (FX-29) */
 export function playGiftLand(enabled) {
+  buzz('giftLand');
   if (!enabled) return;
   playTone({ freq: 130, slideTo: 55, duration: 0.22, gain: 0.22 });
   playNoise({ from: 420, to: 160, duration: 0.14, gain: 0.2 });
@@ -183,6 +195,7 @@ export function playGiftLand(enabled) {
 
 /** Each tap climbs, so the third one feels close. */
 export function playGiftTap(enabled, index) {
+  buzz('giftTap');
   if (!enabled) return;
   playNoise({ from: 900 + index * 500, q: 2, duration: 0.09, gain: 0.14 });
   [392, 523, 659].slice(0, index + 1).forEach((freq, i) => playTone({ freq, type: 'triangle', duration: 0.16, gain: 0.08, delay: i * 0.07 }));
@@ -190,6 +203,7 @@ export function playGiftTap(enabled, index) {
 
 /** Lid pops, the chocolate spins up, a big chord as it arrives, then sparkles. Timed to Gift.css. */
 export function playGiftOpen(enabled) {
+  buzz('giftOpen');
   if (!enabled) return;
   playTone({ freq: 180, slideTo: 720, type: 'triangle', duration: 0.16, gain: 0.16, delay: 0.4 });
   playNoise({ from: 500, to: 5200, q: 0.8, duration: 0.8, gain: 0.1, delay: 0.42 });
@@ -217,6 +231,7 @@ export function playYawn(enabled) {
 
 /** Hee hee hee! */
 export function playGiggle(enabled) {
+  buzz('giggle');
   if (!enabled) return;
   [880, 988, 880, 1047, 932].forEach((freq, i) => playTone({ freq, slideTo: freq * 1.18, type: 'triangle', duration: 0.075, gain: 0.07, delay: 0.14 + i * 0.105 }));
 }
@@ -242,12 +257,14 @@ export function playDream(enabled) {
 
 /** One click of the dial. Bigger numbers sound higher. */
 export function playDial(enabled, index = 0) {
+  buzz('dial');
   if (!enabled) return;
   playNoise({ from: 2600, q: 5, duration: 0.025, gain: 0.12 });
   playTone({ freq: 392 * 2 ** (index / 12), type: 'triangle', duration: 0.07, gain: 0.07 });
 }
 
 export function playUnlock(enabled) {
+  buzz('unlock');
   if (!enabled) return;
   [0, 0.18].forEach((delay) => playNoise({ from: 2400, q: 4, duration: 0.04, gain: 0.16, delay }));
   playTone({ freq: 392, type: 'triangle', duration: 0.14, gain: 0.09, delay: 0.5 });

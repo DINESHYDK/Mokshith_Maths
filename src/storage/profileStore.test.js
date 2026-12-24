@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WORLD_1_LEVELS, createDefaultPlayerProfile, makeQuestion } from '../engine/index.js';
 import {
   adoptOldMisses,
@@ -6,7 +6,36 @@ import {
   applyMatchToProfile,
   applyOnboardingToProfile,
   applyPlacementToProfile,
+  loadPlayerProfile,
+  resetPlayerProfile,
+  savePlayerProfile,
+  saveSettings,
 } from './profileStore.js';
+
+describe('Sound and vibration switches', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const useStorage = () => {
+    const kept = {};
+    vi.stubGlobal('window', { localStorage: { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } } });
+  };
+
+  it('start on, also for a profile from before they existed', () => {
+    useStorage();
+    expect(loadPlayerProfile().settings).toEqual({ sound: true, haptics: true });
+    const { settings, ...old } = createDefaultPlayerProfile();
+    savePlayerProfile({ ...old, brainScore: 412 });
+    expect(loadPlayerProfile()).toMatchObject({ brainScore: 412, settings: { sound: true, haptics: true } });
+  });
+
+  it('are remembered, change nothing else, and outlive a reset', () => {
+    useStorage();
+    savePlayerProfile({ ...createDefaultPlayerProfile(), brainScore: 412 });
+    saveSettings({ sound: false, haptics: true });
+    expect(loadPlayerProfile()).toMatchObject({ brainScore: 412, settings: { sound: false, haptics: true } });
+    resetPlayerProfile();
+    expect(loadPlayerProfile()).toMatchObject({ brainScore: 300, settings: { sound: false, haptics: true } });
+  });
+});
 
 describe('Cloud-ready profile store updaters', () => {
   it('saves an Arcade match: streak, Brain Score, lights and misses, but never stars', () => {

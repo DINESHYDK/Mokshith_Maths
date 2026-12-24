@@ -38,6 +38,8 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Hello cards**: `src/engine/greetings.js` decides when Gully greets the player (part of the day, streak milestones) and what she says. `home/GreetingCard.jsx` shows it over a tab and saves `helloSeen` and `streakCheerSeen`.
 
+- **Sound and vibration**: `src/utils/sound.js` and `haptics.js`. Each play function also starts its buzz, even when muted. The switches live in `profile.settings`.
+
 - **Offline app**: `src/pwa/install.js` handles installing and registers the service worker, in production builds only. The build writes `dist/sw.js` from `src/pwa/sw.template.js` with every built file listed. Never load anything from another site; it would fail offline. Test with `npm run build && npm run preview`.
 
 ### Changes that span files
@@ -57,7 +59,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 - `docs/ARCADE.md`: how the Arcade works (matches, runs, best scores, Net Practice) and what may come later.
 - `docs/CHARACTER.md`: Gully's look, voice, 10 growth stages, poses and image prompts. Read before changing the mascot or writing her lines.
 - `docs/EFFECTS.md`: check before adding any animation, sound or haptic. Reuse the matching `FX-XX` spec, and update its status there and in `docs/EFFECTS_CATALOG.html`. No game takes points away.
-- `docs/CLOUD_PLAN.md`: planned Supabase sync, not built. It predates onboarding and the level map, so its schema lacks `player` and `levelProgress`.
+- `docs/CLOUD_PLAN.md`: planned accounts and cloud saving on Cloudflare D1, not built.
 - `docs/STATUS.md`: milestone log and the best record of current state. `PLAN.md` still describes the earlier Home Hub, since replaced by the three tabs in `src/components/home/`.
 
 ---

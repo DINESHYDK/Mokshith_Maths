@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   applyLevelRoundToProfile,
   applyMatchToProfile,
@@ -7,6 +7,7 @@ import {
   loadPlayerProfile,
   resetPlayerProfile,
   savePlayerProfile,
+  saveSettings,
 } from './storage/profileStore.js';
 import { PLAYTEST } from './playtest/playtest.js';
 import { MAX_SAVED, createDefaultPlayerProfile, getCurrentWorld, getGullyStage, openSkills } from './engine/index.js';
@@ -21,6 +22,7 @@ import { TableWall } from './components/home/TableWall.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { CoachView } from './components/coach/CoachView.jsx';
+import { buzz, buzzButtons, setHaptics } from './utils/haptics.js';
 import { useNav } from './utils/useNav.js';
 
 // Left out of production builds, see src/playtest/playtest.js
@@ -28,8 +30,20 @@ const PlaytestPanel = import.meta.env.DEV && PLAYTEST ? lazy(() => import('./pla
 
 export default function App() {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
-  // Meeting Gully for the first time has sound. After that it starts off, and his choice lasts until he closes the app.
-  const [soundEnabled, setSoundEnabled] = useState(!profile.onboardingCompleted);
+  // Both start on, and his choice is remembered.
+  const { sound: soundEnabled, haptics } = profile.settings;
+  const setSetting = (change) => {
+    const settings = { ...profile.settings, ...change };
+    saveSettings(settings);
+    setProfile((prev) => ({ ...prev, settings }));
+    if (change.haptics) {
+      setHaptics(true);
+      buzz('right'); // so he feels what he turned on
+    }
+  };
+  const toggleSound = () => setSetting({ sound: !soundEnabled });
+  useEffect(() => setHaptics(haptics), [haptics]);
+  useEffect(buzzButtons, []);
   // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level'
   // | 'my-match' | 'match-rules' | 'match' | 'scoreboard'. Arcade screens also carry nav.match.
   const { nav, open, replace, back, home, toBase, toTab } = useNav();
@@ -109,8 +123,7 @@ export default function App() {
 
   /** Playtest only. Not saved until he finishes, so a reload goes back to the test map. */
   const handleReplayOnboarding = () => {
-    setProfile((prev) => ({ ...prev, onboardingCompleted: false, player: createDefaultPlayerProfile().player }));
-    setSoundEnabled(true);
+    setProfile((prev) => ({ ...prev, onboardingCompleted: false, player: createDefaultPlayerProfile().player, settings: createDefaultPlayerProfile().settings }));
     setShieldBanner(false);
   };
 
@@ -124,7 +137,7 @@ export default function App() {
         onStep={(step) => open({ view: 'onboarding', step })}
         onBack={back}
         soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        onToggleSound={toggleSound}
         onFinish={handleFinishOnboarding}
       />
     );
@@ -156,7 +169,7 @@ export default function App() {
         key={sessionKey}
         profile={profile}
         soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        onToggleSound={toggleSound}
         onComplete={handleWarmUpDone}
         onExit={back}
       />
@@ -172,7 +185,7 @@ export default function App() {
         intent={levelIntent}
         profile={profile}
         soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        onToggleSound={toggleSound}
         onRoundDone={handleLevelRoundDone}
         onOpenLevel={handlePlayLevel}
         onOpenWorld={(world) => replace({ tab: 'map', world, view: null })}
@@ -231,7 +244,7 @@ export default function App() {
         levelFacts={profile.levelFacts}
         stage={getGullyStage(profile.worldProgress)}
         soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        onToggleSound={toggleSound}
         onFinish={(results) => handleMatchDone(nav.match, results)}
         onAgain={() => setSessionKey((k) => k + 1)}
         onDone={toBase}
@@ -244,14 +257,15 @@ export default function App() {
     <>
     {PlaytestPanel && nav.tab === 'map' ? (
       <Suspense fallback={null}>
-        <PlaytestPanel onOpenWorld={(world) => (nav.world === null ? open({ world }) : replace({ world }))} name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
+        <PlaytestPanel soundEnabled={soundEnabled} onOpenWorld={(world) => (nav.world === null ? open({ world }) : replace({ world }))} name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
       </Suspense>
     ) : null}
     <Home
       profile={profile}
       tab={nav.tab}
       world={nav.world ?? currentWorld}
-      soundEnabled={soundEnabled}
+      settings={profile.settings}
+      onSetting={setSetting}
       shieldBanner={shieldBanner}
       onTab={toTab}
       onOpenWorlds={() => open({ view: 'worlds' })}

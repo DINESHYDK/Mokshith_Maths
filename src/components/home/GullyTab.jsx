@@ -1,8 +1,10 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ChevronRight, Gift } from 'lucide-react';
+import { ChevronRight, Gift, Vibrate, Volume2, VolumeX } from 'lucide-react';
 import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars, isWorldCleared } from '../../engine/index.js';
 import { PLAYTEST } from '../../playtest/playtest.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
+import { canVibrate } from '../../utils/haptics.js';
+import { playCorrectChime } from '../../utils/sound.js';
 import { WorldFinished } from '../levels/WorldFinished.jsx';
 import { InstallCard } from './InstallCard.jsx';
 import { GullyFace, Mascot } from '../ui/Mascot.jsx';
@@ -19,7 +21,7 @@ const ROOM_LINES = [
   'Pads on. Bowl to me!', 'Did you see that six?', "I'm the captain now!", 'We made it to the stadium!',
 ];
 
-export function GullyTab({ profile, soundEnabled, onOpenCoach }) {
+export function GullyTab({ profile, settings, onSetting, onOpenCoach }) {
   const player = profile.player ?? {};
   const reached = getGullyStage(profile.worldProgress);
   const [picked, setPicked] = useState(null); // playtest only: a stage tapped on the shelf
@@ -85,7 +87,20 @@ export function GullyTab({ profile, soundEnabled, onOpenCoach }) {
 
       {BossShelf ? <Suspense fallback={null}><BossShelf /></Suspense> : null}
 
-      {seesGift ? <WorldFinished world={WORLDS.length} giftOnly name={name} soundEnabled={soundEnabled} onDone={() => setSeesGift(false)} /> : null}
+      {seesGift ? <WorldFinished world={WORLDS.length} giftOnly name={name} soundEnabled={settings.sound} onDone={() => setSeesGift(false)} /> : null}
+
+      <section className="gully-settings" aria-label="Sound and vibration">
+        <button type="button" role="switch" aria-checked={settings.sound} onClick={() => { playCorrectChime(!settings.sound); onSetting({ sound: !settings.sound }); }}>
+          {settings.sound ? <Volume2 size={24} strokeWidth={2.5} aria-hidden="true" /> : <VolumeX size={24} strokeWidth={2.5} aria-hidden="true" />}
+          Sound<i aria-hidden="true" />
+        </button>
+        {canVibrate() ? (
+          <button type="button" role="switch" aria-checked={settings.haptics} onClick={() => onSetting({ haptics: !settings.haptics })}>
+            <Vibrate size={24} strokeWidth={2.5} aria-hidden="true" />
+            Vibration<i aria-hidden="true" />
+          </button>
+        ) : null}
+      </section>
 
       <InstallCard />
 

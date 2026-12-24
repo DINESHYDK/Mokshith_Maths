@@ -115,6 +115,7 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
       defaultMood: 'normal',
       sparkyVisor: 'lime',  // 'lime' | 'sky' | 'peach'
     },
+    settings: { sound: true, haptics: true }, // his switches on the Gully tab
     levelProgress: {}, // stars from the retired Spark Island map, kept as history
     worldProgress: {}, // { 'gully-1': { stars, queue, goalMisses, missed, paceMs, ... } }
     tableWall: {},     // Table Wall lights: { '3x7': 2 }, see world2.js
