@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MokshithSpark — Effects &amp; Dopamine Catalog (FX-01 to FX-29)</title>
+  <title>Gully Maths — Effects &amp; Dopamine Catalog (FX-01 to FX-29)</title>
   <style>
     :root {
       --bg: #161926;
@@ -755,7 +755,7 @@
         <!-- Overview View -->
         <div id="view-overview">
           <div class="hero">
-            <h1>MokshithSpark Effects &amp; Dopamine Catalog</h1>
+            <h1>Gully Maths Effects &amp; Dopamine Catalog</h1>
             <p>
               All <strong>29 finalized effects</strong> (<code>FX-01</code> to <code>FX-29</code>) in one living specification. Click any item in the collapsible sidebar—or a card below—to inspect it <strong>individually</strong> with a live playable demo, exact timings, mode rules, and copy-ready code notes. Companion fast-lookup file: <code>docs/EFFECTS.md</code>.
             </p>
@@ -1031,7 +1031,7 @@
         }
       },
       { id:'FX-12', cat:'C. Streaks & Flow', name:'Ghost Pace Marker (Quick 10)', mode:'Quick 10 only (when prior best exists)', timing:'Continuous linear glide', status:'Planned',
-        use:'Turns "Race Your Ghost" into a live visual race against Mokshith\'s own best time.',
+        use:'Turns "Race Your Ghost" into a live visual race against the player\'s own best time.',
         trigger:'quick10Ms !== null during Quick 10',
         reduced:'Keep static marker jumping per question.',
         spec:`ghostPct = Math.min(100, (elapsedRoundMs / previousBestMs) * 100);`,
@@ -1081,7 +1081,7 @@
         }
       },
       { id:'FX-15', cat:'D. Recovery / Errors', name:'Bounce-Back Bonus Banner', mode:'All modes', timing:'480ms pop', status:'Planned',
-        use:'Celebrates resilience when Mokshith nails a question right after missing it once.',
+        use:'Celebrates resilience when the player nails a question right after missing it once.',
         trigger:'!wasFirstTry && matched correctly',
         reduced:'Static text badge.',
         spec:`if (!wasFirstTry) showBanner('BOUNCED BACK!', 'lime');`,
@@ -1152,7 +1152,7 @@
         }
       },
       { id:'FX-20', cat:'F. Sparky Mascot', name:'Dynamic Sparky Moods', mode:'All modes + Hub', timing:'Image swap (see docs/CHARACTER.md)', status:'In Progress',
-        use:'Gives Mokshith a lively buddy reacting beside him (normal, star eyes on 3×, squint >5s, wink).',
+        use:'Gives the player a lively buddy reacting beside him (normal, star eyes on 3×, squint >5s, wink).',
         trigger:'Combo state, idle timer >5s, victory, Hub hover',
         reduced:'Expression swap still works without floating bob.',
         spec:`<Mascot expression="normal | stars | squint | wink" />`,
@@ -1201,12 +1201,12 @@
         }
       },
       { id:'FX-21', cat:'F. Sparky Mascot', name:'Sparky Peek & Wave on Return', mode:'Home Hub', timing:'1.4s welcome bubble', status:'Planned',
-        use:'Warm emotional hook whenever Mokshith opens the app or completes his daily 10/10.',
+        use:'Warm emotional hook whenever the player opens the app or completes his daily 10/10.',
         trigger:'App mount after gap day OR crossing 10 solved today',
         reduced:'Show speech bubble immediately.',
-        spec:`const msg = solvedToday >= 10 ? '10/10 TODAY, MOKSHITH!' : 'WELCOME BACK, MOKSHITH!';`,
+        spec:`const msg = solvedToday >= 10 ? '10/10 TODAY, CHAMP!' : 'WELCOME BACK, CHAMP!';`,
         mount(stage) {
-          stage.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px"><div id="wb" class="hint-note" style="background:#FFF;color:#000;border-color:#000">WELCOME BACK, MOKSHITH!</div>${sparkySvg({ eyes:'wink', size:96 })}</div><div class="stage-controls"><button class="icon-btn primary" id="wb-go">Wave Again</button></div>`;
+          stage.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px"><div id="wb" class="hint-note" style="background:#FFF;color:#000;border-color:#000">WELCOME BACK, CHAMP!</div>${sparkySvg({ eyes:'wink', size:96 })}</div><div class="stage-controls"><button class="icon-btn primary" id="wb-go">Wave Again</button></div>`;
           stage.querySelector('#wb-go').onclick = () => { const b = stage.querySelector('#wb'); b.style.animation='none'; void b.offsetWidth; b.style.animation=''; };
         }
       },
@@ -1233,7 +1233,7 @@
         }
       },
       { id:'FX-24', cat:'G. Hub & Habit', name:'Daily Goal Star Stamp (10/10)', mode:'Home Hub', timing:'420ms stamp pop + confetti', status:'Planned',
-        use:'Gives a crisp daily finish cue so Mokshith stops proud and wants to come back tomorrow.',
+        use:'Gives a crisp daily finish cue so the player stops proud and wants to come back tomorrow.',
         trigger:'Crossing solvedToday >= 10 for the first time today',
         reduced:'Show completed pill statically.',
         spec:`if (prevToday < 10 && nextToday >= 10) triggerDailyGoalStamp();`,

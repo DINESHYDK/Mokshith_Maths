@@ -34,7 +34,7 @@ Four pictures in each batch. Most useful first, so it is fine if your limits run
 | 7 | Stages 8, 9 and 10 thinking | DONE, approved |
 | 8 | The Champions Cup (H-07) | DONE: the user chose `cup_2.png`, plain gold |
 
-**The user may make these in the Gemini app instead**, with the full prompts in `docs/agents/GEMINI_PROMPTS.md`. Then only check their files and report. The Gemini app's small corner star is fine: do not fail or redo a picture for it.
+**The user may make pictures in the Gemini app instead.** Then only check their files and report. The Gemini app's small corner star is fine: do not fail or redo a picture for it.
 
 **Do one batch, then stop and report.** Start with the first `READY` batch that has no report yet. Only Claude changes a status. `REDO` means do it again and read the note Claude left under this table.
 

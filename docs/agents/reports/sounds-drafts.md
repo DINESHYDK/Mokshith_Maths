@@ -3,7 +3,7 @@ Date and model: 2026-12-23, Gemini Helium
 Goal: Provide 3–4 free candidate MP3 recordings for each of the 4 missing celebration sounds listed in `docs/STATUS.md` line 157 (`bat`, `cheer`, `roar`, `clap`) so the user can listen and pick one per category for `art/sounds/`.
 Status: finished (29 valid MP3 files saved; **user must listen and pick** — helper cannot listen to audio).
 
-> **Lead's note**: the user chose `bat-4`, `grow-4`, `grown-2` and `walk-3`. They are now `bat.mp3`, `grow.mp3`, `grown.mp3` and `walk.mp3` in `art/sounds/`. The other bat drafts were deleted.
+> **Lead's note**: the user chose `bat-4`, `grow-4`, `grown-2` and `walk-3`. They are now `bat.mp3`, `grow.mp3`, `grown.mp3` and `walk.mp3` in `art/sounds/`. The other drafts were deleted; use the links below to get one again.
 
 ## Files saved (`art/sounds/drafts/`)
 

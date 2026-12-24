@@ -30,8 +30,8 @@
 - Added Freeze Shield saved toast banner on `App.jsx` and wired Coach View from both the Bento tile and lavender footer.
 - Added `src/storage/profileStore.test.js`; verified all tests (`npm test`: 18/18 passed) and production build (`npm run build`: passed in 4.50s).
 
-## Personalization: MokshithSpark
-- Renamed app branding from `MathSpark` to `MokshithSpark` across `index.html`, `public/manifest.webmanifest`, `AppFooter.jsx`, and personalized Sparky's cheers, round-complete headlines, and `CoachView` for **Mokshith**.
+## Personalization (an earlier name, since replaced by Gully Maths)
+- Renamed app branding from `MathSpark` to an earlier name across `index.html`, `public/manifest.webmanifest`, `AppFooter.jsx`, and personalized Sparky's cheers, round-complete headlines, and `CoachView` for the player.
 - Added `src/utils/ranks.js` (Brain Ranks: Spark Starter → Number Ninja → Speed Knight → Mental Wizard → Math Legend, plus `getSolvedToday` daily goal counter).
 - Enhanced Home Hub with Brain Rank progress bar, daily `Today X/10` star pill, colored icon badges on Bento mode tiles, friendly mood sub-labels (`No timer` / `Balanced` / `Bonus pts`), subtle retro lime dot-grid canvas, and fixed desktop Bento grid overlap (`App.css`).
 - Simplified Home Hub to a single centered lime panel (removed the left 2×2 white tile grid), placed compact `Quick 10` / `60s Blitz` / `True / False` launcher chips inside the panel (with Coach View in the footer), and replaced all emojis with crisp `lucide-react` icons (`ranks.js`, `App.jsx`, `App.css`).
@@ -40,13 +40,13 @@
 ## Design Refresh: Twilight Arcade Stickers (`design.md` v2)
 - Migrated fonts (`Fredoka` + `Nunito`), PWA colors (`#161926` / `#B8F26A`), and all CSS tokens/surfaces (`#161926 → #202538 → #2A3047`, lime/sky/lavender/peach stickers with dark ink pairs, `#FDA4AF` soft coral-rose, `999px` pill buttons, soft shadows) across `index.html`, `public/`, `tokens.css`, `base.css`, `App.css`, `Gameplay.css`, `Modes.css`, and `Mascot.jsx`.
 - Upgraded `CoachView` (`1120px` laptop-first responsive bento) with 4 colored sticker KPI cards, `#FDE047` sun rank badges, mint `0/3 fast` pills, 3-col operations grid, and `330px + 1fr` bottom split; kept Home Hub at the cozy `720px` centered panel.
-- Added `docs/ARCHITECTURE.html`, `docs/EFFECTS.md`, and `docs/EFFECTS_CATALOG.html` (synced to Twilight palette & `#FDA4AF` soft coral-rose); verified `npm test` (18/18 passed) and `npm run build` (5.49s).
+- Added `docs/EFFECTS.md` and `docs/EFFECTS_CATALOG.html` (synced to Twilight palette & `#FDA4AF` soft coral-rose); verified `npm test` (18/18 passed) and `npm run build` (5.49s).
 
 ## Onboarding v1 & Spark Island Level Map Dashboard
 - Added `OnboardingFlow.jsx` (Welcome Start Page + 6-step "Meet Sparky" flow: name/nickname, class/school, daily time goal, mission chips, tough spot, mood + Sparky visor + sound test, Warm-Up handoff).
 - Added pure `src/engine/levels.js` (World 1: Spark Island, 12 winding levels with Mini-Boss L6 & Boss L12, 1–3 star scoring, sequential unlocking) and `LevelMapDashboard.jsx` (SVG S-curve path, Sparky on active node, inline Play Level card, quick arcade strip).
 - Fixed placement Brain Score overwrite (`Math.max`) and `getSolvedToday()` local-date check; added `Edit Profile / Onboarding` in `CoachView`.
-- Saved next-session onboarding polish notes (Class dial, Time dial, Superpower border lighting + icons + multi-select label) in `docs/NEXT_SESSION.md`.
+- Saved next-session onboarding polish notes (Class dial, Time dial, Superpower border lighting + icons + multi-select label).
 
 ## Onboarding Dials & Mission Glow Polish
 - Built reusable touch-draggable rotary `GamifiedDial.jsx` (`+/-` nudges, keyboard arrows, stop pills, lit tick marks) for both **Step 2 (Class 3–7)** and **Step 3 (Daily Goal: 2/5/8/10/15m → 10–40Q)**.
@@ -154,7 +154,7 @@
 ## The world-finished celebration is in the game
 - The first win over a boss plays four parts: last ball, stars and score, Gully grows, next world opens. World 10 ends with the cup and every character. A tap moves on, and progress is saved before it starts.
 - `src/components/levels/WorldFinished.jsx`. The Test button in playtest mode plays it for any world.
-- Sounds are made in code and follow the sound button. Four are real recordings chosen by the user: `bat`, `grow`, `grown` and `walk` in `src/assets/sounds/`, with the full files in `art/sounds/` (sources in `docs/agents/reports/sounds-drafts.md`). Better `cheer`, `roar` and `clap` sounds will come later.
+- Sounds are made in code and follow the sound button. Four are real recordings chosen by the user: `bat`, `grow`, `grown` and `walk` in `src/assets/sounds/`, with the full files in `art/sounds/` (sources in `docs/agents/reports/sounds-drafts.md`). Better `cheer`, `roar` and `clap` sounds will come later; links to the ones tried are in that report.
 - Not checked on a real phone.
 
 ## Gully has every face, and the cup is real
@@ -185,3 +185,8 @@
 - The Gully tab has Sound and Vibration switches. Both start on, are saved in `profile.settings`, and survive a progress reset. The speaker buttons in games change the same sound switch.
 - Vibration (FX-03) is in `src/utils/haptics.js`: a tick for buttons and keys, and patterns for right answers, sixes, misses, the celebration and the gift. Sound functions start it, so both always match.
 - Phones without vibration (iPhones) do not see that switch. Not felt on a real phone yet.
+
+## Repository clean-up and README
+- Removed all drafts (sounds and pictures) and three outdated documents: the old architecture page, the old session queue and the finished Gemini prompts. The tracked ones are still in Git history.
+- Wrote `README.md` with pictures in `docs/images/`, and rewrote `PLAN.md` to match the game as it is.
+- The GitHub repository is public, so the player's name was taken out of the docs. Older commits still have it.
