@@ -7,8 +7,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "assets": { "directory": "./dist" },
-  // The family only, until the privacy checks in docs/CLOUD_PLAN.md are done.
-  "vars": { "MAX_PLAYERS": 5 },
+  // Chosen by the user. About what the free plan can hold: 500 MB, at up to 0.4 MB a save.
+  "vars": { "MAX_PLAYERS": 1000 },
   "d1_databases": [{ "binding": "DB", "database_name": "gullymaths", "database_id": "3c6619a8-c426-4888-937a-f0922b7d751c", "migrations_dir": "migrations" }],
   // For testers, with its own database. `npm run staging` updates it. Nobody can sign up there: see docs/DEMO_ACCOUNTS.md.
   "env": {
