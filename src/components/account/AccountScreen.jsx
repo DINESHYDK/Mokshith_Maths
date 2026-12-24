@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, CloudOff, Cloud, Download, Eye, EyeOff, LogOut, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, CloudOff, Cloud, Download, Eye, EyeOff, LogOut, RotateCcw, Trash2 } from 'lucide-react';
 import { deleteAccount, recover, signIn, signOut, signUp, syncNow, useCloud } from '../../cloud/cloud.js';
 import { cleanCode, cleanName } from '../../cloud/secrets.js';
 import { askToInstall, useInstallState } from '../../pwa/install.js';
@@ -17,6 +17,7 @@ const PROBLEMS = {
   closed: 'New accounts are closed for now. You can still play, and your stars stay on this phone.',
   'bad-name': 'Use 3 to 16 letters or numbers, with no spaces.',
   'bad-year': 'Check the year you were born.',
+  test: 'Accounts work only in the finished game, not in this test copy.',
   'signed-out': 'You were logged out. Log in again.',
 };
 const say = (error) => PROBLEMS[error.code] ?? 'Something went wrong. Try again in a moment.';
@@ -70,10 +71,10 @@ function Page({ title, onBack, children, foot, onSubmit }) {
 
 /**
  * Accounts: the offer after the welcome screens, sign-up, the login card, logging in, a forgotten password,
- * putting the game on the phone, and the account page. `start` is 'offer', 'login' or 'home'.
+ * putting the game on the phone, and the account page. `start` is 'offer', 'login', 'home' or 'reset'.
  */
-export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSignedOut }) {
-  const { account, status } = useCloud();
+export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStartFresh, onSignedOut }) {
+  const { account, status, demo } = useCloud();
   const install = useInstallState();
   const [entry] = useState(start === 'home' && !account ? 'offer' : start);
   const [page, setPage] = useState(entry);
@@ -81,6 +82,7 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
   const [name, setName] = useState(suggested.length >= 3 ? suggested : '');
   const [password, setPassword] = useState('');
   const [year, setYear] = useState('');
+  const [word, setWord] = useState('');
   const [oldCode, setOldCode] = useState('');
   const [problem, setProblem] = useState('');
   const [free, setFree] = useState([]);
@@ -101,7 +103,7 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
   const leave = () => (first && start === 'offer' && install !== 'done' && install !== 'none' ? go('install') : onClose());
 
   // Where Back goes from here, on the screen and on the phone. Nothing means it closes the account pages.
-  const parent = page === entry ? null : { signup: 'offer', login: 'offer', recover: entry === 'offer' ? 'login' : entry, delete: 'home' }[page];
+  const parent = page === entry ? null : { signup: 'offer', login: 'offer', recover: entry === 'offer' ? 'login' : entry, delete: 'home', reset: 'home' }[page];
   const goUp = () => (parent ? go(parent) : onClose());
   const backRef = useRef(null);
   backRef.current = (e) => {
@@ -155,11 +157,12 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
     go('card');
   };
   const submitSignUp = () => check({ withYear: true }) && run(async () => showCard(await signUp({ name, password, birthYear: Number(year) })));
-  const submitLogin = () => check({}) && run(async () => { await signIn({ name, password }); afterAccount(); });
+  const submitLogin = () => check({}) && run(async () => { if (await signIn({ name, password })) onClose(); else afterAccount(); });
   const submitRecover = () => check({ withYear: true, withCode: true }) && run(async () => showCard(await recover({ name, password, birthYear: Number(year), oldCode })));
   const submitDelete = () => check({ withName: false }) && run(async () => { await deleteAccount(password); onClose(); });
   const leaveAccount = () => run(async () => {
-    if (await signOut()) onSignedOut();
+    const guest = await signOut();
+    if (guest !== false) onSignedOut(guest);
     else setProblem('Your newest stars are not saved online yet. Check the internet, then log out.');
   });
 
@@ -200,6 +203,7 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
         <NameField value={name} onChange={setName} isNew />
         <Password value={password} onChange={setPassword} isNew />
         <YearField value={year} onChange={setYear} />
+        <p className="ak-note">The grown-up who runs this game can see your player name and how your maths is going.</p>
         {trouble}
       </Page>
     );
@@ -264,6 +268,16 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
     );
   }
 
+  if (page === 'reset') {
+    const sure = word.trim().toLowerCase() === 'reset';
+    return (
+      <Page title="Start again?" onBack={goUp} onSubmit={() => sure && onStartFresh()} foot={<TactileButton type="submit" variant="outline-dark" fullWidth disabled={!sure}>Start again from zero</TactileButton>}>
+        <p className="ak-note">This clears every star, world, best score and streak{account ? ', on this phone and in the saved account' : ' on this phone'}. Nobody can bring them back.</p>
+        <Field label="Type RESET to do it" value={word} onChange={(e) => setWord(e.target.value)} maxLength={10} autoComplete="off" />
+      </Page>
+    );
+  }
+
   if (page === 'home' && account && status !== 'signed-out') {
     const text = { saved: 'Everything is saved online.', saving: 'Saving...', offline: 'Saved on this phone. It goes online when the internet is back.' }[status];
     return (
@@ -273,11 +287,13 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
         foot={<TactileButton variant="lime" size="lg" fullWidth disabled={status === 'saving'} onClick={() => syncNow(true)}>Save now</TactileButton>}
       >
         <div className="ac-hero"><GullyFace stage={stage} size={130} pose="happy" /></div>
+        {demo ? <p className="ak-note">Demo account. Every level is open, and nothing counts for a real player.</p> : null}
         <p className="ac-state" aria-live="polite">{status === 'offline' ? <CloudOff size={24} aria-hidden="true" /> : <Cloud size={24} aria-hidden="true" />} {text}</p>
         {trouble}
         <div className="ac-links">
           <button type="button" className="ak-pill" disabled={busy} onClick={leaveAccount}><LogOut size={18} strokeWidth={2.5} aria-hidden="true" /> Log out</button>
-          <button type="button" className="ak-pill" onClick={() => go('delete')}><Trash2 size={18} strokeWidth={2.5} aria-hidden="true" /> Delete account</button>
+          {demo ? null : <button type="button" className="ak-pill" onClick={() => go('delete')}><Trash2 size={18} strokeWidth={2.5} aria-hidden="true" /> Delete account</button>}
+          <button type="button" className="ak-pill" onClick={() => go('reset')}><RotateCcw size={18} strokeWidth={2.5} aria-hidden="true" /> Start again</button>
         </div>
       </Page>
     );
@@ -289,6 +305,7 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onSign
       <Password value={password} onChange={setPassword} />
       {trouble}
       <button type="button" className="ak-pill" onClick={() => go('recover')}>I forgot my password</button>
+      {account && entry === 'home' ? <button type="button" className="ak-pill" disabled={busy} onClick={leaveAccount}>Leave {account.name} on this phone</button> : null}
     </Page>
   );
 }

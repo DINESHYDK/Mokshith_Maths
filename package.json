@@ -8,6 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "cloud": "vite build && npx --yes wrangler@4.40.0 d1 migrations apply gullymaths --local && npx --yes wrangler@4.40.0 dev --port 8799",
+    "coach": "node scripts/make_coach.mjs",
+    "demo": "node scripts/demo_account.mjs",
+    "staging": "vite build && npx --yes wrangler@4.40.0 d1 migrations apply gullymaths-staging --env staging --remote && npx --yes wrangler@4.40.0 deploy --env staging",
     "deploy": "vite build && npx --yes wrangler@4.40.0 deploy",
     "test": "vitest run",
     "test:watch": "vitest"

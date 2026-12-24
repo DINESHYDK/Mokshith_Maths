@@ -17,8 +17,8 @@
 ## Choosing a match
 
 1. The Arcade tab shows My Match, saved matches and the ready-made ones. There is no level choice here.
-2. Tapping one opens its page: how it works in three short lines, then how hard (Easy, Medium, Hard, Grows with me), then Play. The last level is remembered.
-3. My Match asks for topics, answers and length first, then opens the same page.
+2. Tapping one opens two pages. First how it works, in three short lines, then Next. Then how hard, on a speedometer with Easy, Medium and Hard (`PaceMeter.jsx`), then Play. Grows with me is a switch under it, because it is not harder than Hard. The last level is remembered.
+3. My Match asks for topics, answers and length first, then opens the same two pages.
 
 ## Ready-made matches
 
@@ -76,7 +76,7 @@ He can save up to 6 matches, and change or delete them. He picks a name from a l
 - Matches count for the day streak, daily goal and Brain Score (1 for each right first try, as on the map).
 - **The Arcade never gives stars or opens worlds**, so nobody can skip the learning.
 - Gully plays at the stage she has reached, with that world's ground behind her.
-- Coach View shows Arcade results by topic.
+- Arcade answers count in the daily totals of the Coach dashboard (`/coach`), by world.
 
 ## Later, if he likes it
 

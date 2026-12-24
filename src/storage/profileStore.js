@@ -11,6 +11,7 @@ import {
   calibrateFromPlacement,
   createDefaultPlayerProfile,
   createSessionLog,
+  countDay,
   countWall,
   finishMatch,
   finishRound,
@@ -43,6 +44,14 @@ export function getLocalDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+/** `unlockAll` counts only in playtest mode. Written into a real save, it opens nothing. */
+function onlyPlayed({ unlockAll, ...played } = {}) {
+  return PLAYTEST && unlockAll ? { unlockAll, ...played } : played;
+}
+
+/** What a tester sees: every level open, but none of it saved or marked as played. */
+export const withAllLevelsOpen = (profile) => ({ ...profile, worldProgress: { ...profile.worldProgress, ...UNLOCK_ALL } });
+
 export function loadPlayerProfile() {
   if (typeof window === 'undefined') {
     return createDefaultPlayerProfile();
@@ -67,9 +76,7 @@ export function loadPlayerProfile() {
       levelProgress: {
         ...(parsed.levelProgress ?? {}),
       },
-      worldProgress: {
-        ...(parsed.worldProgress ?? {}),
-      },
+      worldProgress: onlyPlayed(parsed.worldProgress),
       tableWall: {
         ...(parsed.tableWall ?? {}),
       },
@@ -87,6 +94,7 @@ export function loadPlayerProfile() {
         ...(parsed.personalBests ?? {}),
       },
       nemesisFacts: Array.isArray(parsed.nemesisFacts) ? parsed.nemesisFacts : [],
+      days: { ...(parsed.days ?? {}) },
       recentSessions: Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [],
       moodHistory: Array.isArray(parsed.moodHistory) ? parsed.moodHistory : [],
       arcade: { ...defaults.arcade, ...(parsed.arcade ?? {}) },
@@ -165,6 +173,7 @@ export function applyMatchToProfile(prev, { match, results, now = new Date() }) 
       brainScore: prev.brainScore + outcome.firsts,
       totalSolved: prev.totalSolved + results.length,
       arcade,
+      days: countDay(prev.days, getLocalDateKey(now), results.map((r) => ({ skill: r.skill, right: r.first }))),
       levelFacts,
       tableWall: lightWall(prev.tableWall, results.map((r) => ({ fact: r.fact, correctFirstTry: r.first }))),
       streak: { ...prev.streak, ...streak },
@@ -347,6 +356,7 @@ export function applyLevelRoundToProfile(prev, { level, kind, extra, results, be
       brainScore: prev.brainScore + brainScoreDelta,
       totalSolved: prev.totalSolved + results.length,
       worldProgress: { ...(prev.worldProgress ?? {}), [level.id]: record },
+      days: countDay(prev.days, getLocalDateKey(now), unscored ? [] : results.filter((r) => !r.hintOnly).map((r) => ({ skill: r.skill, right: r.correctFirstTry }))),
       levelFacts: levelFacts.slice(-MAX_LEVEL_FACTS),
       tableWall,
       streak: { ...prev.streak, ...streak },

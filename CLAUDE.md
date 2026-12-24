@@ -10,6 +10,9 @@ Gully Maths: a mobile-first mental math game (React 19 + Vite, plain JavaScript,
 npm run dev          # Vite dev server on :5173, exposed on the LAN for phone testing
 npm run build        # production build to dist/
 npm run preview      # serve the production build
+npm run coach        # make a Coach login or change its password (asks for it; add -- --local for the test database)
+npm run demo -- create   # a tester's account on the staging site (also revoke, list)
+npm run staging      # put this version on the private staging site
 npm run cloud        # production build on :8799 with accounts and a local test database
 npm test             # run all Vitest tests once
 npm run test:watch
@@ -18,7 +21,7 @@ npx vitest run src/engine/engine.test.js     # one file
 npx vitest run -t "part of the test name"    # tests matching a name
 ```
 
-**Playtest mode**: with `npm run dev`, open `/?playtest=1`. Every built level is open and unplayed, on a separate profile (`mathspark.playtest.v1`), and the map has a Test button to reset it or replay onboarding. `src/playtest/` holds it; production builds leave it out. New worlds join it on their own once `levelsOf` knows them.
+**Playtest mode**: with `npm run dev`, open `/?playtest=1`. Every built level is open and unplayed, on a separate profile (`mathspark.playtest.v1`), and the map has a Test button to reset it or replay onboarding. `src/playtest/` holds it. Production builds load it only for a demo account, without the World 10 gift. New worlds join it on their own once `levelsOf` knows them.
 
 There is no linter or type checker configured. Tests run in the `node` environment and cover only the engine and profile store; UI changes need checking in a browser at a mobile viewport.
 
@@ -43,6 +46,12 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Accounts and cloud saving**: `worker/index.js` is the server (`/api/*`, D1 tables in `migrations/`). `src/cloud/cloud.js` signs in and syncs, `src/storage/mergeProfiles.js` joins two phones' saves, and `components/account/AccountScreen.jsx` holds every account page. Only production builds sync (`CLOUD`), so use `npm run cloud` to test it. The password never leaves the phone. A new profile field needs a rule in `mergeProfiles` if the newer save should not simply win. The World 10 gift shows only when `canSeeGift()`.
 
+- **First page**: `onboarding/Landing.jsx` shows when nobody has played on the phone. Start playing opens the welcome screens, Sign in opens the account pages. Everyone else starts on the map.
+
+- **Demo accounts** (`docs/DEMO_ACCOUNTS.md`): the server's `players.demo` opens every level. `App.jsx` gives screens `shown` (all open) but saves rounds into `profile`, so never save `shown`. Never store the demo flag on the phone. Changing accounts goes through `enter` in `cloud.js`, which keeps each player's save apart.
+
+- **Coach dashboard**: `coach.html` and `src/coach/`, a separate page at `/coach` with its own look and sign-in. `report.js` makes the numbers from `profile.days` (`src/engine/days.js`), because `recentSessions` keeps only 30 rounds. The Worker checks the coach on every request and sends only the fields the page shows; a new field needs a reason and a line in `worker.test.js`. The build and the service worker leave the page out of the offline game.
+
 - **Offline app**: `src/pwa/install.js` handles installing and registers the service worker, in production builds only. The build writes `dist/sw.js` from `src/pwa/sw.template.js` with every built file listed. Never load anything from another site; it would fail offline. Test with `npm run build && npm run preview`.
 
 ### Changes that span files
@@ -62,6 +71,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 - `docs/ARCADE.md`: how the Arcade works (matches, runs, best scores, Net Practice) and what may come later.
 - `docs/CHARACTER.md`: Gully's look, voice, 10 growth stages, poses and image prompts. Read before changing the mascot or writing her lines.
 - `docs/EFFECTS.md`: check before adding any animation, sound or haptic. Reuse the matching `FX-XX` spec, and update its status there and in `docs/EFFECTS_CATALOG.html`. No game takes points away.
+- `docs/DEMO_ACCOUNTS.md`: testers' accounts and the staging site.
 - `docs/CLOUD_PLAN.md`: accounts and cloud saving on Cloudflare D1: choices, rules and the steps left.
 - `docs/STATUS.md`: milestone log and the best record of current state.
 - `README.md`: for visitors. Its pictures are in `docs/images/`. Never show a real name or hint at the gift there.

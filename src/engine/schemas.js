@@ -154,6 +154,7 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
       bestCombo: 0,
     },
     recentSessions: [],
+    days: {}, // totals for each day, see days.js
     moodHistory: [],
   };
 }

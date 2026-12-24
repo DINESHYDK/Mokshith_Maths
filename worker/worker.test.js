@@ -12,7 +12,7 @@ const profile = (score = 300) => ({ brainScore: score, player: { name: 'T' }, wo
 /** The parts of Cloudflare D1 the server uses, on a real SQLite database. */
 function fakeD1() {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../migrations/0001_players.sql', import.meta.url), 'utf8'));
+  for (const file of ['0001_players', '0002_coaches', '0003_demo_players']) db.exec(readFileSync(new URL(`../migrations/${file}.sql`, import.meta.url), 'utf8'));
   const prepare = (sql, args = []) => ({
     bind: (...next) => prepare(sql, next),
     first: async () => db.prepare(sql).get(...args) ?? null,
@@ -39,7 +39,7 @@ describe('Accounts and saves on the server', () => {
   it('signs up, stays signed in, and hides the login from page scripts', async () => {
     const made = await signUp();
     expect(made.status).toBe(201);
-    expect(made.body).toEqual({ name: 'star_bat', gift: null, version: 1 });
+    expect(made.body).toEqual({ name: 'star_bat', gift: null, demo: false, version: 1 });
     expect(made.cookie).toMatch(/HttpOnly; Secure; SameSite=Strict/);
     const save = await call('GET', '/api/save?have=0', null, { login: made.login });
     expect(save.body.profile.brainScore).toBe(300);
@@ -118,6 +118,65 @@ describe('Accounts and saves on the server', () => {
     expect((await call('POST', '/api/delete', { key: K2 }, { login: phone.login })).status).toBe(401);
     expect((await call('POST', '/api/delete', { key: K1 }, { login: phone.login })).status).toBe(200);
     expect(env.DB.raw.prepare('SELECT (SELECT COUNT(*) FROM players) + (SELECT COUNT(*) FROM logins) AS n').get().n).toBe(0);
+  });
+
+  it('shows the dashboard to a coach only, and never private things', async () => {
+    const salted = async (text) => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))).toString('hex');
+    env.DB.raw.prepare('INSERT INTO coaches VALUES (?, ?, ?)').run('boss', 's', await salted(`s${K2}`));
+    const saved = {
+      ...profile(), player: { name: 'Secret Name', school: 'Secret School' }, streak: { current: 3, lastPlayedDate: '2026-12-24' },
+      days: { '2026-12-24': { rounds: 2, worlds: { 1: [10, 9] } } }, worldProgress: { 'gully-1': { stars: 3, paceMs: 9 }, unlockAll: true },
+      levelFacts: [{ display: '7 × 8', skill: 14, misses: 2, a: 7 }, { display: '1 + 1', skill: 1, misses: 0 }],
+    };
+    const player = await signUp('star_bat', { profile: saved });
+    const see = (login) => call('GET', '/api/coach/players', null, { login });
+
+    for (const login of [undefined, player.login, player.login.replace('gm_login', 'gm_coach')]) expect(await see(login)).toMatchObject({ status: 401, body: { error: 'signed-out' } });
+    expect((await call('POST', '/api/coach/login', { name: 'star_bat', key: K1 })).status).toBe(401);
+    expect((await call('POST', '/api/coach/login', { name: 'boss', key: K1 })).status).toBe(401);
+
+    const coach = await call('POST', '/api/coach/login', { name: 'Boss', key: K2 });
+    expect(coach.cookie).toMatch(/Path=\/api\/coach; .*HttpOnly; Secure; SameSite=Strict/);
+    const seen = await see(coach.login);
+    expect(seen.body.players).toEqual([{
+      name: 'star_bat', synced: '2026-12-25T00:00:00.000Z', days: saved.days, streak: saved.streak, stars: { 'gully-1': 3 },
+      facts: [{ display: '7 × 8', skill: 14, misses: 2 }],
+    }]);
+    expect(JSON.stringify(seen.body)).not.toMatch(/Secret|2016|gift|salt|hash/);
+    // A coach is not a player.
+    expect((await call('GET', '/api/save', null, { login: coach.login })).status).toBe(401);
+
+    env.NOW += 15 * 86_400_000;
+    expect((await see(coach.login)).status).toBe(401);
+    env.NOW -= 15 * 86_400_000;
+    await call('POST', '/api/coach/logout', {}, { login: coach.login });
+    expect((await see(coach.login)).status).toBe(401);
+  });
+
+  it('gives demo access only to accounts marked on the server', async () => {
+    env.MAX_PLAYERS = 3;
+    const cheat = await signUp('cheat', { demo: true, profile: { ...profile(), demo: true, worldProgress: { unlockAll: true } } });
+    expect(cheat.body.demo).toBe(false);
+    const [one, two] = [await signUp('demo_one'), await signUp('demo_two')];
+    env.DB.raw.prepare("UPDATE players SET demo = 1 WHERE sign_in_name LIKE 'demo_%'").run();
+    const see = async (login) => (await call('GET', '/api/save?have=0', null, { login })).body;
+
+    // The cheat stays a regular player, whatever it sends.
+    expect((await call('PUT', '/api/save?demo=1', { version: 1, demo: true, profile: { ...profile(), demo: true } }, { login: cheat.login })).body.demo).toBe(false);
+    expect((await see(cheat.login)).demo).toBe(false);
+    expect((await call('POST', '/api/login', { name: 'demo_one', key: K1 })).body.demo).toBe(true);
+
+    // Each demo account has its own save, and a tab with the wrong login cannot write into another one.
+    expect((await call('PUT', '/api/save', { name: 'demo_one', version: 1, profile: profile(555) }, { login: one.login })).body).toMatchObject({ demo: true, version: 2 });
+    expect((await call('PUT', '/api/save', { name: 'demo_one', version: 1, profile: profile(999) }, { login: two.login })).status).toBe(401);
+    expect([(await see(one.login)).profile.brainScore, (await see(two.login)).profile.brainScore]).toEqual([555, 300]);
+
+    // No dashboard, no deleting a shared account, and no place taken from the family.
+    expect((await call('GET', '/api/coach/players', null, { login: one.login })).status).toBe(401);
+    expect((await call('GET', '/api/coach/players', null, { login: one.login.replace('gm_login', 'gm_coach') })).status).toBe(401);
+    expect((await call('POST', '/api/coach/login', { name: 'demo_one', key: K1 })).status).toBe(401);
+    expect((await call('POST', '/api/delete', { key: K1 }, { login: one.login })).status).toBe(403);
+    expect((await signUp('family')).status).toBe(201);
   });
 
   it('refuses other sites, strangers, huge saves and nonsense', async () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WORLD_1_LEVELS, createDefaultPlayerProfile, makeQuestion } from '../engine/index.js';
+import { WORLD_1_LEVELS, createDefaultPlayerProfile, getGullyStage, getWorldLevelStatus, getWorldStars, levelsOf, makeQuestion } from '../engine/index.js';
 import {
   adoptOldMisses,
   applyLevelRoundToProfile,
@@ -10,6 +10,7 @@ import {
   resetPlayerProfile,
   savePlayerProfile,
   saveSettings,
+  withAllLevelsOpen,
 } from './profileStore.js';
 
 describe('Sound and vibration switches', () => {
@@ -178,5 +179,24 @@ describe('Cloud-ready profile store updaters', () => {
       results: results.map((r) => ({ ...r, correctFirstTry: false })),
     });
     expect(allWrong.profile.brainScore).toBe(519);
+  });
+});
+
+describe('Every level open', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('cannot be switched on by a saved flag, and is never saved for a tester', () => {
+    const kept = {};
+    vi.stubGlobal('window', { localStorage: { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } } });
+    savePlayerProfile({ ...createDefaultPlayerProfile(), demo: true, worldProgress: { unlockAll: true, 'gully-1': { stars: 2 } } });
+    const loaded = loadPlayerProfile();
+    expect(loaded.worldProgress).toEqual({ 'gully-1': { stars: 2 } });
+
+    const last = levelsOf(10).at(-1);
+    expect(getWorldLevelStatus(last, loaded.worldProgress)).toBe('locked');
+    const seen = withAllLevelsOpen(loaded).worldProgress;
+    expect(getWorldLevelStatus(last, seen)).toBe('current');
+    expect([getWorldStars(seen), getGullyStage(seen)]).toEqual([2, 1]);
+    expect(loaded.worldProgress.unlockAll).toBeUndefined();
   });
 });

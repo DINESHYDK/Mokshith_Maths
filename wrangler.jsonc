@@ -9,5 +9,13 @@
   "assets": { "directory": "./dist" },
   // The family only, until the privacy checks in docs/CLOUD_PLAN.md are done.
   "vars": { "MAX_PLAYERS": 5 },
-  "d1_databases": [{ "binding": "DB", "database_name": "gullymaths", "database_id": "3c6619a8-c426-4888-937a-f0922b7d751c", "migrations_dir": "migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "gullymaths", "database_id": "3c6619a8-c426-4888-937a-f0922b7d751c", "migrations_dir": "migrations" }],
+  // For testers, with its own database. `npm run staging` updates it. Nobody can sign up there: see docs/DEMO_ACCOUNTS.md.
+  "env": {
+    "staging": {
+      "name": "gullymaths-staging",
+      "vars": { "MAX_PLAYERS": 0 },
+      "d1_databases": [{ "binding": "DB", "database_name": "gullymaths-staging", "database_id": "cee8f3a2-7667-4918-bd57-1da25c6f2060", "migrations_dir": "migrations" }]
+    }
+  }
 }

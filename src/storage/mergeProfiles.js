@@ -1,3 +1,5 @@
+import { joinDays } from '../engine/days.js';
+
 /** Joins the saves of two phones. He never loses a star, a best score or a light. */
 
 const MAX_FACTS = 40;
@@ -63,6 +65,7 @@ export function mergeProfiles(here, cloud) {
     brainScore: Math.max(here.brainScore ?? 0, cloud.brainScore ?? 0),
     totalSolved: Math.max(here.totalSolved ?? 0, cloud.totalSolved ?? 0),
     levelFacts: joinList(last.levelFacts, other.levelFacts, (f) => f.factKey, MAX_FACTS),
+    days: joinDays(here.days, cloud.days),
     streak: joinStreak(here.streak, cloud.streak),
     recentSessions: joinList(here.recentSessions, cloud.recentSessions, (s) => s.id, Infinity).sort((a, b) => (b.endedAt ?? '').localeCompare(a.endedAt ?? '')).slice(0, MAX_SESSIONS),
     arcade: {
@@ -76,7 +79,7 @@ export function mergeProfiles(here, cloud) {
   };
 }
 
-const hasPlayed = (p) => (p.totalSolved ?? 0) > 0 || Object.keys(p.worldProgress ?? {}).length > 0;
+export const hasPlayed = (p) => (p.totalSolved ?? 0) > 0 || Object.keys(p.worldProgress ?? {}).length > 0;
 
 /** Signing in: what he played on this phone as a guest joins his account. An unused phone just takes the account. */
 export function joinAccount(guest, cloud) {

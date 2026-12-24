@@ -202,3 +202,22 @@
 - The phone saves first and the cloud gets a copy. Two phones are joined, so no star or best score is lost. Test mode and `npm run dev` never send anything.
 - After the welcome screens: account, login card, then installing. World 10's last scene now depends on the account.
 - Checked in Chromium at 390x844 and 320x568 with a database on this computer (`npm run cloud`). The real database is ready and empty. No real phone was used yet.
+
+## Landing page, floating tabs and the Coach dashboard
+- New or logged-out players see the crossed-bats page (Start playing, Sign in). Others open on the map.
+- The tab bar floats, and one pill slides to the open tab (FX-31).
+- `/coach` replaced the old Coach View: its own sign-in, 7 days or 4 weeks, skills by world, and a card for each player. Daily totals are saved from now on in `profile.days`.
+- Changing details is on the Gully tab. Starting again needs the word RESET. The old warm-up and copying the save are in playtest mode only.
+- Checked in Chromium at 320x568, 360x640, 390x844 and 1366x860 with the test database. `migrations/0002_coaches.sql` must run on the real database before this goes online.
+
+## Demo accounts and a staging site
+- Testers sign in to accounts marked on the server and can open every level. The unlock is never saved and cannot be switched on from the phone.
+- Progress of a guest or another account on the same phone is set aside and never mixes. Before this, signing in after an expired login could mix two players.
+- `npm run demo` makes and removes accounts, and `npm run staging` updates the private site with its own database. Guide: `docs/DEMO_ACCOUNTS.md`.
+- Testers get the Test button. Rectangle pictures no longer cut long side labels such as "4 cm", and the thermometer always holds both marks.
+- Migrations 0002 and 0003 ran on the real database when this went live.
+
+## Pace meter, grey Gully tab and Brain Score on the map
+- Every Arcade match opens with How it works, then Next, then a speedometer for how hard (FX-32), then Play.
+- The Gully tab shows her in black and white, and in colour when it is open. The map shows the Brain Score next to the streak and stars.
+- Stopping a match goes back to the Arcade tab.

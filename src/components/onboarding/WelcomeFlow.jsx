@@ -26,7 +26,7 @@ import './WelcomeFlow.css';
 const POSES = { sleep, drowsy, giggle, wave, dream, idle, win };
 const SCENES = { night, dawn, morning, stadium };
 
-/** A new player meets Gully. Editing from Coach View only changes the answers. */
+/** A new player meets Gully. Editing from the Gully tab only changes the answers. */
 export const WELCOME_STEPS = ['wake', 'name', 'dream', 'class', 'time', 'warm'];
 const EDIT_STEPS = ['name', 'class', 'time'];
 const SCENE_OF = { wake: 'night', name: 'night', dream: 'stadium', class: 'dawn', time: 'dawn', warm: 'morning' };
@@ -60,7 +60,7 @@ const WARM = [
   { sum: '5 × 2', answer: '10', ask: 'Last ball!', cheer: 'Six runs!' },
 ];
 
-export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBack, soundEnabled, onToggleSound, onFinish, onLogin }) {
+export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBack, soundEnabled, onToggleSound, onFinish }) {
   const [editing] = useState(startsEditing);
   const steps = editing ? EDIT_STEPS : WELCOME_STEPS;
   const at = Math.min(step, steps.length - 1);
@@ -231,7 +231,6 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
         <span className="wel-wake" role="img" aria-label={`${awake ? WAKE.length : taps} of ${WAKE.length} taps`}>
           {WAKE.map((_, i) => <i key={i} className={i < taps || awake ? 'is-on' : ''} />)}
         </span>
-        {onLogin && !awake ? <button type="button" className="wel-skip" onClick={() => { if (!tooSoon()) onLogin(); }}>I already have an account</button> : null}
       </>
     );
   } else if (page === 'name') {
@@ -311,9 +310,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
       ))}
 
       <header className="wel-top">
-        {at > 0 || editing ? (
-          <button type="button" className="wel-icon-btn" onClick={onBack} aria-label="Back"><ArrowLeft size={22} strokeWidth={2.75} aria-hidden="true" /></button>
-        ) : <span className="wel-gap" />}
+        <button type="button" className="wel-icon-btn" onClick={onBack} aria-label="Back"><ArrowLeft size={22} strokeWidth={2.75} aria-hidden="true" /></button>
         <span className="wel-dots" role="img" aria-label={`Step ${at + 1} of ${steps.length}`}>
           {steps.map((s, i) => <i key={s} className={`${i <= at ? 'is-on' : ''} ${i === at ? 'is-me' : ''}`} />)}
         </span>

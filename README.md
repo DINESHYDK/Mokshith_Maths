@@ -47,6 +47,7 @@ Open the address it prints. To play on a phone, connect it to the same Wi-Fi and
 | `npm run build` | Makes the finished game in `dist/` |
 | `npm run preview` | Opens the finished game, with offline play |
 | `npm run cloud` | Runs the finished game with accounts and a test database on this computer |
+| `npm run staging` | Puts this version on the private test site ([guide](docs/DEMO_ACCOUNTS.md)) |
 | `npm run deploy` | Puts the finished game online (needs a Cloudflare login) |
 
 **Test mode:** with `npm run dev`, add `/?playtest=1` to the address. Every level is open, and real progress is not touched.
@@ -58,7 +59,8 @@ React 19 and Vite, with plain JavaScript and CSS. Progress is saved on the phone
 ```
 src/
   engine/      The maths: questions, hints, levels, stars and scores. No screens here, so it is easy to test
-  components/  The screens: map, levels, lessons, Arcade, welcome and Coach View
+  components/  The screens: map, levels, lessons, Arcade, welcome and accounts
+  coach/       The Coach dashboard at /coach, for a grown-up
   storage/     Saves and loads the player's progress
   utils/       Sound, vibration and the Back button
   pwa/         Installing the app and playing offline

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export const HOME = { tab: 'map', world: null, view: null, depth: 0, base: 0 };
 
 /** Screens that are safe to reopen with the browser's Forward button. Rounds are not. */
-const REOPENS = ['worlds', 'coach', 'onboarding', 'wall', 'my-match', 'match-rules', 'scoreboard'];
+const REOPENS = ['worlds', 'onboarding', 'wall', 'my-match', 'match-rules', 'match-level', 'scoreboard'];
 /** Leaving these by accident would lose work, so they may stop the Back button. */
 const ROUNDS = ['level', 'placement', 'match', 'account'];
 

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ChevronRight, Cloud, CloudOff, Gift, Vibrate, Volume2, VolumeX } from 'lucide-react';
+import { ChevronRight, Cloud, CloudOff, Gift, Pencil, RotateCcw, Vibrate, Volume2, VolumeX } from 'lucide-react';
 import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars, isWorldCleared } from '../../engine/index.js';
 import { PLAYTEST } from '../../playtest/playtest.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
@@ -13,8 +13,8 @@ import lane from '../../assets/scenes/lane-morning.webp';
 import nets from '../../assets/scenes/nets-evening.webp';
 import stadium from '../../assets/scenes/stadium-dream.webp';
 
-// Playtest mode opens every character. Left out of production builds, see src/playtest/playtest.js
-const BossShelf = import.meta.env.DEV && PLAYTEST ? lazy(() => import('../../playtest/BossShelf.jsx')) : null;
+// Testers can look at every character
+const BossShelf = lazy(() => import('../../playtest/BossShelf.jsx'));
 
 /** What she says in her room from stage 2 on. At stage 1 she says hello. */
 const ROOM_LINES = [
@@ -22,13 +22,14 @@ const ROOM_LINES = [
   'Pads on. Bowl to me!', 'Did you see that six?', "I'm the captain now!", 'We made it to the stadium!',
 ];
 
-export function GullyTab({ profile, settings, onSetting, onOpenCoach, onOpenAccount }) {
-  const { account, status } = useCloud();
+export function GullyTab({ profile, settings, onSetting, onEditPlayer, onOpenAccount, onStartAgain }) {
+  const { account, status, demo } = useCloud();
+  const testing = PLAYTEST || demo;
   const player = profile.player ?? {};
   const reached = getGullyStage(profile.worldProgress);
-  const [picked, setPicked] = useState(null); // playtest only: a stage tapped on the shelf
+  const [picked, setPicked] = useState(null); // testers only: a stage tapped on the shelf
   const stage = picked ?? reached;
-  const isOpen = (num) => PLAYTEST || num <= reached;
+  const isOpen = (num) => testing || num <= reached;
   const [seesGift, setSeesGift] = useState(false);
   const goal = player.dailyGoalQuestions || 20;
   const today = getSolvedToday(profile.recentSessions);
@@ -62,7 +63,7 @@ export function GullyTab({ profile, settings, onSetting, onOpenCoach, onOpenAcco
       </div>
 
       {isWorldCleared(profile.worldProgress, WORLDS.length) && canSeeGift() ? (
-        <button type="button" className="coach-btn gift-btn" onClick={() => setSeesGift(true)}>
+        <button type="button" className="gift-btn" onClick={() => setSeesGift(true)}>
           Your champion's gift
           <Gift size={24} strokeWidth={2.5} aria-hidden="true" />
         </button>
@@ -72,7 +73,7 @@ export function GullyTab({ profile, settings, onSetting, onOpenCoach, onOpenAcco
       <ol className="gully-shelf" ref={shelfRef} tabIndex={0} aria-label="Growth stages">
         {WORLDS.map((w) => (
           <li key={w.id} className={`${isOpen(w.num) ? '' : 'is-dark'} ${w.num === stage ? 'is-me' : ''}`}>
-            {PLAYTEST ? (
+            {testing ? (
               <button type="button" onClick={() => setPicked(w.num)}>
                 <GullyFace stage={w.num} size={62} />
                 {GULLY_STAGES[w.num - 1].name}
@@ -87,7 +88,7 @@ export function GullyTab({ profile, settings, onSetting, onOpenCoach, onOpenAcco
         ))}
       </ol>
 
-      {BossShelf ? <Suspense fallback={null}><BossShelf /></Suspense> : null}
+      {testing ? <Suspense fallback={null}><BossShelf /></Suspense> : null}
 
       {seesGift ? <WorldFinished world={WORLDS.length} giftOnly name={name} soundEnabled={settings.sound} onDone={() => setSeesGift(false)} /> : null}
 
@@ -116,10 +117,21 @@ export function GullyTab({ profile, settings, onSetting, onOpenCoach, onOpenAcco
 
       <InstallCard />
 
-      <button type="button" className="coach-btn" onClick={onOpenCoach}>
-        For grown-ups: Coach View
-        <ChevronRight size={24} strokeWidth={2.75} aria-hidden="true" />
-      </button>
+      <section className="gully-settings" aria-label="Player">
+        <button type="button" onClick={onEditPlayer}>
+          <Pencil size={24} strokeWidth={2.5} aria-hidden="true" />
+          <span>Change my details<small>Name, class and minutes a day</small></span>
+          <ChevronRight size={24} strokeWidth={2.75} aria-hidden="true" />
+        </button>
+        {/* With an account it is on the account page, as it clears the saved copy too. */}
+        {account ? null : (
+          <button type="button" onClick={onStartAgain}>
+            <RotateCcw size={24} strokeWidth={2.5} aria-hidden="true" />
+            <span>Start again from zero<small>Ask a grown-up first</small></span>
+            <ChevronRight size={24} strokeWidth={2.75} aria-hidden="true" />
+          </button>
+        )}
+      </section>
     </div>
   );
 }

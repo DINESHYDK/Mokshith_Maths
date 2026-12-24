@@ -7,6 +7,7 @@
  */
 const DAY = 86_400_000;
 const LOGIN_DAYS = 365;
+const COACH_DAYS = 14;
 const MAX_BODY = 400_000;
 const NAME = /^[a-z0-9_]{3,16}$/;
 const HEX = /^[0-9a-f]{64}$/;
@@ -37,6 +38,9 @@ function same(a, b) {
 
 const cookie = (token, days) => `gm_login=${token}; Path=/api; Max-Age=${days * 86_400}; HttpOnly; Secure; SameSite=Strict`;
 const tokenOf = (request) => /(?:^|;\s*)gm_login=([0-9a-f]{64})/.exec(request.headers.get('Cookie') ?? '')?.[1];
+
+const coachCookie = (token, days) => `gm_coach=${token}; Path=/api/coach; Max-Age=${days * 86_400}; HttpOnly; Secure; SameSite=Strict`;
+const coachTokenOf = (request) => /(?:^|;\s*)gm_coach=([0-9a-f]{64})/.exec(request.headers.get('Cookie') ?? '')?.[1];
 
 async function readBody(request) {
   if (!request.headers.get('Content-Type')?.startsWith('application/json')) throw new Refuse(415, 'bad-request');
@@ -96,7 +100,17 @@ async function whoIs(db, now, request) {
   return { ...player, token };
 }
 
-const saveOf = (player) => ({ name: player.sign_in_name, gift: player.gift, version: player.version, profile: JSON.parse(player.profile) });
+/** Checked on every dashboard request. A player's login is a different cookie in a different table, so it never works here. */
+async function mustBeCoach(db, now, request) {
+  const token = coachTokenOf(request);
+  const login = token
+    ? await db.prepare('SELECT c.name FROM coach_logins l JOIN coaches c ON c.name = l.coach WHERE l.token_hash = ? AND l.expires_at > ?').bind(await hash(token), now).first()
+    : null;
+  if (!login) throw new Refuse(401, 'signed-out');
+  return login.name;
+}
+
+const saveOf = (player) => ({ name: player.sign_in_name, gift: player.gift, demo: Boolean(player.demo), version: player.version, profile: JSON.parse(player.profile) });
 
 const ROUTES = {
   'POST /api/signup': async ({ db, env, now, ip, body }) => {
@@ -109,7 +123,7 @@ const ROUTES = {
     if (!Number.isInteger(year) || year < thisYear - 100 || year > thisYear - 3) throw new Refuse(400, 'bad-year');
     await limit(db, now, [[`signup:${ip}`, 20, DAY]]);
     await countTry(db, now, [`signup:${ip}`]);
-    const { n } = await db.prepare('SELECT COUNT(*) AS n FROM players').first();
+    const { n } = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE demo = 0').first();
     if (n >= Number(env.MAX_PLAYERS)) throw new Refuse(403, 'closed');
 
     const salt = randomHex(16);
@@ -125,7 +139,7 @@ const ROUTES = {
       const used = results.map((r) => r.sign_in_name);
       throw new Refuse(409, 'name-taken', { free: [...new Set(wanted)].filter((w) => !used.includes(w)).slice(0, 3) });
     }
-    return reply({ name, gift: null, version: 1 }, 201, await startLogin(db, now, id));
+    return reply({ name, gift: null, demo: false, version: 1 }, 201, await startLogin(db, now, id));
   },
 
   'POST /api/login': async ({ db, now, ip, body }) => {
@@ -184,18 +198,68 @@ const ROUTES = {
   /** Saves only on top of the version the phone started from. If another phone was first, it gets that save back to merge. */
   'PUT /api/save': async ({ db, now, request, body }) => {
     const player = await whoIs(db, now, request);
+    // Two open tabs can hold two accounts, but the browser sends only the newest login. Never mix their saves.
+    if (body.name !== undefined && body.name !== player.sign_in_name) throw new Refuse(401, 'signed-out');
     const profile = readProfile(body.profile);
     const { meta } = await db
       .prepare('UPDATE players SET profile = ?, version = version + 1, updated_at = ? WHERE id = ? AND version = ?')
       .bind(profile, new Date(now).toISOString(), player.id, Number(body.version))
       .run();
-    if (meta.changes) return reply({ version: Number(body.version) + 1, gift: player.gift });
+    if (meta.changes) return reply({ version: Number(body.version) + 1, gift: player.gift, demo: Boolean(player.demo) });
     const newest = await db.prepare('SELECT * FROM players WHERE id = ?').bind(player.id).first();
     return reply(saveOf(newest), 409);
   },
 
+  'POST /api/coach/login': async ({ db, now, ip, body }) => {
+    const name = readName(body.name);
+    const key = readKey(body.key);
+    const tries = [`coach:${name}:${ip}`, `coach:${ip}`, `coach:${name}`];
+    await limit(db, now, [[tries[0], 8, DAY / 96], [tries[1], 20, DAY / 96], [tries[2], 100, DAY]]);
+    const coach = await db.prepare('SELECT * FROM coaches WHERE name = ?').bind(name).first();
+    const right = same(await hash((coach?.salt ?? '') + key), coach?.password_hash ?? '0'.repeat(64));
+    if (!coach || !right) {
+      await countTry(db, now, tries);
+      throw new Refuse(401, 'wrong');
+    }
+    const token = randomHex(32);
+    await db.batch([
+      db.prepare('DELETE FROM coach_logins WHERE expires_at < ?').bind(now),
+      db.prepare('INSERT INTO coach_logins (token_hash, coach, expires_at) VALUES (?, ?, ?)').bind(await hash(token), name, now + COACH_DAYS * DAY),
+    ]);
+    return reply({ name }, 200, { 'Set-Cookie': coachCookie(token, COACH_DAYS) });
+  },
+
+  'POST /api/coach/logout': async ({ db, request }) => {
+    const token = coachTokenOf(request);
+    if (token) await db.prepare('DELETE FROM coach_logins WHERE token_hash = ?').bind(await hash(token)).run();
+    return reply({ ok: true }, 200, { 'Set-Cookie': coachCookie('', 0) });
+  },
+
+  /** Only what the dashboard shows. Birth year, real name, school, gift and anything about passwords stay out. */
+  'GET /api/coach/players': async ({ db, now, request }) => {
+    const coach = await mustBeCoach(db, now, request);
+    const { results } = await db
+      .prepare(`SELECT sign_in_name, updated_at, json_extract(profile, '$.days') AS days, json_extract(profile, '$.streak') AS streak,
+        json_extract(profile, '$.worldProgress') AS progress, json_extract(profile, '$.levelFacts') AS facts FROM players WHERE demo = 0 ORDER BY updated_at DESC`)
+      .all();
+    const read = (text, empty) => (text ? JSON.parse(text) : empty);
+    const players = results.map((row) => {
+      const streak = read(row.streak, {});
+      return {
+        name: row.sign_in_name,
+        synced: row.updated_at,
+        days: read(row.days, {}),
+        streak: { current: streak.current ?? 0, lastPlayedDate: streak.lastPlayedDate ?? null },
+        stars: Object.fromEntries(Object.entries(read(row.progress, {})).filter(([, level]) => level?.stars > 0).map(([id, level]) => [id, level.stars])),
+        facts: read(row.facts, []).filter((f) => f?.misses > 0).sort((a, b) => b.misses - a.misses).slice(0, 5).map((f) => ({ display: String(f.display ?? ''), skill: f.skill, misses: f.misses })),
+      };
+    });
+    return reply({ coach, players });
+  },
+
   'POST /api/delete': async ({ db, now, ip, request, body }) => {
     const player = await whoIs(db, now, request);
+    if (player.demo) throw new Refuse(403, 'demo'); // testers share it, so it is removed with `npm run demo`
     const tries = [`delete:${player.id}`];
     await limit(db, now, [[tries[0], 8, DAY / 96]]);
     if (!same(await hash(player.salt + readKey(body.key)), player.password_hash)) {

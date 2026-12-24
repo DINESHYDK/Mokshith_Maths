@@ -77,8 +77,6 @@
   padding: calc(14px + var(--safe-top)) 14px 0;
 }
 
-.wel-gap { width: 48px; }
-
 .wel-icon-btn {
   width: 48px;
   height: 48px;

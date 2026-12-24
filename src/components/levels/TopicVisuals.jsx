@@ -170,7 +170,9 @@ export function Clock({ h, m }) {
 }
 
 function Thermo({ at: now, from }) {
-  const lo = Math.max(0, Math.floor(now / 10) * 10 - 10);
+  // The scale must hold both the start and the end
+  const base = Math.floor(Math.min(now, from ?? now) / 10) * 10;
+  const lo = Math.max(now, from ?? now) > base + 20 ? base : Math.max(0, base - 10);
   const hi = lo + 30;
   const x = (t) => 24 + ((t - lo) / 30) * 252;
   return (
@@ -194,10 +196,13 @@ function Poly({ sides, turn = 0 }) {
 }
 
 function Rect({ w, h, labels = [], grid, cut }) {
-  const scale = Math.min(190 / w, 100 / h);
+  // Room for the side's label, so a long one like 12 cm is never cut
+  const left = labels[1] ? 18 + String(labels[1]).length * 10 : 35;
+  const right = labels[1] ? 10 : 35;
+  const scale = Math.min((260 - left - right) / w, 100 / h);
   const rw = Math.max(56, w * scale);
   const rh = Math.max(34, h * scale);
-  const x = (260 - rw) / 2;
+  const x = left + (260 - left - right - rw) / 2;
   const y = 8;
   return (
     <Svg label={`A rectangle${labels.filter(Boolean).length ? `, sides ${labels.filter(Boolean).join(' and ')}` : ''}`} w={260} h={rh + 42}>
@@ -205,7 +210,7 @@ function Rect({ w, h, labels = [], grid, cut }) {
       {grid ? Array.from({ length: w - 1 }, (_, i) => <line key={`c${i}`} x1={x + ((i + 1) * rw) / w} x2={x + ((i + 1) * rw) / w} y1={y} y2={y + rh} className="tv-inner" />) : null}
       {grid ? Array.from({ length: h - 1 }, (_, i) => <line key={`r${i}`} x1={x} x2={x + rw} y1={y + ((i + 1) * rh) / h} y2={y + ((i + 1) * rh) / h} className="tv-inner" />) : null}
       {cut ? <line x1={x} x2={x + rw} y1={y} y2={y + rh} className="tv-inner" strokeWidth="4" /> : null}
-      {labels[0] ? <text x="130" y={y + rh + 25} className="tv-num">{labels[0]}</text> : null}
+      {labels[0] ? <text x={x + rw / 2} y={y + rh + 25} className="tv-num">{labels[0]}</text> : null}
       {labels[1] ? <text x={x - 8} y={y + rh / 2 + 6} className="tv-num tv-num--end">{labels[1]}</text> : null}
     </Svg>
   );

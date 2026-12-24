@@ -193,7 +193,7 @@ export function dealMatch({ match, open, levelFacts = [], rng = Math.random }) {
     [last] = deck.splice(at, 1);
     count += 1;
     const options = { difficulty: nextDifficulty(match.level, results, rng, match.len[0] === 'q' ? match.len[1] : Infinity), exclude: new Set(recent), rng, id: `match-${count}` };
-    const q = kinds.length ? kindQuestion(last, options) : tryQuestion({ skill: last, ans: match.ans, ...options, tries: 60 }) ?? ask({ skill: last, ...options });
+    const q = kinds.length ? kindQuestion(last, options) : tryQuestion({ skill: last, ans: match.ans, ...options, tries: 240 }) ?? ask({ skill: last, ...options });
     recent.push(q.factKey);
     if (recent.length > 30) recent.shift();
     return { ...q, secondTry: match.len[0] === 'q' && hasSecondTry(q) };

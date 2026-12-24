@@ -14,6 +14,9 @@ export async function makeKey(name, password) {
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: text(`gully-maths:${cleanName(name)}`), iterations: ROUNDS }, base, 256));
 }
 
+/** ':' cannot be in a player's name, so a coach's key never matches a player's. */
+export const makeCoachKey = (name, password) => makeKey(`coach:${cleanName(name)}`, password);
+
 /** Twelve random letters, like K7QM-4XPA-9RTW. Far too many to guess. */
 export function newCode() {
   let code = '';

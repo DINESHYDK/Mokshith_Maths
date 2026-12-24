@@ -17,6 +17,7 @@ function offline() {
       const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile() && f.name !== 'sw.js' && f.name !== '_headers') // Cloudflare keeps _headers for itself
         .map((f) => join(f.parentPath, f.name).slice(outDir.length).replaceAll('\\', '/'))
+        .filter((f) => !f.startsWith('/coach') && !f.startsWith('/assets/coach-')) // for one grown-up, so not on every phone
         .sort();
       const hash = createHash('sha256');
       const template = readFileSync(new URL('./src/pwa/sw.template.js', import.meta.url), 'utf8');
@@ -33,6 +34,7 @@ function offline() {
 
 export default defineConfig({
   plugins: [react(), offline()],
+  build: { rollupOptions: { input: ['index.html', 'coach.html'] } },
   server: {
     port: 5173,
     host: true,

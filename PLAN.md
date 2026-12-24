@@ -22,7 +22,7 @@ This file says what the game is. Details live in `docs/LEVELS.md` (levels and to
 5. **Net Practice and missed questions**: kinds of questions that were missed come back until they are easy.
 6. **Table Wall**: a light for each times-table fact.
 7. **Gully tab**: her stages, today's goal, streak, and the sound and vibration switches.
-8. **Coach View**: a page for a grown-up, with accuracy, speed and tricky facts.
+8. **Coach dashboard** at `/coach`: for a grown-up with their own sign-in. Rounds, accuracy, skills and tricky questions of every player with an account. It only reads.
 
 ## 3. Scores and habit
 

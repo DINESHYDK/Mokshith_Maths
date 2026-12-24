@@ -1,6 +1,6 @@
 # Cloud Plan (`docs/CLOUD_PLAN.md`)
 
-**Status**: agreed and built on 2026-12-24, tested with a database on the computer. The real database (`gullymaths`, Asia) and its tables exist. What is left is in section 5.
+**Status**: agreed and built on 2026-12-24, tested with a database on the computer. The real database (`gullymaths`, Asia) and its tables exist. What is left is in section 6.
 
 ## 1. The choice: Cloudflare D1 (SQLite)
 
@@ -21,6 +21,7 @@ The price of this choice: we write sign-in ourselves. Moving to Postgres later i
 
 - `players`: `id`, `sign_in_name` (unique, small letters), `birth_year`, `password_hash`, `code_hash` (recovery code), `salt`, `gift` (default null), `profile` (the whole save as JSON), `version`, `updated_at`.
 - `logins`: `token_hash`, `player_id`, `expires_at`.
+- `coaches`, `coach_logins`: grown-ups who may read the dashboard, apart from players. Made only with `npm run coach`.
 - `attempts`: counts wrong passwords and sign-ups, to slow down guessing. The internet address is kept only as a hash, and old rows are cleared after a day.
 
 The save stays one JSON value because the game always reads and writes all of it. Split parts out only when something needs to search them, such as friends' scores.
@@ -30,7 +31,7 @@ The save stays one JSON value because the game always reads and writes all of it
 1. Every round saves on the phone first, as now. The game never waits for the internet.
 2. Afterwards, and when the phone is online again, it sends the save with the `version` it started from.
 3. If the cloud has a newer version from another phone, merge: keep the most stars, best scores and lights. Never let an old save replace a newer one.
-4. **Tests never reach the cloud.** Only the production build on the real address may sync. `npm run dev`, playtest mode and preview builds have no sync at all, and previews get no database.
+4. **Tests never reach the real database.** `npm run dev` and playtest mode have no sync at all. The staging site has its own database.
 
 ## 4. Simple Kid-Safe Access
 
@@ -73,7 +74,13 @@ Decided by the user. Players will sign in with a name and a password. The Dairy 
 - Keep the value on his phone after he signs in, so the gift also works offline.
 - Test it with two accounts: his sees the gift, and any other does not, even with the same display name.
 
-## 5. Build steps
+## 5. Coach dashboard (`/coach`)
+
+- A grown-up signs in with a Coach name and password. There is no sign-up. `npm run coach` asks for the password on the computer and stores only its hash. The login lasts 14 days, in its own cookie.
+- It only reads, and shows only players with an account: rounds, first tries, stars, streak, tricky questions and last sync. Never the birth year, real name, school, gift or anything about passwords.
+- The sign-up page tells players that the grown-up who runs the game can see this. Add it to the privacy page before a public release.
+
+## 6. Build steps
 
 All steps are done. Left: put it online, then the brother's account and its gift value. A new table or column needs a new file in `migrations/`, then `npx wrangler@4.40.0 d1 migrations apply gullymaths --remote` before the push.
 

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { joinAccount, mergeProfiles } from '../storage/mergeProfiles.js';
+import { createDefaultPlayerProfile } from '../engine/index.js';
+import { keepSave, takeKept } from '../storage/keptSaves.js';
+import { hasPlayed, joinAccount, mergeProfiles } from '../storage/mergeProfiles.js';
 import { loadPlayerProfile, savePlayerProfile } from '../storage/profileStore.js';
 import { cleanName, hashCode, makeKey, newCode } from './secrets.js';
 
@@ -24,12 +26,15 @@ const readAccount = () => {
 let account = CLOUD ? readAccount() : null;
 /** 'saved' | 'saving' | 'offline' | 'signed-out' */
 let status = 'saved';
-let view = { account, status };
+/** Only ever from an answer of the server, and never stored, so nobody can switch it on in the browser. */
+let demo = false;
+let switching = false; // while one account makes room for another, nothing is sent
+let view = { account, status, demo };
 let onNewProfile = () => {};
 const listeners = new Set();
 
 function tell() {
-  view = { account, status };
+  view = { account, status, demo };
   listeners.forEach((fn) => fn());
 }
 function setAccount(next) {
@@ -40,6 +45,11 @@ function setAccount(next) {
   } catch {
     // The phone has no room. He stays signed in until the game closes.
   }
+  tell();
+}
+function setDemo(next) {
+  if (demo === Boolean(next)) return;
+  demo = Boolean(next);
   tell();
 }
 function setStatus(next) {
@@ -101,6 +111,8 @@ function takeProfile(profile) {
 async function bringTogether(look) {
   if (look) {
     const news = await call('GET', `/api/save?have=${account.version}`);
+    if (news.name !== account.name) throw new CloudError('signed-out'); // another tab changed the account
+    setDemo(news.demo);
     if (news.gift !== account.gift) setAccount({ ...account, gift: news.gift });
     if (news.profile) {
       takeProfile(mergeProfiles(loadPlayerProfile(), news.profile));
@@ -112,8 +124,9 @@ async function bringTogether(look) {
     const mark = markOf(mine);
     if (mark === account.sent) return;
     try {
-      const done = await call('PUT', '/api/save', { version: account.version, profile: forCloud(mine) });
+      const done = await call('PUT', '/api/save', { name: account.name, version: account.version, profile: forCloud(mine) });
       setAccount({ ...account, version: done.version, gift: done.gift, sent: mark });
+      setDemo(done.demo);
     } catch (error) {
       if (error.httpStatus !== 409) throw error;
       // Another phone saved first. Join both, then try again on top of that one.
@@ -129,7 +142,7 @@ let timer = null;
 
 /** Returns true when everything is safely in the cloud. */
 export function syncNow(look = false) {
-  if (!CLOUD || !account) return Promise.resolve(false);
+  if (!CLOUD || !account || switching) return Promise.resolve(false);
   clearTimeout(timer);
   if (running) {
     again = true;
@@ -139,6 +152,7 @@ export function syncNow(look = false) {
   running = bringTogether(look)
     .then(() => { setStatus('saved'); return true; })
     .catch((error) => {
+      if (error.code === 'signed-out') setDemo(false);
       if (account) setStatus(error.code === 'signed-out' ? 'signed-out' : 'offline');
       return false;
     })
@@ -165,20 +179,28 @@ export function startCloud(take) {
   if (!CLOUD) return () => {};
   const look = () => { if (!document.hidden) syncNow(true); else if (account) syncNow(); };
   const online = () => syncNow(true);
+  // Signed in or out in another tab: this one starts over, so it cannot save the wrong player's progress.
+  const otherTab = (e) => { if (e.key === KEY && readAccount()?.name !== account?.name) window.location.reload(); };
+  window.addEventListener('storage', otherTab);
   look();
   window.addEventListener('online', online);
   document.addEventListener('visibilitychange', look);
   return () => {
     clearTimeout(timer);
+    window.removeEventListener('storage', otherTab);
     window.removeEventListener('online', online);
     document.removeEventListener('visibilitychange', look);
   };
 }
 
+/** While developing there is no server to talk to. */
+const mustBeReal = () => { if (!CLOUD) throw new CloudError('test'); };
+
 const settle = async () => { if (running) await running; };
 
 /** Returns the recovery code, for the login card. */
 export async function signUp({ name, password, birthYear }) {
+  mustBeReal();
   const code = newCode();
   const [key, codeHash] = await Promise.all([makeKey(name, password), hashCode(name, code)]);
   const mine = loadPlayerProfile();
@@ -189,37 +211,72 @@ export async function signUp({ name, password, birthYear }) {
   return code;
 }
 
+/** Lets nothing be sent while the account changes: the new login must never carry the old player's save. */
+async function whileSwitching(work) {
+  mustBeReal();
+  switching = true;
+  try {
+    await settle();
+    return await work();
+  } finally {
+    switching = false;
+    profileChanged();
+  }
+}
+
 function enter(save) {
   const before = loadPlayerProfile();
-  // The same player signing in again keeps what this phone saved while signed out.
-  const joined = account?.name === save.name ? mergeProfiles(before, save.profile) : joinAccount(before, save.profile);
+  const { settings } = before;
+  const owner = account?.name ?? '';
+  let mine;
+  if (owner === save.name) mine = mergeProfiles(before, save.profile); // keeps what he played while signed out
+  else if (!owner && !save.demo) mine = joinAccount(before, save.profile); // a guest's stars move into his account
+  else {
+    // Somebody else's progress: it waits on this phone, and never mixes with this account.
+    if (hasPlayed(before) || before.onboardingCompleted) keepSave(owner, before);
+    const kept = takeKept(save.name);
+    mine = kept ? { ...mergeProfiles(kept, save.profile), settings } : { ...createDefaultPlayerProfile(), ...save.profile, settings };
+  }
   status = 'saved';
+  demo = Boolean(save.demo);
   setAccount({ name: save.name, gift: save.gift, version: save.version, sent: null });
-  takeProfile(joined);
-  syncNow();
+  takeProfile(mine);
 }
 
-export async function signIn({ name, password }) {
-  await settle();
-  enter(await call('POST', '/api/login', { name: cleanName(name), key: await makeKey(name, password) }));
-}
+/** Returns true for a demo account. */
+export const signIn = ({ name, password }) =>
+  whileSwitching(async () => {
+    const save = await call('POST', '/api/login', { name: cleanName(name), key: await makeKey(name, password) });
+    enter(save);
+    return Boolean(save.demo);
+  });
 
 /** Forgot the password. Returns a new recovery code, as the old one works once. */
-export async function recover({ name, birthYear, oldCode, password }) {
-  await settle();
-  const code = newCode();
-  const [key, codeHash, oldHash] = await Promise.all([makeKey(name, password), hashCode(name, code), hashCode(name, oldCode)]);
-  enter(await call('POST', '/api/recover', { name: cleanName(name), birthYear, oldCode: oldHash, key, code: codeHash }));
-  return code;
-}
+export const recover = ({ name, birthYear, oldCode, password }) =>
+  whileSwitching(async () => {
+    const code = newCode();
+    const [key, codeHash, oldHash] = await Promise.all([makeKey(name, password), hashCode(name, code), hashCode(name, oldCode)]);
+    enter(await call('POST', '/api/recover', { name: cleanName(name), birthYear, oldCode: oldHash, key, code: codeHash }));
+    return code;
+  });
 
-/** Returns false, and stays signed in, when the newest progress could not be saved first. */
+/**
+ * Returns false, and stays signed in, when the newest progress could not be saved first.
+ * Otherwise returns the save of the guest who played here before, or null for a fresh start.
+ */
 export async function signOut() {
   await settle();
-  if (status !== 'signed-out' && !(await syncNow())) return false;
-  await call('POST', '/api/logout', {}).catch(() => {});
-  setAccount(null);
-  return true;
+  if (status === 'signed-out') {
+    // The server no longer knows this login, so what it did not get waits here for his next sign-in.
+    const mine = loadPlayerProfile();
+    if (hasPlayed(mine)) keepSave(account.name, mine);
+  } else if (!(await syncNow())) return false;
+  return whileSwitching(async () => {
+    await call('POST', '/api/logout', {}).catch(() => {});
+    demo = false;
+    setAccount(null);
+    return takeKept('');
+  });
 }
 
 /** Removes the account and its save from the server. This phone keeps its progress. */

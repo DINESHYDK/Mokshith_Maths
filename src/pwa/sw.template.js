@@ -21,7 +21,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin || new URL(request.url).pathname.startsWith('/api/')) return;
+  const { origin, pathname } = new URL(request.url);
+  // The server and the Coach dashboard always come from the internet, and are never kept here.
+  if (request.method !== 'GET' || origin !== self.location.origin || /^\/(api\/|coach($|[./]))/.test(pathname)) return;
   event.respondWith(
     caches.open(CACHE)
       .then((cache) => cache.match(request.mode === 'navigate' ? '/' : request, { ignoreVary: true, ignoreSearch: true }))

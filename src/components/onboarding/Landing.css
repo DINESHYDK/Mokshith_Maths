@@ -1,0 +1,23 @@
+/* The crossed-bats page */
+.landing { min-height: 100dvh; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom)); display: grid; place-items: center; background: var(--bg-canvas); color: var(--text-primary); }
+.landing-card { width: 100%; max-width: 430px; border: 2px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--surface-card); overflow: hidden; box-shadow: var(--shadow-sticker); }
+.landing-art { height: clamp(120px, 32svh, 240px); display: grid; place-items: center; background: linear-gradient(180deg, rgba(22, 25, 38, 0.05), rgba(22, 25, 38, 0.12) 55%, rgba(22, 25, 38, 0.55)), url('../../assets/scenes/stadium-dream.webp') center 58% / cover; }
+.landing-art img { width: clamp(84px, 27vw, 110px); aspect-ratio: 1; border: 3px solid var(--border-sticker); border-radius: 28%; box-shadow: 0 6px 0 var(--accent-lime-ink), 0 14px 34px rgba(0, 0, 0, 0.38); }
+.landing-copy { padding: 18px; display: grid; gap: 12px; }
+.landing-copy b { font: 600 1.12rem var(--font-display); }
+.landing-copy h1 { margin: 0; font: 600 2.1rem/1.05 var(--font-display); text-wrap: balance; }
+.landing-copy p { margin: 0 0 4px; color: var(--text-secondary); font: 700 1.02rem/1.4 var(--font-ui); }
+
+/* Side by side when the screen is wide */
+@media (min-width: 760px) {
+  .landing-card { max-width: 960px; display: grid; grid-template-columns: 1fr 1.05fr; }
+  .landing-art { order: 1; height: auto; min-height: 480px; }
+  .landing-art img { width: 160px; }
+  .landing-copy { padding: 48px; align-content: center; }
+  .landing-copy h1 { font-size: 3.1rem; }
+}
+
+@media (max-height: 600px) and (max-width: 759px) {
+  .landing-copy { padding: 14px; gap: 9px; }
+  .landing-copy h1 { font-size: 1.75rem; }
+}

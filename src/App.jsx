@@ -8,31 +8,45 @@ import {
   resetPlayerProfile,
   savePlayerProfile,
   saveSettings,
+  withAllLevelsOpen,
 } from './storage/profileStore.js';
 import { PLAYTEST } from './playtest/playtest.js';
 import { MAX_SAVED, createDefaultPlayerProfile, getCurrentWorld, getGullyStage, openSkills } from './engine/index.js';
-import { PlacementMode } from './modes/PlacementMode.jsx';
+import { Landing } from './components/onboarding/Landing.jsx';
 import { WelcomeFlow } from './components/onboarding/WelcomeFlow.jsx';
 import { MatchPlay } from './components/arcade/MatchPlay.jsx';
-import { MatchRules } from './components/arcade/MatchRules.jsx';
+import { MatchLevel, MatchRules } from './components/arcade/MatchRules.jsx';
 import { MyMatch } from './components/arcade/MyMatch.jsx';
 import { Scoreboard } from './components/arcade/Scoreboard.jsx';
 import { Home } from './components/home/Home.jsx';
 import { TableWall } from './components/home/TableWall.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
+import { DemoBar } from './components/account/DemoBar.jsx';
 import { AccountScreen } from './components/account/AccountScreen.jsx';
 import { CLOUD, profileChanged, startCloud, useCloud } from './cloud/cloud.js';
-import { CoachView } from './components/coach/CoachView.jsx';
 import { buzz, setHaptics } from './utils/haptics.js';
 import { listenForPresses } from './utils/press.js';
 import { useNav } from './utils/useNav.js';
 
-// Left out of production builds, see src/playtest/playtest.js
-const PlaytestPanel = import.meta.env.DEV && PLAYTEST ? lazy(() => import('./playtest/PlaytestPanel.jsx')) : null;
+// Loaded only in playtest mode and for a tester's demo account
+const PlaytestPanel = lazy(() => import('./playtest/PlaytestPanel.jsx'));
+const PlacementMode = import.meta.env.DEV && PLAYTEST ? lazy(() => import('./modes/PlacementMode.jsx').then((m) => ({ default: m.PlacementMode }))) : null;
 
 export default function App() {
+  const { account, demo } = useCloud();
+  return (
+    <>
+      {demo ? <DemoBar name={account.name} /> : null}
+      <Game account={account} demo={demo} />
+    </>
+  );
+}
+
+function Game({ account, demo }) {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
+  // Screens show this one. Rounds are saved into `profile`, so opening every level is never stored.
+  const shown = demo ? withAllLevelsOpen(profile) : profile;
   // Both start on, and his choice is remembered.
   const { sound: soundEnabled, haptics } = profile.settings;
   const setSetting = (change) => {
@@ -49,12 +63,11 @@ export default function App() {
   const soundRef = useRef(soundEnabled);
   soundRef.current = soundEnabled;
   useEffect(() => listenForPresses(() => soundRef.current), []);
-  const { account } = useCloud();
   const [offersAccount, setOffersAccount] = useState(false);
   useEffect(() => startCloud(setProfile), []);
   useEffect(profileChanged, [profile]);
-  // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level'
-  // | 'my-match' | 'match-rules' | 'match' | 'scoreboard' | 'account'. Arcade screens also carry nav.match.
+  // nav.view is null on a tab, or 'worlds' | 'onboarding' | 'placement' | 'level'
+  // | 'my-match' | 'match-rules' | 'match-level' | 'match' | 'scoreboard' | 'account'. Arcade screens also carry nav.match.
   const { nav, open, replace, back, home, toBase, toTab } = useNav();
   const activeView = nav.view;
   // The welcome screens close first. Then the offer opens as its own page, so the Back button knows it.
@@ -106,7 +119,7 @@ export default function App() {
 
   const handleWarmUpDone = (_, payload) => setProfile((prev) => savePlayerProfile(applyPlacementToProfile(prev, { payload })));
 
-  const openSkillList = openSkills(profile.worldProgress);
+  const openSkillList = openSkills(shown.worldProgress);
   const saveArcade = (change) => setProfile((prev) => savePlayerProfile({ ...prev, arcade: { ...prev.arcade, ...change } }));
 
   const openArcade = (view, match, more) => {
@@ -131,20 +144,31 @@ export default function App() {
   const handleGreeted = (seen) => setProfile((prev) => savePlayerProfile({ ...prev, ...seen }));
 
   const handleResetProfile = () => {
-    const fresh = resetPlayerProfile();
+    let fresh = resetPlayerProfile();
+    // A tester goes straight back to the map. The Test button can replay the welcome screens.
+    if (demo) fresh = savePlayerProfile({ ...fresh, onboardingCompleted: true, player: { ...fresh.player, name: 'Tester' } });
     setProfile(fresh);
     setShieldBanner(false);
     setActiveLevel(null);
     home();
   };
 
-  /** Playtest only. Not saved until he finishes, so a reload goes back to the test map. */
+  /** A guest who played here before gets his progress back. Otherwise the phone starts fresh. */
+  const handleSignedOut = (guest) => {
+    if (guest) savePlayerProfile(guest);
+    else resetPlayerProfile();
+    setProfile(loadPlayerProfile());
+    setShieldBanner(false);
+    setActiveLevel(null);
+    home();
+  };
+
+  /** For testers. Not saved until he finishes, so a reload goes back to the test map. */
   const handleReplayOnboarding = () => {
     setProfile((prev) => ({ ...prev, onboardingCompleted: false, player: createDefaultPlayerProfile().player, settings: createDefaultPlayerProfile().settings }));
     setShieldBanner(false);
   };
 
-  /** The next player on this phone starts fresh. This one is safe in the cloud. */
   if (offersAccount || activeView === 'account') {
     return (
       <AccountScreen
@@ -152,58 +176,50 @@ export default function App() {
         stage={getGullyStage(profile.worldProgress)}
         nickname={profile.player?.nickname || profile.player?.name}
         onClose={back}
-        onSignedOut={handleResetProfile}
+        onStartFresh={handleResetProfile}
+        onSignedOut={handleSignedOut}
       />
     );
   }
 
-  // New player, or a grown-up editing his answers from Coach View
+  // Nobody has played here yet, or he logged out
+  if (!profile.onboardingCompleted && !activeView) {
+    return <Landing onStart={() => open({ view: 'onboarding', step: 0 })} onSignIn={account ? null : () => open({ view: 'account', start: 'login' })} />;
+  }
+
+  // New player, or changing his details from the Gully tab
   if (!profile.onboardingCompleted || activeView === 'onboarding') {
     return (
       <WelcomeFlow
         player={profile.player}
         editing={profile.onboardingCompleted}
-        step={activeView === 'onboarding' ? nav.step ?? 0 : 0}
+        step={nav.step ?? 0}
         onStep={(step) => open({ view: 'onboarding', step })}
         onBack={back}
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
         onFinish={handleFinishOnboarding}
-        onLogin={CLOUD && !account && !profile.onboardingCompleted ? () => open({ view: 'account', start: 'login' }) : null}
       />
     );
   }
 
   if (activeView === 'worlds') {
-    return <WorldsScreen profile={profile} onBack={back} onPick={(world) => (world === currentWorld ? home() : open({ tab: 'map', world, view: null }))} />;
+    return <WorldsScreen profile={shown} onBack={back} onPick={(world) => (world === currentWorld ? home() : open({ tab: 'map', world, view: null }))} />;
   }
 
   if (activeView === 'wall') return <TableWall profile={profile} onBack={back} />;
 
-  // Private Coach View (1120px laptop-first responsive bento)
-  if (activeView === 'coach') {
+  // The old warm-up, in playtest mode only
+  if (activeView === 'placement' && PlacementMode) {
     return (
-      <CoachView
-        profile={profile}
-        onBack={back}
-        onEditProfile={() => open({ view: 'onboarding', step: 0 })}
-        onRerunPlacement={startWarmUp}
-        onResetProfile={handleResetProfile}
-      />
-    );
-  }
-
-  // Disguised First-Day Placement Warm-Up
-  if (activeView === 'placement') {
-    return (
-      <PlacementMode
+      <Suspense fallback={null}><PlacementMode
         key={sessionKey}
         profile={profile}
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
         onComplete={handleWarmUpDone}
         onExit={back}
-      />
+      /></Suspense>
     );
   }
 
@@ -214,7 +230,7 @@ export default function App() {
         key={sessionKey}
         level={activeLevel}
         intent={levelIntent}
-        profile={profile}
+        profile={shown}
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
         onRoundDone={handleLevelRoundDone}
@@ -252,7 +268,7 @@ export default function App() {
         match={nav.match}
         arcade={profile.arcade}
         open={openSkillList}
-        onPlay={startMatch}
+        onNext={() => open({ view: 'match-level', match: nav.match })}
         onBack={back}
         onChange={() => replace({ view: 'my-match', editing: nav.match.name })}
         onDelete={() => {
@@ -261,6 +277,10 @@ export default function App() {
         }}
       />
     );
+  }
+
+  if (activeView === 'match-level') {
+    return <MatchLevel match={nav.match} arcade={profile.arcade} stage={getGullyStage(profile.worldProgress)} soundEnabled={soundEnabled} onPlay={startMatch} onBack={back} />;
   }
 
   if (activeView === 'scoreboard') return <Scoreboard arcade={profile.arcade} open={openSkillList} onPlay={(match) => open({ view: 'match-rules', match })} onBack={back} />;
@@ -279,20 +299,20 @@ export default function App() {
         onFinish={(results) => handleMatchDone(nav.match, results)}
         onAgain={() => setSessionKey((k) => k + 1)}
         onDone={toBase}
-        onQuit={back}
+        onQuit={toBase}
       />
     );
   }
 
   return (
     <>
-    {PlaytestPanel && nav.tab === 'map' ? (
+    {(PLAYTEST || demo) && nav.tab === 'map' ? (
       <Suspense fallback={null}>
-        <PlaytestPanel soundEnabled={soundEnabled} onOpenWorld={(world) => (nav.world === null ? open({ world }) : replace({ world }))} name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
+        <PlaytestPanel soundEnabled={soundEnabled} onOpenWorld={(world) => (nav.world === null ? open({ world }) : replace({ world }))} name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onWarmUp={PlacementMode ? startWarmUp : null} profile={profile} onReplayOnboarding={handleReplayOnboarding} />
       </Suspense>
     ) : null}
     <Home
-      profile={profile}
+      profile={shown}
       tab={nav.tab}
       world={nav.world ?? currentWorld}
       settings={profile.settings}
@@ -304,8 +324,9 @@ export default function App() {
       onBack={back}
       onPlayLevel={handlePlayLevel}
       onOpenArcade={openArcade}
-      onOpenCoach={() => open({ view: 'coach' })}
+      onEditPlayer={() => open({ view: 'onboarding', step: 0 })}
       onOpenAccount={CLOUD ? () => open({ view: 'account', start: 'home' }) : null}
+      onStartAgain={() => open({ view: 'account', start: 'reset' })}
       onGreeted={handleGreeted}
     />
     </>

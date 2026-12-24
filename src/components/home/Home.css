@@ -1,7 +1,7 @@
 /* Home: Map, Arcade and Gully tabs, plus the All worlds screen */
 
 .home {
-  --bar: calc(74px + var(--safe-bottom));
+  --bar: calc(80px + var(--safe-bottom)); /* the tab bar and the air around it */
   position: fixed;
   inset: 0;
   width: 100%;
@@ -16,6 +16,7 @@
 .home button { touch-action: manipulation; }
 .is-fire { color: var(--accent-peach); }
 .is-star { color: var(--feedback-warning); }
+.is-brain { color: var(--accent-lavender); }
 .is-empty { color: var(--text-muted); }
 .home-stars { display: inline-flex; gap: 1px; flex: none; }
 
@@ -27,35 +28,65 @@
   clip-path: inset(50%);
 }
 
-/* Tab bar */
+/* FX-31: a floating tab bar. One pill slides behind the open tab. */
 .home-tabs {
+  --pad: 6px;
+  --gap: 6px;
   position: absolute;
-  inset: auto 0 0;
-  height: var(--bar);
-  padding: 6px 14px calc(6px + var(--safe-bottom));
+  inset: auto 12px calc(8px + var(--safe-bottom));
+  height: 64px;
+  padding: var(--pad);
+  border-radius: 24px;
   background: var(--surface-card);
-  border-top: 2px solid var(--border-subtle);
+  border: 2px solid var(--border-subtle);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
   z-index: 6;
 }
 
-.home-tabs button {
-  border: 0;
-  border-radius: 20px;
-  background: none;
-  color: var(--text-muted);
-  font: 600 0.92rem/1.1 var(--font-display);
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
+.home-tabs::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--pad) auto var(--pad) var(--pad);
+  width: calc((100% - 2 * var(--pad) - 2 * var(--gap)) / 3);
+  border-radius: 17px;
+  background: rgba(184, 242, 106, 0.15);
+  transform: translateX(calc(var(--at) * (100% + var(--gap))));
+  transition: transform 280ms var(--ease-snappy);
 }
 
-.home-tabs button[aria-current='page'] { color: var(--accent-lime); background: rgba(184, 242, 106, 0.13); }
-.home-tabs .gully-face { filter: grayscale(0.8) brightness(0.8); }
-.home-tabs [aria-current='page'] .gully-face { filter: none; }
+.home-tabs button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 17px;
+  background: none;
+  color: var(--text-muted);
+  font: 600 0.92rem/1 var(--font-display);
+  display: grid;
+  grid-template-rows: 27px auto;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  transition: color 200ms;
+}
+
+.home-tabs button[aria-current='page'] { color: var(--accent-lime); }
+.tab-gully { position: relative; width: 34px; height: 34px; margin: -5px 0; display: grid; place-items: center; }
+/* Black and white until her tab is open, then her real colours come in */
+.tab-gully > * { filter: grayscale(1) brightness(0.92); opacity: 0.8; transform: scale(0.9); transition: filter 260ms, opacity 180ms, transform 260ms var(--ease-bounce); }
+[aria-current='page'] .tab-gully > * { filter: none; opacity: 1; transform: none; }
+
+/* A soft change from one tab to the next */
+.home > .home-map, .home > .home-page { animation: tabIn 200ms ease-out; }
+@keyframes tabIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-tabs::before, .home-tabs button, .tab-gully > * { transition: none; }
+  .home > .home-map, .home > .home-page { animation: none; }
+}
 
 /* Map */
 .home-map {
@@ -90,7 +121,7 @@
 }
 
 .world-btn b { font: 600 1.05rem var(--font-display); white-space: nowrap; }
-@media (max-width: 350px) { .world-btn b { font-size: 0.86rem; } }
+@media (max-width: 380px) { .world-btn b { font-size: 0.92rem; } }
 .world-btn svg { flex: none; }
 
 .world-btn i {
@@ -105,8 +136,17 @@
   font: 700 1.05rem var(--font-display);
 }
 
-.home-counts { display: flex; gap: 12px; font: 600 1rem var(--font-display); font-variant-numeric: tabular-nums; }
+/* On a narrow phone the Brain Score drops under the other two, so the world's name always fits */
+.home-counts { flex: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; font: 600 1rem var(--font-display); font-variant-numeric: tabular-nums; }
 .home-counts span { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 380px) { .home-counts { gap: 4px 8px; } .home-counts svg { width: 18px; } }
+@media (max-width: 350px) {
+  .world-btn { gap: 7px; padding-right: 14px; }
+  .world-btn b { font-size: 0.84rem; }
+  .world-btn svg { display: none; }
+  .home-counts { font-size: 0.92rem; gap: 4px 7px; }
+  .home-counts span { gap: 3px; }
+}
 
 .trail {
   flex: 1;
@@ -359,7 +399,7 @@
 .install-card ol, .install-card p { margin: 0; padding: 0 18px 14px 40px; font-weight: 700; line-height: 1.6; }
 .install-card p { padding-left: 18px; }
 
-.coach-btn {
+.gift-btn {
   min-height: 64px;
   padding: 10px 18px;
   border: 0;
