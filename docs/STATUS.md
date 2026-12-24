@@ -190,3 +190,9 @@
 - Removed all drafts (sounds and pictures) and three outdated documents: the old architecture page, the old session queue and the finished Gemini prompts. The tracked ones are still in Git history.
 - Wrote `README.md` with pictures in `docs/images/`, and rewrote `PLAN.md` to match the game as it is.
 - The GitHub repository is public, so the player's name was taken out of the docs. Older commits still have it.
+
+## Faster taps, stronger vibration, and hosting settings
+- `src/utils/press.js` gives every button a pop and a tick when the finger touches it, not when it lifts. On pages that scroll it waits for the tap. Sound starts 5 to 40 ms after the touch in a slowed-down browser.
+- Vibration is two to three times longer after the user's first phone test. A page cannot make it stronger, only longer.
+- Hosting is ready for Cloudflare Workers (`wrangler.jsonc`, `public/_headers`), and works in a local copy, also offline. Not online yet.
+- The Test panel shows how late the phone itself plays sound.

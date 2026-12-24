@@ -16,13 +16,28 @@ function getContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
   if (!audioCtx) {
-    audioCtx = new AudioCtx();
+    audioCtx = new AudioCtx({ latencyHint: 'interactive' });
+    // A phone puts silent sound hardware to sleep, and waking it delays the next tap. This hum is far too quiet to hear.
+    const hum = audioCtx.createConstantSource();
+    hum.offset.value = 0.00002;
+    hum.connect(audioCtx.destination);
+    hum.start();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) audioCtx.suspend().catch(() => {});
+      else audioCtx.resume().catch(() => {});
+    });
   }
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
 }
+
+/** Gets the sound ready before it is needed. */
+export const wakeSound = () => void getContext();
+
+/** How late this phone plays a sound, in ms. Bluetooth earphones add a lot. 0 means not known yet. */
+export const soundDelay = () => Math.round(((audioCtx?.baseLatency ?? 0) + (audioCtx?.outputLatency ?? 0)) * 1000);
 
 function playTone({ freq, type = 'sine', duration = 0.08, gain = 0.08, delay = 0, slideTo }) {
   const ctx = getContext();
@@ -38,8 +53,8 @@ function playTone({ freq, type = 'sine', duration = 0.08, gain = 0.08, delay = 0
     osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
   }
 
-  vol.gain.setValueAtTime(0.0001, now);
-  vol.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+  vol.gain.setValueAtTime(0, now);
+  vol.gain.linearRampToValueAtTime(gain, now + 0.003); // quick, so a tap is heard at once
   vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
   osc.connect(vol);

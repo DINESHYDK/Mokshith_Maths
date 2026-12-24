@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   applyLevelRoundToProfile,
   applyMatchToProfile,
@@ -22,7 +22,8 @@ import { TableWall } from './components/home/TableWall.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { CoachView } from './components/coach/CoachView.jsx';
-import { buzz, buzzButtons, setHaptics } from './utils/haptics.js';
+import { buzz, setHaptics } from './utils/haptics.js';
+import { listenForPresses } from './utils/press.js';
 import { useNav } from './utils/useNav.js';
 
 // Left out of production builds, see src/playtest/playtest.js
@@ -43,7 +44,9 @@ export default function App() {
   };
   const toggleSound = () => setSetting({ sound: !soundEnabled });
   useEffect(() => setHaptics(haptics), [haptics]);
-  useEffect(buzzButtons, []);
+  const soundRef = useRef(soundEnabled);
+  soundRef.current = soundEnabled;
+  useEffect(() => listenForPresses(() => soundRef.current), []);
   // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level'
   // | 'my-match' | 'match-rules' | 'match' | 'scoreboard'. Arcade screens also carry nav.match.
   const { nav, open, replace, back, home, toBase, toTab } = useNav();

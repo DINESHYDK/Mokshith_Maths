@@ -15,7 +15,7 @@ function offline() {
     },
     closeBundle() {
       const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
-        .filter((f) => f.isFile() && f.name !== 'sw.js')
+        .filter((f) => f.isFile() && f.name !== 'sw.js' && f.name !== '_headers') // Cloudflare keeps _headers for itself
         .map((f) => join(f.parentPath, f.name).slice(outDir.length).replaceAll('\\', '/'))
         .sort();
       const hash = createHash('sha256');

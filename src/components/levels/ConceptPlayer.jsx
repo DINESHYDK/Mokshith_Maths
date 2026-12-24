@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { playCorrectChime, playKeyPop } from '../../utils/sound.js';
+import { popOnce } from '../../utils/press.js';
+import { playCorrectChime } from '../../utils/sound.js';
 import { Mascot } from '../ui/Mascot.jsx';
 import { MathText } from '../ui/MathText.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
@@ -43,7 +44,7 @@ export function ConceptPlayer({ pages, finishLabel, soundEnabled, onFinish, onCl
             <ConceptPlay
               play={page.play}
               onDone={handleDone}
-              onTap={() => playKeyPop(soundEnabled)}
+              onTap={() => popOnce(soundEnabled)}
             />
           ) : (
             <MathVisual visual={page.visual} />

@@ -33,6 +33,6 @@ This file says what the game is. Details live in `docs/LEVELS.md` (levels and to
 ## 4. What comes next
 
 1. The user's full test on an Android phone.
-2. Hosting on Cloudflare Pages.
+2. Hosting on Cloudflare Workers.
 3. Accounts and cloud saving (`docs/CLOUD_PLAN.md`, waiting for the user's yes).
 4. Later: better crowd sounds, lock-screen hellos, Today's Match, Boss Rematch, and friends' scores.

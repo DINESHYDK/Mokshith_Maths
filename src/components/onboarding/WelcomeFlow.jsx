@@ -323,7 +323,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
 
       <div className="wel-lane">
         {say ? <h1 key={page === 'name' ? page : say} className="wel-say" aria-live="polite">{say}</h1> : null}
-        <button ref={gullyRef} type="button" className="wel-gully" onClick={tapGully} aria-label={page === 'wake' ? 'Gully is asleep. Tap to wake her.' : 'Gully'} style={page === 'wake' ? { '--awake': awake ? 1.08 : 0.72 + taps * 0.055 } : undefined}>
+        <button ref={gullyRef} type="button" className="wel-gully" onPointerDown={(e) => { if (!e.button) tapGully(); }} onClick={(e) => { if (!e.detail) tapGully(); }} aria-label={page === 'wake' ? 'Gully is asleep. Tap to wake her.' : 'Gully'} style={page === 'wake' ? { '--awake': awake ? 1.08 : 0.72 + taps * 0.055 } : undefined}>
           {page === 'wake' && taps < 4 && !awake ? <span className="wel-zzz" aria-hidden="true">{taps < 2 ? 'z z z' : 'z'}</span> : null}
           {editing ? null : <span className="wel-light" aria-hidden="true" />}
           {/* The key restarts the wobble on every tap */}

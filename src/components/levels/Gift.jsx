@@ -43,7 +43,7 @@ function Paints() {
 
 function Box({ taps, isOpen, name, onTap }) {
   return (
-    <button type="button" className="gf-box" onClick={onTap} disabled={isOpen} aria-label="Open the gift">
+    <button type="button" className="gf-box" onPointerDown={(e) => { if (!e.button) onTap(); }} onClick={(e) => { if (!e.detail) onTap(); }} disabled={isOpen} aria-label="Open the gift">
       <span className={`gf-shake gf-shake--${isOpen ? 'open' : taps}`}>
         <Layer name="lid">
           <path d="M22 96 L50 64 H250 L278 96Z" fill="url(#gfTop)" />

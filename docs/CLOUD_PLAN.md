@@ -47,6 +47,13 @@ Decided by the user: **an account needs only a name, a password and a year of bi
 
 **Forgotten password: the user agreed to a recovery code, to be built later.** Only the user's brother plays for now, so this is not needed yet, but it must be ready before anyone else signs up. With no email there is no reset link, and a year of birth is not enough proof, since every classmate knows it. Show a short recovery code once at sign-up and ask a grown-up to take a photo of it. Name, year of birth and code together allow a new password.
 
+**Login card (asked for by the user):** right after sign-up, show a card with the player's name, password and recovery code, Gully's picture, and a "Save picture" button.
+
+- The phone draws it, at sign-up only, while the password is still on the screen. The picture is never sent to the server, and the password is never kept in the app, so it cannot be shown again later.
+- The card says "Keep this private. Show it only to your family." The sign-up page says not to use a password from another place, because anyone who sees the picture can read it.
+- He goes on by tapping "I saved it". Also let the phone's own password saver work (`autocomplete="username"` and `"new-password"`).
+- After a password change, offer a new card and say the old picture no longer works.
+
 **Before a public release:** India's data protection law (DPDP Act) has special rules for players under 18, including a parent's permission. Check what it needs for this game, and add a parent step and a privacy page.
 
 ---
@@ -64,9 +71,9 @@ Decided by the user. Players will sign in with a name and a password. The Dairy 
 
 ## 5. Build steps
 
-1. Host on Cloudflare Pages with the final address.
+1. Host on Cloudflare Workers with the final address. Cloudflare now recommends Workers over Pages for new projects. The settings are in `wrangler.jsonc` and `public/_headers`. The headers keep the game out of search engines until the public release.
 2. Create the D1 database and tables. The user signs in to Cloudflare themselves.
-3. Write sign-up, sign-in, load and save as Pages Functions.
+3. Write sign-up, sign-in, load and save as one small Worker script beside the game files.
 4. Password safety: the free plan allows about 10 ms of work per request, too little for a strong hash. So the phone does the slow part (PBKDF2), and the server hashes that result again with its own salt and a secret. Check this by measurement and a security review.
 5. Add the sync code beside `profileStore.js`, with tests for merging and for "no sync in test mode".
 6. Add the sign-in screen, then the gift rule above.

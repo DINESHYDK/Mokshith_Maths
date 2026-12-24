@@ -46,6 +46,7 @@ Open the address it prints. To play on a phone, connect it to the same Wi-Fi and
 | `npm test` | Runs all the tests |
 | `npm run build` | Makes the finished game in `dist/` |
 | `npm run preview` | Opens the finished game, with offline play |
+| `npm run deploy` | Puts the finished game online (needs a Cloudflare login) |
 
 **Test mode:** with `npm run dev`, add `/?playtest=1` to the address. Every level is open, and real progress is not touched.
 

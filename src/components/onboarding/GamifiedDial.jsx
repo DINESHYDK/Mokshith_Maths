@@ -109,7 +109,8 @@ export function GamifiedDial({
         <button
           type="button"
           className="gd__nudge"
-          onClick={() => nudge(-1)}
+          onPointerDown={(e) => { if (!e.button) nudge(-1); }}
+          onClick={(e) => { if (!e.detail) nudge(-1); }}
           disabled={activeIndex <= 0}
           aria-label={`Decrease ${label}`}
         >
@@ -178,7 +179,8 @@ export function GamifiedDial({
         <button
           type="button"
           className="gd__nudge"
-          onClick={() => nudge(1)}
+          onPointerDown={(e) => { if (!e.button) nudge(1); }}
+          onClick={(e) => { if (!e.detail) nudge(1); }}
           disabled={activeIndex >= count - 1}
           aria-label={`Increase ${label}`}
         >

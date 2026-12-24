@@ -38,7 +38,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Hello cards**: `src/engine/greetings.js` decides when Gully greets the player (part of the day, streak milestones) and what she says. `home/GreetingCard.jsx` shows it over a tab and saves `helloSeen` and `streakCheerSeen`.
 
-- **Sound and vibration**: `src/utils/sound.js` and `haptics.js`. Each play function also starts its buzz, even when muted. The switches live in `profile.settings`.
+- **Sound and vibration**: `src/utils/sound.js` and `haptics.js`. Each play function also starts its buzz, even when muted. The switches live in `profile.settings`. `press.js` gives every button its pop and tick on touch, so buttons need no `playKeyPop` of their own.
 
 - **Offline app**: `src/pwa/install.js` handles installing and registers the service worker, in production builds only. The build writes `dist/sw.js` from `src/pwa/sw.template.js` with every built file listed. Never load anything from another site; it would fail offline. Test with `npm run build && npm run preview`.
 
