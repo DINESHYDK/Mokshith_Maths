@@ -79,6 +79,7 @@
 | `FX-29` | F. Gully | The Real Gift: a wrapped box falls into the stadium, three taps open it, and a real chocolate rises and turns in 3D with silk, bubbles and sparkles. `Gift.jsx`, `giftSky.js` | `#fx-29` | After the cup, and again from the Gully tab | Shipped |
 | `FX-31` | G. Hub & Habit | Sliding tab pill: one pill slides behind the open tab, Gully turns from black and white to her real colours, and the page fades in. `Home.css` | none | The three tabs | Shipped |
 | `FX-32` | G. Hub & Habit | Pace meter: the needle sweeps up as the page opens, swings with a small bounce to the chosen level, and moves by itself for Grows with me. `PaceMeter.jsx`, `Arcade.css` | none | Before an Arcade match | Shipped |
+| `FX-33` | G. Hub & Habit | Splash: the crossed bats bob while the game starts, and it fades out the moment the game is ready. After 2.5 seconds it adds "Still getting the pitch ready..." and Try again. In `index.html` | none | Start-up | Shipped |
 | `FX-30` | B. Per-Question | FOUR! and SIX! call: the word pops up next to Gully, and a red ball flies off. `MatchPlay.jsx`, `Arcade.css` | none | Arcade matches | Shipped |
 | `FX-26` | H. Audio | Pitch-Climbing Combo Chime (Pentatonic Web Audio) | `#fx-26` | All modes (follows the sound switch) | Planned |
 

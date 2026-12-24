@@ -6,6 +6,7 @@ import { askToInstall, useInstallState } from '../../pwa/install.js';
 import { INSTALL_STEPS } from '../home/InstallCard.jsx';
 import { GullyFace } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
+import { SignInCard } from './SignInCard.jsx';
 import { drawLoginCard } from './loginCard.js';
 import '../arcade/Arcade.css';
 import './Account.css';
@@ -14,11 +15,11 @@ const PROBLEMS = {
   offline: 'No internet right now. Check it and try again.',
   wrong: 'That does not match. Check each letter and try again.',
   'too-many': 'Too many tries. Wait 15 minutes, then try again.',
-  closed: 'New accounts are closed for now. You can still play, and your stars stay on this phone.',
+  closed: 'New accounts are closed for now. Ask the grown-up who runs this game.',
   'bad-name': 'Use 3 to 16 letters or numbers, with no spaces.',
   'bad-year': 'Check the year you were born.',
   test: 'Accounts work only in the finished game, not in this test copy.',
-  'signed-out': 'You were logged out. Log in again.',
+  'signed-out': 'You were signed out. Sign in again.',
 };
 const say = (error) => PROBLEMS[error.code] ?? 'Something went wrong. Try again in a moment.';
 
@@ -70,13 +71,14 @@ function Page({ title, onBack, children, foot, onSubmit }) {
 }
 
 /**
- * Accounts: the offer after the welcome screens, sign-up, the login card, logging in, a forgotten password,
- * putting the game on the phone, and the account page. `start` is 'offer', 'login', 'home' or 'reset'.
+ * Accounts: sign-in, sign-up, the login card, a forgotten password, putting the game on the phone, and the account page.
+ * `start` is 'login', 'signup' or 'recover' on the way in, and 'home' or 'reset' from the Gully tab.
+ * `onOpen` opens another of the way-in pages, `onClose` goes back one page, and `onDone` goes to the game.
  */
-export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStartFresh, onSignedOut }) {
+export function AccountScreen({ start, stage = 1, nickname = '', onOpen, onClose, onDone, onSkip, onStartFresh, onSignedOut }) {
   const { account, status, demo } = useCloud();
   const install = useInstallState();
-  const [entry] = useState(start === 'home' && !account ? 'offer' : start);
+  const [entry] = useState(start === 'home' && !account ? 'offer' : start === 'login' && account && status !== 'signed-out' ? 'home' : start);
   const [page, setPage] = useState(entry);
   const suggested = cleanName(nickname).replace(/[^a-z0-9_]/g, '');
   const [name, setName] = useState(suggested.length >= 3 ? suggested : '');
@@ -97,13 +99,12 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStar
     setPassword('');
     setPage(next);
   };
-  const first = start !== 'home';
+  const first = start !== 'home'; // on the way in, not from the Gully tab
   // After an account comes the home screen icon, unless it is there already or cannot be.
-  const afterAccount = () => (first && install !== 'done' && install !== 'none' ? go('install') : first ? onClose() : go('home'));
-  const leave = () => (first && start === 'offer' && install !== 'done' && install !== 'none' ? go('install') : onClose());
+  const afterAccount = () => (first && install !== 'done' && install !== 'none' ? go('install') : first ? onDone() : go('home'));
 
   // Where Back goes from here, on the screen and on the phone. Nothing means it closes the account pages.
-  const parent = page === entry ? null : { signup: 'offer', login: 'offer', recover: entry === 'offer' ? 'login' : entry, delete: 'home', reset: 'home' }[page];
+  const parent = page === entry ? null : { signup: 'offer', login: 'offer', recover: entry === 'offer' ? 'login' : 'home', delete: 'home', reset: 'home' }[page];
   const goUp = () => (parent ? go(parent) : onClose());
   const backRef = useRef(null);
   backRef.current = (e) => {
@@ -157,7 +158,7 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStar
     go('card');
   };
   const submitSignUp = () => check({ withYear: true }) && run(async () => showCard(await signUp({ name, password, birthYear: Number(year) })));
-  const submitLogin = () => check({}) && run(async () => { if (await signIn({ name, password })) onClose(); else afterAccount(); });
+  const submitLogin = () => check({}) && run(async () => { if (await signIn({ name, password })) onDone(); else afterAccount(); });
   const submitRecover = () => check({ withYear: true, withCode: true }) && run(async () => showCard(await recover({ name, password, birthYear: Number(year), oldCode })));
   const submitDelete = () => check({ withName: false }) && run(async () => { await deleteAccount(password); onClose(); });
   const leaveAccount = () => run(async () => {
@@ -177,18 +178,18 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStar
     return (
       <Page
         title="Keep your stars safe"
-        onBack={start === 'home' ? onClose : null}
+        onBack={onClose}
         foot={<>
           <TactileButton variant="lime" size="lg" fullWidth onClick={() => go('signup')}>Make my account</TactileButton>
           <div className="ak-two">
             <TactileButton variant="outline-dark" onClick={() => go('login')}>I have one</TactileButton>
-            <TactileButton variant="outline-dark" onClick={leave}>Later</TactileButton>
+            <TactileButton variant="outline-dark" onClick={onClose}>Later</TactileButton>
           </div>
         </>}
       >
         <div className="ac-hero"><GullyFace stage={stage} size={150} pose="happy" /></div>
         <ul className="ac-list">
-          <li><Check size={20} strokeWidth={3} aria-hidden="true" /> New phone? Log in and your stars come back.</li>
+          <li><Check size={20} strokeWidth={3} aria-hidden="true" /> New phone? Sign in and your stars come back.</li>
           <li><Check size={20} strokeWidth={3} aria-hidden="true" /> No email and no phone number needed.</li>
           <li><Check size={20} strokeWidth={3} aria-hidden="true" /> It takes one minute.</li>
         </ul>
@@ -232,8 +233,8 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStar
       <Page
         title="Put Gully on your phone"
         foot={install === 'ask'
-          ? <><TactileButton variant="lime" size="lg" fullWidth onClick={async () => { await askToInstall(); onClose(); }}>Put it on my phone</TactileButton><TactileButton variant="outline-dark" fullWidth onClick={onClose}>Later</TactileButton></>
-          : <TactileButton variant="lime" size="lg" fullWidth onClick={onClose}>Let&apos;s play</TactileButton>}
+          ? <><TactileButton variant="lime" size="lg" fullWidth onClick={async () => { await askToInstall(); onDone(); }}>Put it on my phone</TactileButton><TactileButton variant="outline-dark" fullWidth onClick={onDone}>Later</TactileButton></>
+          : <TactileButton variant="lime" size="lg" fullWidth onClick={onDone}>Let&apos;s play</TactileButton>}
       >
         <div className="ac-hero"><img src="/icons/icon-192.png" alt="" className="ac-icon" /></div>
         <ul className="ac-list">
@@ -299,12 +300,23 @@ export function AccountScreen({ start, stage = 1, nickname = '', onClose, onStar
     );
   }
 
+  const forgot = () => (onOpen && first ? onOpen('recover') : go('recover'));
+  if (entry === 'login') {
+    return (
+      <SignInCard busy={busy} onSubmit={submitLogin} onBack={onClose} onForgot={forgot} onNew={() => onOpen('signup')} onSkip={onSkip}>
+        <NameField value={name} onChange={setName} />
+        <Password value={password} onChange={setPassword} />
+        {trouble}
+      </SignInCard>
+    );
+  }
+
   return (
-    <Page title="Log in" onBack={goUp} onSubmit={submitLogin} foot={<TactileButton type="submit" variant="lime" size="lg" fullWidth disabled={busy}>{busy ? 'One moment...' : 'Log in'}</TactileButton>}>
+    <Page title="Sign in" onBack={goUp} onSubmit={submitLogin} foot={<TactileButton type="submit" variant="lime" size="lg" fullWidth disabled={busy}>{busy ? 'One moment...' : 'Sign in'}</TactileButton>}>
       <NameField value={name} onChange={setName} />
       <Password value={password} onChange={setPassword} />
       {trouble}
-      <button type="button" className="ak-pill" onClick={() => go('recover')}>I forgot my password</button>
+      <button type="button" className="ak-pill" onClick={forgot}>I forgot my password</button>
       {account && entry === 'home' ? <button type="button" className="ak-pill" disabled={busy} onClick={leaveAccount}>Leave {account.name} on this phone</button> : null}
     </Page>
   );

@@ -24,7 +24,8 @@ import { WorldsScreen } from './components/home/WorldsScreen.jsx';
 import { LevelPlay } from './components/levels/LevelPlay.jsx';
 import { DemoBar } from './components/account/DemoBar.jsx';
 import { AccountScreen } from './components/account/AccountScreen.jsx';
-import { CLOUD, profileChanged, startCloud, useCloud } from './cloud/cloud.js';
+import { CLOUD, profileChanged, startCloud, syncNow, useCloud } from './cloud/cloud.js';
+import { isInstalled } from './pwa/install.js';
 import { buzz, setHaptics } from './utils/haptics.js';
 import { listenForPresses } from './utils/press.js';
 import { useNav } from './utils/useNav.js';
@@ -34,16 +35,16 @@ const PlaytestPanel = lazy(() => import('./playtest/PlaytestPanel.jsx'));
 const PlacementMode = import.meta.env.DEV && PLAYTEST ? lazy(() => import('./modes/PlacementMode.jsx').then((m) => ({ default: m.PlacementMode }))) : null;
 
 export default function App() {
-  const { account, demo } = useCloud();
+  const { account, status, demo } = useCloud();
   return (
     <>
       {demo ? <DemoBar name={account.name} /> : null}
-      <Game account={account} demo={demo} />
+      <Game signedIn={Boolean(account) && status !== 'signed-out'} demo={demo} />
     </>
   );
 }
 
-function Game({ account, demo }) {
+function Game({ signedIn, demo }) {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
   // Screens show this one. Rounds are saved into `profile`, so opening every level is never stored.
   const shown = demo ? withAllLevelsOpen(profile) : profile;
@@ -63,19 +64,22 @@ function Game({ account, demo }) {
   const soundRef = useRef(soundEnabled);
   soundRef.current = soundEnabled;
   useEffect(() => listenForPresses(() => soundRef.current), []);
-  const [offersAccount, setOffersAccount] = useState(false);
   useEffect(() => startCloud(setProfile), []);
   useEffect(profileChanged, [profile]);
-  // nav.view is null on a tab, or 'worlds' | 'onboarding' | 'placement' | 'level'
+  // Everything needed is on the phone, except when it knows the account but has no save. Then the server is asked first.
+  const [ready, setReady] = useState(() => !signedIn || profile.onboardingCompleted);
+  useEffect(() => { if (!ready) syncNow(true).finally(() => setReady(true)); }, [ready]);
+  useEffect(() => {
+    const splash = document.getElementById('splash');
+    if (!ready || !splash) return;
+    splash.classList.add('is-done');
+    setTimeout(() => splash.remove(), 200);
+  }, [ready]);
+  const [skipsSignIn, setSkipsSignIn] = useState(false); // while developing there is no server to sign in to
+  // nav.view is null on a tab, or 'signin' | 'worlds' | 'onboarding' | 'placement' | 'level'
   // | 'my-match' | 'match-rules' | 'match-level' | 'match' | 'scoreboard' | 'account'. Arcade screens also carry nav.match.
   const { nav, open, replace, back, home, toBase, toTab } = useNav();
   const activeView = nav.view;
-  // The welcome screens close first. Then the offer opens as its own page, so the Back button knows it.
-  useEffect(() => {
-    if (!offersAccount || nav.depth > 0) return;
-    open({ view: 'account', start: 'offer' });
-    setOffersAccount(false);
-  }, [offersAccount, nav.depth, open]);
   const currentWorld = getCurrentWorld(profile.worldProgress);
   const [activeLevel, setActiveLevel] = useState(null);
   const [levelIntent, setLevelIntent] = useState('next');
@@ -112,8 +116,6 @@ function Game({ account, demo }) {
     const next = applyOnboardingToProfile(profile, answers);
     savePlayerProfile(next);
     setProfile(next);
-    // Right after meeting Gully: first his account, then the icon on his phone. Both can wait.
-    if (CLOUD && !profile.onboardingCompleted && !account) setOffersAccount(true);
     home();
   };
 
@@ -169,22 +171,28 @@ function Game({ account, demo }) {
     setShieldBanner(false);
   };
 
-  if (offersAccount || activeView === 'account') {
+  if (!ready) return null; // the splash is still there
+
+  // Nobody can play here yet, or he signed out. A browser shows the public page first, the installed game does not.
+  const mustSignIn = !profile.onboardingCompleted && !signedIn && !PLAYTEST && !skipsSignIn;
+  if (mustSignIn && !activeView && !isInstalled()) return <Landing onSignIn={() => open({ view: 'signin' })} />;
+
+  if (activeView === 'signin' || activeView === 'account' || (mustSignIn && !activeView)) {
+    const start = activeView === 'account' ? nav.start : 'login';
     return (
       <AccountScreen
-        start={offersAccount ? 'offer' : nav.start}
+        key={start}
+        start={start}
         stage={getGullyStage(profile.worldProgress)}
         nickname={profile.player?.nickname || profile.player?.name}
-        onClose={back}
+        onOpen={(page) => open({ view: 'account', start: page })}
+        onClose={activeView ? back : null}
+        onDone={home}
+        onSkip={CLOUD ? null : () => { setSkipsSignIn(true); home(); }}
         onStartFresh={handleResetProfile}
         onSignedOut={handleSignedOut}
       />
     );
-  }
-
-  // Nobody has played here yet, or he logged out
-  if (!profile.onboardingCompleted && !activeView) {
-    return <Landing onStart={() => open({ view: 'onboarding', step: 0 })} onSignIn={account ? null : () => open({ view: 'account', start: 'login' })} />;
   }
 
   // New player, or changing his details from the Gully tab
@@ -195,7 +203,7 @@ function Game({ account, demo }) {
         editing={profile.onboardingCompleted}
         step={nav.step ?? 0}
         onStep={(step) => open({ view: 'onboarding', step })}
-        onBack={back}
+        onBack={activeView ? back : null}
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
         onFinish={handleFinishOnboarding}

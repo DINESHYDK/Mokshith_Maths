@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 
 /** Installing the game on the phone, and keeping it working offline. */
 
-const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/** True when this window is the installed game, not a browser tab. */
+export const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 // iPads call themselves Macs, but Macs have no touch screen.
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 

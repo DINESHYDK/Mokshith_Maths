@@ -310,7 +310,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
       ))}
 
       <header className="wel-top">
-        <button type="button" className="wel-icon-btn" onClick={onBack} aria-label="Back"><ArrowLeft size={22} strokeWidth={2.75} aria-hidden="true" /></button>
+        {onBack ? <button type="button" className="wel-icon-btn" onClick={onBack} aria-label="Back"><ArrowLeft size={22} strokeWidth={2.75} aria-hidden="true" /></button> : <span className="wel-icon-gap" />}
         <span className="wel-dots" role="img" aria-label={`Step ${at + 1} of ${steps.length}`}>
           {steps.map((s, i) => <i key={s} className={`${i <= at ? 'is-on' : ''} ${i === at ? 'is-me' : ''}`} />)}
         </span>

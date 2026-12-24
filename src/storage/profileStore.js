@@ -52,6 +52,15 @@ function onlyPlayed({ unlockAll, ...played } = {}) {
 /** What a tester sees: every level open, but none of it saved or marked as played. */
 export const withAllLevelsOpen = (profile) => ({ ...profile, worldProgress: { ...profile.worldProgress, ...UNLOCK_ALL } });
 
+/** False when this phone holds no save at all, for example after its browser data was cleared. */
+export function hasStoredProfile() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function loadPlayerProfile() {
   if (typeof window === 'undefined') {
     return createDefaultPlayerProfile();

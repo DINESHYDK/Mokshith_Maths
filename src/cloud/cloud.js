@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { createDefaultPlayerProfile } from '../engine/index.js';
 import { keepSave, takeKept } from '../storage/keptSaves.js';
 import { hasPlayed, joinAccount, mergeProfiles } from '../storage/mergeProfiles.js';
-import { loadPlayerProfile, savePlayerProfile } from '../storage/profileStore.js';
+import { hasStoredProfile, loadPlayerProfile, savePlayerProfile } from '../storage/profileStore.js';
 import { cleanName, hashCode, makeKey, newCode } from './secrets.js';
 
 /**
@@ -28,6 +28,8 @@ let account = CLOUD ? readAccount() : null;
 let status = 'saved';
 /** Only ever from an answer of the server, and never stored, so nobody can switch it on in the browser. */
 let demo = false;
+/** The phone knows the account but has lost the save. Nothing is sent until the whole save is back, or an empty one would replace it. */
+let lostSave = false;
 let switching = false; // while one account makes room for another, nothing is sent
 let view = { account, status, demo };
 let onNewProfile = () => {};
@@ -109,15 +111,19 @@ function takeProfile(profile) {
 
 /** Brings phone and cloud together. `look` also asks for news from other phones. */
 async function bringTogether(look) {
-  if (look) {
-    const news = await call('GET', `/api/save?have=${account.version}`);
+  if (!hasStoredProfile()) lostSave = true;
+  if (look || lostSave) {
+    const news = await call('GET', `/api/save?have=${lostSave ? 0 : account.version}`);
     if (news.name !== account.name) throw new CloudError('signed-out'); // another tab changed the account
     setDemo(news.demo);
     if (news.gift !== account.gift) setAccount({ ...account, gift: news.gift });
     if (news.profile) {
-      takeProfile(mergeProfiles(loadPlayerProfile(), news.profile));
+      const here = loadPlayerProfile();
+      const empty = lostSave && !hasPlayed(here) && !here.onboardingCompleted;
+      takeProfile(empty ? { ...here, ...news.profile } : mergeProfiles(here, news.profile));
       setAccount({ ...account, version: news.version });
     }
+    lostSave = false;
   }
   for (let tries = 0; tries < 4; tries += 1) {
     const mine = loadPlayerProfile();
@@ -238,6 +244,7 @@ function enter(save) {
     mine = kept ? { ...mergeProfiles(kept, save.profile), settings } : { ...createDefaultPlayerProfile(), ...save.profile, settings };
   }
   status = 'saved';
+  lostSave = false; // signing in brings the whole save
   demo = Boolean(save.demo);
   setAccount({ name: save.name, gift: save.gift, version: save.version, sent: null });
   takeProfile(mine);

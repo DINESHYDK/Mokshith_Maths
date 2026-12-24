@@ -46,7 +46,7 @@ Data flows in one loop: `App.jsx` holds the profile → the engine generates que
 
 - **Accounts and cloud saving**: `worker/index.js` is the server (`/api/*`, D1 tables in `migrations/`). `src/cloud/cloud.js` signs in and syncs, `src/storage/mergeProfiles.js` joins two phones' saves, and `components/account/AccountScreen.jsx` holds every account page. Only production builds sync (`CLOUD`), so use `npm run cloud` to test it. The password never leaves the phone. A new profile field needs a rule in `mergeProfiles` if the newer save should not simply win. The World 10 gift shows only when `canSeeGift()`.
 
-- **First page**: `onboarding/Landing.jsx` shows when nobody has played on the phone. Start playing opens the welcome screens, Sign in opens the account pages. Everyone else starts on the map.
+- **Way in**: a browser with no player shows `onboarding/Landing.jsx` (public page), and the installed game shows `account/SignInCard.jsx` at once. Anyone who can carry on (signed in, or with progress on the phone) goes to the map. A new account goes through the welcome screens first. The splash is plain HTML in `index.html`, and `App.jsx` removes it when `ready`. `npm run dev` has no server, so its card has a "play without signing in" link.
 
 - **Demo accounts** (`docs/DEMO_ACCOUNTS.md`): the server's `players.demo` opens every level. `App.jsx` gives screens `shown` (all open) but saves rounds into `profile`, so never save `shown`. Never store the demo flag on the phone. Changing accounts goes through `enter` in `cloud.js`, which keeps each player's save apart.
 

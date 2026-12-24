@@ -221,3 +221,9 @@
 - Every Arcade match opens with How it works, then Next, then a speedometer for how hard (FX-32), then Play.
 - The Gully tab shows her in black and white, and in colour when it is open. The map shows the Brain Score next to the streak and stars.
 - Stopping a match goes back to the Arcade tab.
+
+## Public page, one Sign in button and a splash
+- Browsers show a public page with How it works in three steps. The installed game skips it. Start playing is gone: new players tap Make an account on the sign-in card, then meet Gully.
+- A splash with the crossed bats covers start-up, and offers Try again when it takes longer than 2.5 seconds.
+- Fixed: a phone that knew the account but had lost its save could replace the online save with an empty one. It now gets the whole save back before it sends anything (`lostSave` in `cloud.js`).
+- Players have no link to `/coach`; it opens by its address only.

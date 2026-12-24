@@ -241,3 +241,5 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome *, .welcome *::after { animation: none !important; transition: none !important; }
 }
+
+.wel-icon-gap { width: 48px; }
