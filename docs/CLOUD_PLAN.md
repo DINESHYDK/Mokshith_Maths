@@ -87,8 +87,22 @@ Because Mokshith plays on mobile, **gameplay must stay instant and never wait on
 
 ## 4. Simple Kid-Safe Access
 
-- **Phase A (Family MVP)**: No email/password for Mokshith — pair devices once with a short private family invite code / environment profile ID + Supabase Row Level Security (RLS).
-- **Phase B (Multi-Kid / Friends)**: Add parent-managed sign-in (e.g., Supabase Auth or Clerk) when expanding to friends or 1v1 duels.
+Decided by the user: **an account needs only a name, a password and a year of birth.** No email or phone number. Children often have none, and might give a parent's important one.
+
+| Field | Rules |
+| --- | --- |
+| Name | Used to sign in. Capital letters do not matter. Each name can be used once; if it is taken, offer free ones like `rahul_7`. Suggest a nickname, not a full name |
+| Password | At least 8 characters, with a "show" button. Only its hash is stored, on the server. Nobody can read it, including us |
+| Year of birth | The year only, never the full date. Needed for every account. Private: never shown to other players |
+
+- `profiles` gets `sign_in_name` (`text`, unique, saved in small letters) and `birth_year` (`integer`, required). Passwords belong to the sign-in system, not to `profiles`.
+- Supabase sign-in expects an email. Behind the scenes, give each account a made-up internal address that never gets mail, so the player sees only a name.
+- Slow down repeated wrong passwords, because names are easy to guess.
+- Playing without an account must keep working. When he makes one, his progress on the phone moves into it.
+
+**Forgotten password: the user agreed to a recovery code, to be built later.** Only the user's brother plays for now, so this is not needed yet, but it must be ready before anyone else signs up. With no email there is no reset link, and a year of birth is not enough proof, since every classmate knows it. Show a short recovery code once at sign-up and ask a grown-up to take a photo of it. Name, year of birth and code together allow a new password.
+
+**Before a public release:** India's data protection law (DPDP Act) has special rules for players under 18, including a parent's permission. Check what it needs for this game, and add a parent step and a privacy page.
 
 ---
 

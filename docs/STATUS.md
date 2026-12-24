@@ -154,7 +154,7 @@
 ## The world-finished celebration is in the game
 - The first win over a boss plays four parts: last ball, stars and score, Gully grows, next world opens. World 10 ends with the cup and every character. A tap moves on, and progress is saved before it starts.
 - `src/components/levels/WorldFinished.jsx`. The Test button in playtest mode plays it for any world.
-- Sounds are made in code and follow the sound button, which starts off. Waiting for four free recordings from the user in `art/sounds/`: `bat`, `cheer`, `roar` and `clap`.
+- Sounds are made in code and follow the sound button, which starts off. Four are real recordings chosen by the user: `bat`, `grow`, `grown` and `walk` in `src/assets/sounds/`, with the full files in `art/sounds/` (sources in `docs/agents/reports/sounds-drafts.md`). Better `cheer`, `roar` and `clap` sounds will come later.
 - Not checked on a real phone.
 
 ## Gully has every face, and the cup is real
@@ -168,3 +168,15 @@
 - The user chose the plain gold cup (`cup_2`), so it replaced the tennis ball cup.
 - Must do before a public release: only the brother's account may see the gift. Everyone else's World 10 ends with the cup. The rule is in `docs/CLOUD_PLAN.md`, "The real gift".
 - Not checked on a real phone.
+
+## The new Arcade is in the game
+- One match screen plays all five ready-made matches and My Match, with every topic he has reached on the map. The three old games are gone. Rules: `src/engine/arcade.js`. Screens: `src/components/arcade/`. How it works: `docs/ARCADE.md`.
+- Picking a match opens its rules, then the level, then Play. Best scores, the Scoreboard and up to 6 saved matches are kept in `profile.arcade`.
+- Net Practice brings back the kinds of questions he missed, here or on the map. Old Arcade misses moved into the same list.
+- Checked in Chromium: all 80 topics fit at 320x568 and 360x740. Not checked on a real phone.
+
+## Growing sounds, the jump, and welcome sounds
+- Gully charges up, glows, hops and jumps when she grows, in time with the `grow` and `grown` recordings.
+- The welcome screens have sounds for each tap, yawn, giggle, sunrise, page, dial click and warm-up ball. Sound starts on for a new player and stays on until the app is closed. After that it starts off.
+- Test mode: the map now opens the world after the last one finished. Before, it always went back to World 1. Normal play never had this problem.
+- Next world: Gully hops along the whole road, then leaps on top of the new world, and that landing opens the lock. The hop times are in `HOPS` in `WorldFinished.jsx`, and the step sounds are timed from the same animation.

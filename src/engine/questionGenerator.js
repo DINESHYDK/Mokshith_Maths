@@ -4,7 +4,6 @@
  */
 
 import {
-  MOODS,
   OPERATIONS,
   THRESHOLDS,
   computeAnswer,
@@ -12,7 +11,6 @@ import {
   makeFactKey,
 } from './schemas.js';
 import { buildMentalHint } from './hints.js';
-import { pickNemesisForRound } from './nemesis.js';
 
 /**
  * Tier ranges tuned for a 9–10-year-old (Class 5) learner building mental speed.
@@ -130,119 +128,3 @@ export function generateQuestion({
   return createQuestion({ id, op: chosenOp, a, b, tier: safeTier, phase });
 }
 
-/**
- * Build a 10-question round using the Sandwich Pacing Curve:
- * - Q1–Q2 (indices 0, 1): Guaranteed easy wins (instant momentum)
- * - Q3–Q8 (indices 2..7): Adaptive challenge zone + 1–2 non-adjacent Nemesis facts
- * - Q9–Q10 (indices 8, 9): Fast, winnable finishers so he ends feeling smart
- */
-export function generateSandwichRound({
-  skillRatings,
-  mood = 'normal',
-  nemesisFacts = [],
-  length = 10,
-  rng = Math.random,
-} = {}) {
-  const moodCfg = MOODS[mood] ?? MOODS.normal;
-  const baseTiers = {
-    add: clampTier((skillRatings?.add?.tier ?? 2) + moodCfg.difficultyOffset),
-    sub: clampTier((skillRatings?.sub?.tier ?? 2) + moodCfg.difficultyOffset),
-    mul: clampTier((skillRatings?.mul?.tier ?? 1) + moodCfg.difficultyOffset),
-  };
-
-  // Pick up to 2 Nemesis facts and place them non-adjacently in the middle zone (Q3–Q8)
-  const challengeLength = Math.max(0, length - 4);
-  const maxNemesis = Math.min(2, challengeLength >= 3 ? 2 : challengeLength >= 1 ? 1 : 0);
-  const selectedNemesis = pickNemesisForRound(nemesisFacts, maxNemesis, rng);
-
-  const nemesisSlotMap = new Map();
-  if (selectedNemesis.length >= 1) {
-    // Default slots inside indices 2..7 (non-adjacent: e.g., index 3 and index 6)
-    const firstSlot = Math.min(length - 3, 3);
-    nemesisSlotMap.set(firstSlot, selectedNemesis[0]);
-    if (selectedNemesis.length >= 2 && firstSlot + 3 <= length - 3) {
-      nemesisSlotMap.set(firstSlot + 3, selectedNemesis[1]);
-    } else if (selectedNemesis.length >= 2 && firstSlot + 2 <= length - 3) {
-      nemesisSlotMap.set(firstSlot + 2, selectedNemesis[1]);
-    }
-  }
-
-  const usedKeys = new Set();
-  const questions = [];
-
-  for (let i = 0; i < length; i += 1) {
-    if (nemesisSlotMap.has(i)) {
-      const nf = nemesisSlotMap.get(i);
-      const q = createQuestion({
-        id: `q-${i + 1}-${nf.factKey}`,
-        op: nf.op,
-        a: nf.a,
-        b: nf.b,
-        tier: baseTiers[nf.op] ?? 2,
-        phase: 'challenge',
-        isNemesis: true,
-        nemesisStreak: nf.fastCorrectStreak ?? 0,
-      });
-      usedKeys.add(q.factKey);
-      questions.push(q);
-      continue;
-    }
-
-    const op = OPERATIONS[i % OPERATIONS.length];
-    let phase = 'challenge';
-    let tier = baseTiers[op];
-
-    if (i < 2) {
-      phase = 'warmup';
-      tier = clampTier(Math.min(2, baseTiers[op] - 1));
-    } else if (i >= length - 2) {
-      phase = 'finisher';
-      tier = clampTier(Math.min(3, baseTiers[op] - 1));
-    }
-
-    const q = generateQuestion({
-      id: `q-${i + 1}`,
-      op,
-      tier,
-      phase,
-      excludeKeys: usedKeys,
-      rng,
-    });
-    usedKeys.add(q.factKey);
-    questions.push(q);
-  }
-
-  return questions;
-}
-
-/**
- * Generate a True / False Flash statement from a question.
- * Roughly 50% true, 50% plausible-but-false (never negative on subtraction/display).
- */
-export function toTrueFalseStatement(question, rng = Math.random) {
-  const isTrue = rng() < 0.5;
-  if (isTrue) {
-    return {
-      ...question,
-      shownAnswer: question.answer,
-      isTrue: true,
-      statement: `${question.display} = ${question.answer}`,
-    };
-  }
-
-  // Generate a plausible kid-friendly distractor close to the real answer
-  const offsets = question.op === 'mul'
-    ? [-question.b, question.b, -question.a, question.a, -1, 1, -2, 2]
-    : [-1, 1, -2, 2, -10, 10];
-
-  const validOffsets = offsets.filter((delta) => delta !== 0 && question.answer + delta >= 0);
-  const chosenOffset = validOffsets.length > 0 ? pickRandom(validOffsets, rng) : 1;
-  const shownAnswer = question.answer + chosenOffset;
-
-  return {
-    ...question,
-    shownAnswer,
-    isTrue: false,
-    statement: `${question.display} = ${shownAnswer}`,
-  };
-}

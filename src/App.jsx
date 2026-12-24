@@ -1,18 +1,21 @@
 import { Suspense, lazy, useState } from 'react';
 import {
   applyLevelRoundToProfile,
+  applyMatchToProfile,
   applyOnboardingToProfile,
   applyPlacementToProfile,
-  applyRoundToProfile,
   loadPlayerProfile,
   resetPlayerProfile,
   savePlayerProfile,
 } from './storage/profileStore.js';
 import { PLAYTEST } from './playtest/playtest.js';
-import { createDefaultPlayerProfile, getCurrentWorld } from './engine/index.js';
-import { getGameModeById } from './modes/index.js';
+import { MAX_SAVED, createDefaultPlayerProfile, getCurrentWorld, getGullyStage, openSkills } from './engine/index.js';
 import { PlacementMode } from './modes/PlacementMode.jsx';
 import { WelcomeFlow } from './components/onboarding/WelcomeFlow.jsx';
+import { MatchPlay } from './components/arcade/MatchPlay.jsx';
+import { MatchRules } from './components/arcade/MatchRules.jsx';
+import { MyMatch } from './components/arcade/MyMatch.jsx';
+import { Scoreboard } from './components/arcade/Scoreboard.jsx';
 import { Home } from './components/home/Home.jsx';
 import { TableWall } from './components/home/TableWall.jsx';
 import { WorldsScreen } from './components/home/WorldsScreen.jsx';
@@ -25,10 +28,11 @@ const PlaytestPanel = import.meta.env.DEV && PLAYTEST ? lazy(() => import('./pla
 
 export default function App() {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
-  const [mood, setMood] = useState(() => profile.player?.defaultMood || 'normal');
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level' | an arcade mode id
-  const { nav, open, replace, back, home, toTab } = useNav();
+  // Meeting Gully for the first time has sound. After that it starts off, and his choice lasts until he closes the app.
+  const [soundEnabled, setSoundEnabled] = useState(!profile.onboardingCompleted);
+  // nav.view is null on a tab, or 'worlds' | 'coach' | 'onboarding' | 'placement' | 'level'
+  // | 'my-match' | 'match-rules' | 'match' | 'scoreboard'. Arcade screens also carry nav.match.
+  const { nav, open, replace, back, home, toBase, toTab } = useNav();
   const activeView = nav.view;
   const currentWorld = getCurrentWorld(profile.worldProgress);
   const [activeLevel, setActiveLevel] = useState(null);
@@ -36,10 +40,10 @@ export default function App() {
   const [sessionKey, setSessionKey] = useState(0);
   const [shieldBanner, setShieldBanner] = useState(false);
 
-  const launchMode = (modeId) => {
+  const startWarmUp = () => {
     setShieldBanner(false);
     setActiveLevel(null);
-    open({ view: modeId });
+    open({ view: 'placement' });
     setSessionKey((k) => k + 1);
   };
 
@@ -69,38 +73,28 @@ export default function App() {
     home();
   };
 
-  const handleModeComplete = (modeId, payload) => {
-    setProfile((prev) => {
-      if (modeId === 'placement') {
-        const next = applyPlacementToProfile(prev, { payload, mood });
-        savePlayerProfile(next);
-        return next;
-      }
+  const handleWarmUpDone = (_, payload) => setProfile((prev) => savePlayerProfile(applyPlacementToProfile(prev, { payload })));
 
-      const { profile: updated, shieldSavedStreak } = applyRoundToProfile(prev, {
-        mode: modeId,
-        mood,
-        payload,
-      });
+  const openSkillList = openSkills(profile.worldProgress);
+  const saveArcade = (change) => setProfile((prev) => savePlayerProfile({ ...prev, arcade: { ...prev.arcade, ...change } }));
 
-      savePlayerProfile(updated);
-      if (shieldSavedStreak) {
-        setShieldBanner(true);
-      }
-      return updated;
-    });
+  const openArcade = (view, match, more) => {
+    setShieldBanner(false);
+    open({ view, match, editing: undefined, ...more });
   };
 
-  const handleExitMode = (reason) => {
-    if (reason === 'replay') {
-      if (activeView === 'placement') {
-        back();
-        return;
-      }
-      setSessionKey((k) => k + 1);
-      return;
-    }
-    back();
+  const startMatch = (match) => {
+    saveArcade({ level: match.level });
+    replace({ view: 'match', match });
+    setSessionKey((k) => k + 1);
+  };
+
+  const handleMatchDone = (match, results) => {
+    const { profile: next, outcome, shieldSavedStreak } = applyMatchToProfile(profile, { match, results });
+    savePlayerProfile(next);
+    setProfile(next);
+    if (shieldSavedStreak) setShieldBanner(true);
+    return outcome;
   };
 
   const handleGreeted = (seen) => setProfile((prev) => savePlayerProfile({ ...prev, ...seen }));
@@ -108,7 +102,6 @@ export default function App() {
   const handleResetProfile = () => {
     const fresh = resetPlayerProfile();
     setProfile(fresh);
-    setMood('normal');
     setShieldBanner(false);
     setActiveLevel(null);
     home();
@@ -117,6 +110,7 @@ export default function App() {
   /** Playtest only. Not saved until he finishes, so a reload goes back to the test map. */
   const handleReplayOnboarding = () => {
     setProfile((prev) => ({ ...prev, onboardingCompleted: false, player: createDefaultPlayerProfile().player }));
+    setSoundEnabled(true);
     setShieldBanner(false);
   };
 
@@ -149,7 +143,7 @@ export default function App() {
         profile={profile}
         onBack={back}
         onEditProfile={() => open({ view: 'onboarding', step: 0 })}
-        onRerunPlacement={() => launchMode('placement')}
+        onRerunPlacement={startWarmUp}
         onResetProfile={handleResetProfile}
       />
     );
@@ -161,11 +155,10 @@ export default function App() {
       <PlacementMode
         key={sessionKey}
         profile={profile}
-        mood={mood}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        onComplete={handleModeComplete}
-        onExit={handleExitMode}
+        onComplete={handleWarmUpDone}
+        onExit={back}
       />
     );
   }
@@ -183,42 +176,81 @@ export default function App() {
         onRoundDone={handleLevelRoundDone}
         onOpenLevel={handlePlayLevel}
         onOpenWorld={(world) => replace({ tab: 'map', world, view: null })}
-        onExit={() => handleExitMode('home')}
+        onExit={back}
       />
     );
   }
 
-  // Active Arcade Mode (Quick 10, 60s Blitz, True / False)
-  if (activeView) {
-    const modeDef = getGameModeById(activeView);
-    if (modeDef) {
-      const ModeComponent = modeDef.component;
-      return (
-        <ModeComponent
-          key={sessionKey}
-          profile={profile}
-          mood={mood}
-          soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          onComplete={handleModeComplete}
-          onExit={handleExitMode}
-        />
-      );
-    }
+  if (activeView === 'my-match') {
+    return (
+      <MyMatch
+        start={nav.match ?? profile.arcade.last}
+        editing={nav.editing}
+        saved={profile.arcade.saved}
+        open={openSkillList}
+        onSave={(match) => {
+          const { saved } = profile.arcade;
+          saveArcade({ saved: saved.some((m) => m.name === match.name) ? saved.map((m) => (m.name === match.name ? match : m)) : [match, ...saved].slice(0, MAX_SAVED) });
+        }}
+        onNext={(match) => {
+          saveArcade({ last: match });
+          replace({ match }); // so Back finds it as he left it
+          open({ view: 'match-rules', match });
+        }}
+        onBack={back}
+      />
+    );
+  }
+
+  if (activeView === 'match-rules') {
+    return (
+      <MatchRules
+        match={nav.match}
+        arcade={profile.arcade}
+        open={openSkillList}
+        onPlay={startMatch}
+        onBack={back}
+        onChange={() => replace({ view: 'my-match', editing: nav.match.name })}
+        onDelete={() => {
+          saveArcade({ saved: profile.arcade.saved.filter((m) => m.name !== nav.match.name) });
+          toBase();
+        }}
+      />
+    );
+  }
+
+  if (activeView === 'scoreboard') return <Scoreboard arcade={profile.arcade} open={openSkillList} onPlay={(match) => open({ view: 'match-rules', match })} onBack={back} />;
+
+  if (activeView === 'match') {
+    return (
+      <MatchPlay
+        key={sessionKey}
+        match={nav.match}
+        arcade={profile.arcade}
+        open={openSkillList}
+        levelFacts={profile.levelFacts}
+        stage={getGullyStage(profile.worldProgress)}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        onFinish={(results) => handleMatchDone(nav.match, results)}
+        onAgain={() => setSessionKey((k) => k + 1)}
+        onDone={toBase}
+        onQuit={back}
+      />
+    );
   }
 
   return (
     <>
     {PlaytestPanel && nav.tab === 'map' ? (
       <Suspense fallback={null}>
-        <PlaytestPanel name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
+        <PlaytestPanel onOpenWorld={(world) => (nav.world === null ? open({ world }) : replace({ world }))} name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onReplayOnboarding={handleReplayOnboarding} />
       </Suspense>
     ) : null}
     <Home
       profile={profile}
       tab={nav.tab}
       world={nav.world ?? currentWorld}
-      mood={mood}
       soundEnabled={soundEnabled}
       shieldBanner={shieldBanner}
       onTab={toTab}
@@ -226,8 +258,7 @@ export default function App() {
       onOpenWall={() => open({ view: 'wall' })}
       onBack={back}
       onPlayLevel={handlePlayLevel}
-      onChangeMood={setMood}
-      onLaunchMode={launchMode}
+      onOpenArcade={openArcade}
       onOpenCoach={() => open({ view: 'coach' })}
       onGreeted={handleGreeted}
     />

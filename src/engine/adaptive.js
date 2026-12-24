@@ -45,49 +45,6 @@ export function calculateScoreDelta({
 }
 
 /**
- * Update a single operation's hidden rating and tier targeting the 80–85% accuracy sweet spot.
- */
-export function updateSkillRating(skillState, { correctFirstTry, responseMs }) {
-  const prev = skillState ?? { rating: 280, tier: 2, recentAttempts: [] };
-  const isFast = responseMs < THRESHOLDS.INSTANT_MS;
-  const isSlow = responseMs > THRESHOLDS.SLOW_MS;
-
-  let ratingDelta = 0;
-  if (correctFirstTry) {
-    ratingDelta = isFast ? 14 : isSlow ? 4 : 9;
-  } else {
-    ratingDelta = -10;
-  }
-
-  const nextRating = Math.max(100, Math.min(1200, prev.rating + ratingDelta));
-  const recentAttempts = [
-    ...prev.recentAttempts,
-    { correct: Boolean(correctFirstTry), fast: isFast, slow: isSlow, responseMs },
-  ].slice(-RECENT_WINDOW);
-
-  let nextTier = prev.tier;
-
-  // Adjust tier every time we have a meaningful rolling window (>= 5 attempts)
-  if (recentAttempts.length >= 5) {
-    const accuracy = recentAttempts.filter((a) => a.correct).length / recentAttempts.length;
-    const fastRatio = recentAttempts.filter((a) => a.correct && a.fast).length / recentAttempts.length;
-
-    if (accuracy > THRESHOLDS.TARGET_ACCURACY_HIGH && fastRatio >= 0.4) {
-      nextTier = clampTier(prev.tier + 1);
-    } else if (accuracy < THRESHOLDS.TARGET_ACCURACY_LOW - 0.1) {
-      // Below 70% -> step down gently to rebuild confidence
-      nextTier = clampTier(prev.tier - 1);
-    }
-  }
-
-  return {
-    rating: nextRating,
-    tier: nextTier,
-    recentAttempts,
-  };
-}
-
-/**
  * Generate the friendly Disguised First-Day Placement Warm-Up (15–20 questions).
  * Always starts with super welcoming confidence-builders (4 + 3, 10 - 4, 2 × 5)
  * and steps smoothly across tiers 1 → 4.

@@ -95,25 +95,6 @@ function priorityScore(fact) {
 }
 
 /**
- * Pick up to `maxCount` Nemesis facts to sneak into a round.
- */
-export function pickNemesisForRound(nemesisFacts = [], maxCount = 2, rng = Math.random) {
-  if (!nemesisFacts.length || maxCount <= 0) return [];
-  const ranked = [...nemesisFacts].sort((x, y) => priorityScore(y) - priorityScore(x));
-  // Slight shuffle among the top pool so the same 1 fact isn't drilled identically every time
-  const pool = ranked.slice(0, Math.min(ranked.length, Math.max(4, maxCount * 2)));
-  const picked = [];
-  const working = [...pool];
-
-  while (picked.length < maxCount && working.length > 0) {
-    const idx = Math.floor(rng() * working.length);
-    picked.push(working.splice(idx, 1)[0]);
-  }
-
-  return picked;
-}
-
-/**
  * Return Top N Nemesis facts for the Hidden Coach View.
  */
 export function getTopNemesisFacts(nemesisFacts = [], limit = 3) {

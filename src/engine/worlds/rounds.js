@@ -128,6 +128,9 @@ const DEFAULT_PACE = {
   ...TOPIC_PACE,
 };
 
+/** Usual time for one question of this skill. */
+export const paceOf = (skill) => DEFAULT_PACE[skill];
+
 /** Boss clock: his own pace for each skill plus 25%. */
 export function inningsTimeMs(skills, paceBySkill = {}) {
   const total = skills.reduce((sum, s) => {

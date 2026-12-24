@@ -16,4 +16,5 @@ export * from './worlds/levels.js';
 export { isRight } from './worlds/topics/kit.js';
 export * from './worlds/rounds.js';
 export * from './worlds/progress.js';
+export * from './arcade.js';
 export * from './worlds/concepts.js';

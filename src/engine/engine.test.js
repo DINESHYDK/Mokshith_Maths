@@ -10,13 +10,10 @@ import {
   evaluateInstantMatch,
   generatePlacementWarmup,
   generateQuestion,
-  generateSandwichRound,
   getTopNemesisFacts,
   pickMicroWin,
   recordNemesisAttempt,
-  toTrueFalseStatement,
   updateDailyStreak,
-  updateSkillRating,
 } from './index.js';
 
 // Simple deterministic PRNG for repeatable tests
@@ -52,68 +49,6 @@ describe('Non-negative subtraction & question generation', () => {
     expect(() => computeAnswer('sub', 3, 9)).toThrow(/Negative subtraction/);
   });
 
-  it('keeps True/False Flash shown answers non-negative', () => {
-    const rng = makeSeededRng(99);
-    for (let i = 0; i < 200; i += 1) {
-      const q = generateQuestion({ op: 'sub', tier: 1, rng });
-      const stmt = toTrueFalseStatement(q, rng);
-      expect(stmt.shownAnswer).toBeGreaterThanOrEqual(0);
-      if (stmt.isTrue) {
-        expect(stmt.shownAnswer).toBe(q.answer);
-      } else {
-        expect(stmt.shownAnswer).not.toBe(q.answer);
-      }
-    }
-  });
-});
-
-describe('Sandwich Pacing round builder', () => {
-  it('builds a 10-question round with warmup (1-2), challenge (3-8), finisher (9-10)', () => {
-    const profile = createDefaultPlayerProfile('2026-12-19T12:00:00Z');
-    profile.skillRatings.add.tier = 4;
-    profile.skillRatings.sub.tier = 4;
-    profile.skillRatings.mul.tier = 4;
-
-    const round = generateSandwichRound({
-      skillRatings: profile.skillRatings,
-      mood: 'normal',
-      rng: makeSeededRng(7),
-    });
-
-    expect(round).toHaveLength(10);
-    expect(round[0].phase).toBe('warmup');
-    expect(round[1].phase).toBe('warmup');
-    for (let i = 2; i <= 7; i += 1) {
-      expect(round[i].phase).toBe('challenge');
-    }
-    expect(round[8].phase).toBe('finisher');
-    expect(round[9].phase).toBe('finisher');
-    expect(round[0].tier).toBeLessThanOrEqual(2);
-    expect(round[9].tier).toBeLessThanOrEqual(3);
-  });
-
-  it('sneaks up to 2 non-adjacent Nemesis facts into the challenge zone', () => {
-    const nemesisFacts = [
-      { factKey: 'mul:8×7', op: 'mul', a: 8, b: 7, display: '8 × 7', misses: 2, slowHits: 1, fastCorrectStreak: 0 },
-      { factKey: 'sub:14-6', op: 'sub', a: 14, b: 6, display: '14 - 6', misses: 1, slowHits: 2, fastCorrectStreak: 0 },
-      { factKey: 'add:9+7', op: 'add', a: 9, b: 7, display: '9 + 7', misses: 1, slowHits: 0, fastCorrectStreak: 0 },
-    ];
-
-    const round = generateSandwichRound({
-      mood: 'normal',
-      nemesisFacts,
-      rng: makeSeededRng(55),
-    });
-
-    const nemesisIndices = round
-      .map((q, idx) => (q.isNemesis ? idx : -1))
-      .filter((idx) => idx !== -1);
-
-    expect(nemesisIndices.length).toBe(2);
-    expect(nemesisIndices[0]).toBeGreaterThanOrEqual(2);
-    expect(nemesisIndices[1]).toBeLessThanOrEqual(7);
-    expect(nemesisIndices[1] - nemesisIndices[0]).toBeGreaterThan(1);
-  });
 });
 
 describe('Nemesis fact tracker', () => {
@@ -192,20 +127,6 @@ describe('Placement warm-up & adaptive calibration', () => {
     expect(strongCal.placementCompleted).toBe(true);
     expect(strongCal.brainScore).toBeGreaterThan(gentleCal.brainScore);
     expect(strongCal.skillRatings.mul.tier).toBeGreaterThan(gentleCal.skillRatings.mul.tier);
-  });
-
-  it('steps tier up after sustained fast accuracy (>85%) and gently down below 70%', () => {
-    let state = { rating: 300, tier: 2, recentAttempts: [] };
-    for (let i = 0; i < 6; i += 1) {
-      state = updateSkillRating(state, { correctFirstTry: true, responseMs: 1800 });
-    }
-    expect(state.tier).toBeGreaterThan(2);
-
-    let struggling = { rating: 350, tier: 3, recentAttempts: [] };
-    for (let i = 0; i < 6; i += 1) {
-      struggling = updateSkillRating(struggling, { correctFirstTry: false, responseMs: 6000 });
-    }
-    expect(struggling.tier).toBeLessThan(3);
   });
 
   it('rewards Nemesis defeat and Turbo multiplier in Brain Score delta', () => {

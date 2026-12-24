@@ -41,11 +41,8 @@ export function isWorldCleared(worldProgress, world) {
 export const isWorldOpen = (worldProgress, world) =>
   levelsOf(world).length > 0 && (world === 1 || Boolean(worldProgress?.unlockAll) || isWorldCleared(worldProgress, world - 1));
 
-/** The map starts at the first open world he has not cleared, or the newest one if he cleared them all. */
-export function getCurrentWorld(worldProgress) {
-  const open = WORLDS.filter((w) => isWorldOpen(worldProgress, w.num));
-  return (open.find((w) => !isWorldCleared(worldProgress, w.num)) ?? open.at(-1)).num;
-}
+/** The map starts at the world after the last one he finished. In playtest mode earlier worlds may be unfinished. */
+export const getCurrentWorld = (worldProgress) => getGullyStage(worldProgress);
 
 /** Gully's growth stage: she grows when a world's boss is beaten. */
 export const getGullyStage = (worldProgress) =>

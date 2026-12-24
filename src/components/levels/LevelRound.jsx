@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, Lightbulb, Timer, Volume2, VolumeX } from 'lucide-react';
-import { isRight, makeQuestion } from '../../engine/index.js';
+import { makeQuestion } from '../../engine/index.js';
 import { playCorrectChime, playGentleOops, playKeyPop } from '../../utils/sound.js';
-import { ThumbNumpad } from '../gameplay/ThumbNumpad.jsx';
 import { MathText } from '../ui/MathText.jsx';
 import { Mascot } from '../ui/Mascot.jsx';
 import { Rival } from '../ui/Rival.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { HelpSheet } from './HelpSheet.jsx';
-import { MathVisual } from './MathVisual.jsx';
+import { AnswerPad, QuestionBody, accepts, sayAnswer, typeKey } from './QuestionParts.jsx';
 
 const CHEERS = ['Great shot!', 'Lovely!', 'Well played!', 'You got it!', 'Super!'];
-const RIGHT_WRONG = [
-  { value: 'yes', label: 'She is right' },
-  { value: 'no', label: 'Not right' },
-];
-
 /** Where Gully sits. A question that does not fit moves on to the next seat. */
 const SEATS = [
   { at: 'above', tip: true },
@@ -135,7 +129,7 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
       if (lockRef.current) return;
       lockRef.current = true;
 
-      if (value === q.answer || (q.input === 'pad' && q.keys && isRight(q, value))) {
+      if (accepts(q, value)) {
         const firstTry = triesRef.current.length === 0 && !assistedRef.current;
         const hintOnly = triesRef.current.length === 0 && assistedRef.current === 'hint';
         runRef.current = firstTry ? runRef.current + 1 : 0;
@@ -155,8 +149,7 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
       }
 
       runRef.current = 0;
-      const said = q.input === 'truefalse' ? RIGHT_WRONG.find((o) => o.value === value).label : q.input === 'choice' && q.ask ? q.ask.replace('?', value) : value;
-      triesRef.current = [...triesRef.current, said];
+      triesRef.current = [...triesRef.current, sayAnswer(q, value)];
       setTries(triesRef.current);
       setStatus('wrong');
       playGentleOops(soundEnabled);
@@ -172,18 +165,13 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
 
   const typeDigit = useCallback(
     (d) => {
-      const before = typedRef.current;
-      // With an extra key the same amount can be typed in a longer way, like 6/8 for 3/4.
-      const room = q.keys ? Math.max(6, q.answer.length + 1) : q.answer.length;
-      if (lockRef.current || sheet || leaving || q.input !== 'pad' || before.length >= room) return;
-      if (d === q.keys && (before.includes(d) || (!before && d !== '.'))) return;
+      if (lockRef.current || sheet || leaving) return;
+      const next = typeKey(q, typedRef.current, d);
+      if (!next) return;
       playKeyPop(soundEnabled);
-      typedRef.current += d;
-      setTyped(typedRef.current);
-      // Correct answers are accepted at once. Wrong ones wait until every digit is in,
-      // or for the tick when he may be typing a longer form.
-      const now = typedRef.current;
-      if (q.keys ? isRight(q, now) || (q.keys === '.' && now.length >= q.answer.length && !now.endsWith('.')) : now.length === q.answer.length) answer(now);
+      typedRef.current = next.typed;
+      setTyped(next.typed);
+      if (next.check) answer(next.typed);
     },
     [answer, leaving, q, sheet, soundEnabled]
   );
@@ -245,15 +233,6 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
     setMessage('Here is a similar one.');
   };
 
-  const options = q.input === 'truefalse' ? RIGHT_WRONG : q.options?.map((o) => ({ value: o, label: q.ask ? q.ask.replace('?', o) : o }));
-  const longest = options ? Math.max(...options.map((o) => o.label.length)) : 0;
-  const sum = q.eq ?? (q.input === 'pad' ? q.ask ?? '?' : null);
-  const slot = (
-    <span className={`lv-slot lv-slot--${status}`} style={{ minWidth: `${Math.max(1.6, Math.max(q.answer.length, typed.length) * 0.72 + 0.7)}em` }} aria-label={typed ? `Your answer: ${typed}` : 'Answer'}>
-      {typed || '?'}
-    </span>
-  );
-
   return (
     <div className="gp-inner">
       <div className="gp-hud">
@@ -299,41 +278,14 @@ export function LevelRound({ title, kind, world, questions, timeLimitMs = null, 
           ) : null}
           {boss ? <Rival world={world} size={56} mood={status === 'right' ? 'surprised' : 'idle'} /> : null}
         </div>
-        <div className="lv-question" ref={questionRef}>
-          {q.text ? <p className={q.eq ? 'lv-question__small' : 'lv-question__text'}><MathText>{q.text}</MathText></p> : null}
-          <MathVisual visual={q.visual} />
-          {sum ? (
-            <p className={`lv-eq ${sum.length > 17 ? 'lv-eq--long lv-eq--wrap' : sum.length > 13 ? 'lv-eq--long' : ''}`}><MathText slot={q.input === 'pad' ? slot : null}>{sum}</MathText></p>
-          ) : null}
-        </div>
+        <QuestionBody q={q} typed={typed} status={status} bodyRef={questionRef} />
         <p className={`lv-message ${status === 'right' && !cheerOnTop ? 'lv-message--right' : ''}`}>
           {(!cheerOnTop && message) || (guided && (status === 'idle' || cheerOnTop) && tip ? <span><MathText>{q.help.nudge}</MathText></span> : '')}
         </p>
       </section>
 
       <div className="gp-numpad-wrap">
-        {q.input === 'pad' ? (
-          <ThumbNumpad onDigit={typeDigit} onBackspace={backspace} onSubmit={submit} canSubmit={typed.length > 0} extraKey={q.keys} />
-        ) : (
-          <div className={`lv-options ${options.length === 4 ? 'lv-options--four' : ''} ${longest > 11 ? 'lv-options--tiny' : longest > 7 ? 'lv-options--small' : ''}`}>
-            {options.map((o) => {
-              const wasWrong = tries.includes(o.label);
-              return (
-                <button
-                  key={o.value}
-                  type="button"
-                  className={`lv-option ${status === 'right' && o.value === q.answer ? 'lv-option--right' : ''}`}
-                  disabled={wasWrong}
-                  onClick={() => {
-                    if (!sheet && !leaving) answer(o.value);
-                  }}
-                >
-                  <span><MathText>{o.label}</MathText></span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <AnswerPad q={q} typed={typed} status={status} tries={tries} onKey={typeDigit} onBackspace={backspace} onSubmit={submit} onPick={(value) => { if (!sheet && !leaving) answer(value); }} />
       </div>
 
       {sheet ? (

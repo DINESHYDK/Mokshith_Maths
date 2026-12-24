@@ -8,14 +8,12 @@
 
 ## Global Rules & Decisions
 
-1. **Question-Limited Guard (`FX-09`)**: Momentum bar glow & spark trail (`FX-09`) and Ghost pace marker (`FX-12`) are **only** for modes with a fixed question count (`Quick 10`, `Placement`, `True / False 12Q`). **Do NOT render them in open-ended / unlimited modes** (e.g., `60s Blitz`).
+1. **Question-Limited Guard (`FX-09`)**: Momentum bar glow & spark trail (`FX-09`) and Ghost pace marker (`FX-12`) are **only** for modes with a fixed question count (such as Ten Balls and the warm-up). **Do NOT render them in open-ended / unlimited modes** (such as the 1-Minute Sprint).
 2. **Two-Tier Wrong-Answer Rule (Timed vs. Untimed — Soft Coral-Rose Only)**:
    - **Untimed / Learning Modes (`Chill`, `Warm-Up`, `True / False` low-energy)**: **NO edge flash.** Gentle wobble (`±6px`), warm mental-math trick/hint slide-in (`FX-13U`), soft nudge haptic, and `"BOUNCED BACK!"` (`FX-15`) when solved.
-   - **Timed / Competitive Modes (`60s Blitz`, `Turbo`, future Duels)**: Stronger haptic buzz + brief **soft coral-rose** screen-edge flash (`#FDA4AF` — never harsh red or a blocking FAIL modal) + negative score popup (`FX-13T` / `FX-05`).
-   - *Design Alignment*: Strictly adheres to `design.md` (`--feedback-error: #FDA4AF`) so feedback stays encouraging and kid-friendly. Before coding timed negative scoring in `src/`, finalize the **Marking Scheme** below.
-3. **Pending Marking Scheme Decision (To Finalize Before Implementation)**:
-   - Current v0.1 uses: First-try miss = `-1` Brain Score (`calculateScoreDelta()`), Blitz = `10 × mult` per right answer (`0` penalty on miss), True/False = flat `10 pts`.
-   - Proposed direction to decide: Define exact timed penalties per mode (e.g., `-5 pts` Blitz miss? combo reset? soft `-1` vs `-3` Brain Score in Turbo?) before wiring `FX-05` negative poppers into `src/engine/adaptive.js`.
+   - **Timed / Competitive Modes (Arcade matches with a clock, future Duels)**: Stronger haptic buzz + brief **soft coral-rose** screen-edge flash (`#FDA4AF` — never harsh red or a blocking FAIL modal) (`FX-13T`).
+   - *Design Alignment*: Strictly adheres to `design.md` (`--feedback-error: #FDA4AF`) so feedback stays encouraging and kid-friendly.
+3. **Marking Scheme (decided)**: No game takes points away. Right first time is 4 runs, every third in a row is 6, a second try is 1, and a miss is 0. See `docs/ARCADE.md`. So `FX-13T` and `FX-05` never show a minus.
 4. **Reduced Motion & Audio Defaults**:
    - Every effect must degrade cleanly under `@media (prefers-reduced-motion: reduce)` (opacity/instant state swap only, zero bounce/flash).
    - Web Audio (`FX-26`) remains **muted by default** (toggleable in HUD); haptics (`FX-03`) are **toggleable** and feature-detected (`navigator.vibrate?.(...)`).
@@ -39,6 +37,7 @@
 | Kid solves right after a miss | `FX-15` | All modes |
 | Nemesis fact defeated (`3/3` fast) | `FX-16`, `FX-20` (salute), `FX-22` (unlock check) | All modes |
 | Round summary opens | `FX-17`, `FX-19` (if New Best), `FX-18` (if Rank Up) | All modes |
+| Runs scored in an Arcade match | `FX-30`, `FX-26` | Arcade |
 | Boss beaten for the first time | `FX-27` | World map |
 | World 10 finished, after the cup | `FX-29` | World map |
 | New player's sixth tap wakes Gully | `FX-28` | Welcome screens |
@@ -46,7 +45,7 @@
 
 ---
 
-## Full Effects Registry (`FX-01` – `FX-29`)
+## Full Effects Registry (`FX-01` – `FX-30`)
 
 | ID | Category | Name | Spec Anchor | Mode Rule | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -75,9 +74,10 @@
 | `FX-23` | G. Hub & Habit | 7-Tile Flip Counter Roll-Up | `#fx-23` | Home Hub | Planned |
 | `FX-24` | G. Hub & Habit | Daily Goal Star Stamp (`10/10`) | `#fx-24` | Home Hub | Planned |
 | `FX-25` | G. Hub & Habit | Streak Flame Flicker & Freeze Shield Shimmer | `#fx-25` | Home Hub | Planned |
-| `FX-27` | F. Gully | World Finished: last ball, stars, Gully grows, next world opens (World 10: the cup). `WorldFinished.jsx` | `#fx-27` | First boss win of a world | Shipped |
-| `FX-28` | F. Gully | Gully Lights Up the Lane (warm light spreads from her, the panel slides away, then she asks his name) | `#fx-28` | Welcome screens | Shipped |
+| `FX-27` | F. Gully | World Finished: last ball, stars, Gully grows, next world opens (World 10: the cup). `WorldFinished.jsx`. She charges up, glows, hops, then jumps on the hit of the `grown` recording | `#fx-27` | First boss win of a world | Shipped |
+| `FX-28` | F. Gully | Gully Lights Up the Lane (warm light spreads from her, the panel slides away, then she asks his name). Sounds for each tap, page, dial click and warm-up ball are in `sound.js` | `#fx-28` | Welcome screens | Shipped |
 | `FX-29` | F. Gully | The Real Gift: a wrapped box falls into the stadium, three taps open it, and a real chocolate rises and turns in 3D with silk, bubbles and sparkles. `Gift.jsx`, `giftSky.js` | `#fx-29` | After the cup, and again from the Gully tab | Shipped |
+| `FX-30` | B. Per-Question | FOUR! and SIX! call: the word pops up next to Gully, and a red ball flies off. `MatchPlay.jsx`, `Arcade.css` | none | Arcade matches | Shipped |
 | `FX-26` | H. Audio | Pitch-Climbing Combo Chime (Pentatonic Web Audio) | `#fx-26` | All modes (muted by default) | Planned |
 
 *\*Status values: `Planned` → `In Progress` → `Shipped`. Update both this file and `docs/EFFECTS_CATALOG.html` whenever an effect is added, tuned, or implemented.*

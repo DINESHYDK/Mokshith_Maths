@@ -1,59 +1,49 @@
 import { describe, expect, it } from 'vitest';
-import { WORLD_1_LEVELS, createDefaultPlayerProfile } from '../engine/index.js';
+import { WORLD_1_LEVELS, createDefaultPlayerProfile, makeQuestion } from '../engine/index.js';
 import {
+  adoptOldMisses,
   applyLevelRoundToProfile,
+  applyMatchToProfile,
   applyOnboardingToProfile,
   applyPlacementToProfile,
-  applyRoundToProfile,
 } from './profileStore.js';
 
 describe('Cloud-ready profile store updaters', () => {
-  it('updates Brain Score, personal best, session log, mood history, and Freeze Shield streak', () => {
+  it('saves an Arcade match: streak, Brain Score, lights and misses, but never stars', () => {
     const base = createDefaultPlayerProfile('2026-12-10T10:00:00Z');
-    base.streak = {
-      current: 4,
-      longest: 4,
-      lastPlayedDate: '2026-12-10',
-      freezeShieldAvailable: true,
-      freezeUsedDate: null,
-    };
-    base.personalBests.quick10Ms = 42000;
-
-    // Missed 1 day (2026-12-11) and played 2026-12-12 -> Freeze Shield saves streak!
-    const { profile, isNewBest, shieldSavedStreak } = applyRoundToProfile(base, {
-      mode: 'quick-10',
-      mood: 'turbo',
-      now: new Date('2026-12-12T12:00:00Z'),
-      payload: {
-        totalQuestions: 10,
-        correctFirstTry: 9,
-        totalDurationMs: 36500,
-        brainScore: 342,
-        brainScoreDelta: 42,
-        maxCombo: 6,
-        opStats: {
-          add: { total: 4, correct: 4, totalMs: 7000 },
-          sub: { total: 3, correct: 3, totalMs: 8500 },
-          mul: { total: 3, correct: 2, totalMs: 11000 },
-        },
-        nemesisFacts: [],
-        nemesisDefeatedKeys: [],
-        results: [
-          { op: 'add', correctFirstTry: true, responseMs: 1700 },
-          { op: 'mul', correctFirstTry: false, responseMs: 5200 },
-        ],
-      },
-    });
-
-    expect(isNewBest).toBe(true);
+    base.streak = { ...base.streak, current: 4, longest: 4, lastPlayedDate: '2026-12-10', freezeShieldAvailable: true };
+    base.brainScore = 300;
+    const result = (a, b, first) => ({ skill: 14, factKey: `mul:${a}x${b}`, fact: { skill: 14, op: 'mul', a, b }, first, runs: first ? 4 : 0, responseMs: 2000 });
+    const match = { id: 'ten', name: 'Ten Balls', topics: 'all', ans: 'mix', len: ['q', 10], level: 'easy' };
+    // Missed 1 day, so the Freeze Shield saves the streak.
+    const { profile, outcome, shieldSavedStreak } = applyMatchToProfile(base, { match, results: [result(7, 8, true), result(7, 6, false)], now: new Date('2026-12-12T12:00:00Z') });
     expect(shieldSavedStreak).toBe(true);
     expect(profile.streak.current).toBe(5);
-    expect(profile.streak.freezeShieldAvailable).toBe(false);
-    expect(profile.brainScore).toBe(342);
-    expect(profile.totalSolved).toBe(10);
-    expect(profile.personalBests.quick10Ms).toBe(36500);
-    expect(profile.recentSessions).toHaveLength(1);
-    expect(profile.moodHistory[0].mood).toBe('turbo');
+    expect(profile.brainScore).toBe(301);
+    expect(profile.totalSolved).toBe(2);
+    expect(profile.tableWall).toEqual({ '7x8': 1 });
+    expect(profile.worldProgress).toEqual({});
+    expect(profile.levelFacts).toHaveLength(1);
+    expect(profile.levelFacts[0]).toMatchObject({ skill: 14, a: 7, b: 6, misses: 1 });
+    expect(profile.arcade.bests['ten|easy']).toMatchObject({ runs: 4, plays: 1 });
+    expect(profile.recentSessions[0]).toMatchObject({ mode: 'match', matchName: 'Ten Balls', correctFirstTry: 1, totalQuestions: 2 });
+    expect(outcome.isBest).toBe(true);
+    expect(base.arcade.bests).toEqual({});
+  });
+
+  it('moves old Arcade misses into the shared list once their topic is open', () => {
+    const base = createDefaultPlayerProfile();
+    const old = (op, a, b, factKey) => ({ op, a, b, factKey, display: 'x', misses: 2, slowHits: 0, fastCorrectStreak: 0 });
+    base.nemesisFacts = [old('add', 3, 4, 'add:3+4'), old('mul', 7, 8, 'mul:7x8')];
+    const once = adoptOldMisses(base);
+    expect(once.levelFacts).toMatchObject([{ factKey: 'add:3+4', skill: 1, misses: 2 }]);
+    expect(once.nemesisFacts).toHaveLength(1);
+    expect(adoptOldMisses(once)).toBe(once);
+    const later = adoptOldMisses({ ...once, worldProgress: { unlockAll: true } });
+    expect(later.nemesisFacts).toEqual([]);
+    expect(later.levelFacts).toHaveLength(2);
+    // Every moved miss can be asked again.
+    for (const f of later.levelFacts) expect(makeQuestion({ skill: f.skill, fact: f }).answer).toBeTruthy();
   });
 
   it('marks placementCompleted and calibrates starting Brain Score', () => {

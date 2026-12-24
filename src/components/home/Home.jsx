@@ -1,14 +1,14 @@
 import { Gamepad2, Route } from 'lucide-react';
 import { WORLDS, getGullyStage } from '../../engine/index.js';
 import { GullyFace } from '../ui/Mascot.jsx';
-import { ArcadeTab } from './ArcadeTab.jsx';
+import { ArcadeTab } from '../arcade/ArcadeTab.jsx';
 import { GreetingCard } from './GreetingCard.jsx';
 import { GullyTab } from './GullyTab.jsx';
 import { MapTab } from './MapTab.jsx';
 import './Home.css';
 
 /** The three tabs. Every other screen opens on top and hides the tab bar. */
-export function Home({ profile, soundEnabled, tab, world, mood, shieldBanner, onTab, onOpenWorlds, onOpenWall, onBack, onPlayLevel, onChangeMood, onLaunchMode, onOpenCoach, onGreeted }) {
+export function Home({ profile, soundEnabled, tab, world, shieldBanner, onTab, onOpenWorlds, onOpenWall, onBack, onPlayLevel, onOpenArcade, onOpenCoach, onGreeted }) {
   const stage = getGullyStage(profile.worldProgress);
   const theme = WORLDS[world - 1];
   const tabs = [
@@ -22,7 +22,7 @@ export function Home({ profile, soundEnabled, tab, world, mood, shieldBanner, on
       {tab === 'map' ? (
         <MapTab key={world} profile={profile} world={theme} shieldBanner={shieldBanner} onOpenWorlds={onOpenWorlds} onOpenWall={onOpenWall} onBack={onBack} onPlayLevel={onPlayLevel} />
       ) : tab === 'arcade' ? (
-        <ArcadeTab profile={profile} mood={mood} onChangeMood={onChangeMood} onLaunchMode={onLaunchMode} />
+        <ArcadeTab profile={profile} onOpen={onOpenArcade} />
       ) : (
         <GullyTab profile={profile} soundEnabled={soundEnabled} onOpenCoach={onOpenCoach} />
       )}

@@ -1,6 +1,6 @@
 /** Every playable level, and the one place that knows which world makes which question. */
-import { WORLD_1_LEVELS, makeSumQuestion } from './world1.js';
-import { WORLD_2_LEVELS, makeTimesQuestion } from './world2.js';
+import { WORLD_1_LEVELS, followsRule, makeSumQuestion } from './world1.js';
+import { WORLD_2_LEVELS, followsTableRule, makeTimesQuestion } from './world2.js';
 import { TOPIC_LEVELS, topicOf } from './topics/index.js';
 import { makeTopicQuestion } from './topics/kit.js';
 
@@ -13,6 +13,12 @@ export const levelsOf = (world) => BY_WORLD[world] ?? [];
 export const skillOf = (level) => (level.world - 1) * 10 + level.num;
 export const skillsOf = (world) => levelsOf(world).filter((l) => !l.kind).map(skillOf);
 export const worldOfSkill = (skill) => Math.floor((skill - 1) / 10) + 1;
+
+/** The first skill whose number rule fits a plain sum. Null if none does. Used to sort old Arcade misses. */
+export const skillOfSum = (fact) =>
+  (fact.op === 'mul'
+    ? [11, 12, 13, 14, 15, 16, 17, 18].find((s) => followsTableRule(s, fact))
+    : [1, 2, 3, 5, 6, 7, 8].find((s) => followsRule(s, fact))) ?? null;
 
 /** Boss match size and goal: 80% to win. World 10 has one long innings, the others have 3. */
 export function bossMatch(level) {

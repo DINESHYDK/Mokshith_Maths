@@ -12,7 +12,10 @@ import dawn from '../../assets/scenes/lane-dawn.webp';
 import morning from '../../assets/scenes/lane-morning.webp';
 import stadium from '../../assets/scenes/stadium-dream.webp';
 import { DAILY_QUESTIONS, OLDER_CLASS, classLabel } from '../../engine/index.js';
-import { playCorrectChime, playKeyPop } from '../../utils/sound.js';
+import {
+  loadRecordings, playBatHit, playBoing, playCorrectChime, playDial, playDream, playGentleOops, playGiggle, playKeyPop,
+  playNemesisFanfare, playSparkle, playSunrise, playSwish, playYawn,
+} from '../../utils/sound.js';
 import { ThumbNumpad } from '../gameplay/ThumbNumpad.jsx';
 import { GullyFace } from '../ui/Mascot.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
@@ -37,6 +40,9 @@ const WAKE = [
   { pose: 'giggle', say: 'Hee hee! That tickles!', title: 'It is working!', text: 'Two more taps.' },
   { pose: 'drowsy', say: "Okay, okay! I'm waking up!", title: 'Almost there!', text: 'One more tap!' },
 ];
+
+/** What he hears on top of the bounce when she says something new. */
+const VOICE = { drowsy: playYawn, giggle: playGiggle };
 
 const CLASSES = [3, 4, 5, 6, 7, 8, OLDER_CLASS];
 const MINUTES = [5, 10, 15, 20];
@@ -80,6 +86,10 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
   const doneRef = useRef(false);
   const timerRef = useRef(null);
   useEffect(() => () => clearTimeout(timerRef.current), []);
+  // Browsers allow sound only after a tap, and the button that turns it on is one.
+  useEffect(() => {
+    if (soundEnabled) loadRecordings();
+  }, [soundEnabled]);
 
   // Every page starts clean, also when he comes back to it.
   useEffect(() => {
@@ -105,7 +115,8 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     doneRef.current = true;
     const answers = { classLevel, dailyMinutes: minutes };
     if (who !== shownName || !editing) Object.assign(answers, { name: who, nickname: '' });
-    playCorrectChime(soundEnabled, true);
+    if (editing) playCorrectChime(soundEnabled, true);
+    else playSparkle(soundEnabled);
     onFinish(answers);
   };
 
@@ -120,7 +131,10 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
   };
 
   const pressNext = () => {
-    playKeyPop(soundEnabled);
+    if (askedRef.current === at && !tooSoon() && at + 1 < steps.length) {
+      playSwish(soundEnabled);
+      if (steps[at + 1] === 'dream') playDream(soundEnabled);
+    }
     next();
   };
 
@@ -128,15 +142,17 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     if (awake) return;
     setJump((n) => n + 1);
     if (page !== 'wake') {
-      playKeyPop(soundEnabled);
+      playBoing(soundEnabled);
       return;
     }
     tapsRef.current += 1;
     if (tapsRef.current < WAKE.length) {
-      playKeyPop(soundEnabled);
+      playBoing(soundEnabled, tapsRef.current);
+      VOICE[WAKE[tapsRef.current].pose]?.(soundEnabled);
       setTaps(tapsRef.current);
     } else if (tapsRef.current === WAKE.length) {
-      playCorrectChime(soundEnabled);
+      playBoing(soundEnabled, tapsRef.current);
+      playSunrise(soundEnabled);
       setAwake(true);
       timerRef.current = setTimeout(next, calmMotion() ? 900 : AWAKE_MS);
     }
@@ -146,7 +162,13 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
   const answerBall = (say, right) => {
     lockRef.current = true;
     setReply({ say, right });
-    if (right) playCorrectChime(soundEnabled);
+    // A real bat for each right answer, and a fanfare for the last ball.
+    if (!right) playGentleOops(soundEnabled);
+    else {
+      playBatHit(soundEnabled);
+      if (ball + 1 >= WARM.length) playNemesisFanfare(soundEnabled);
+      else playCorrectChime(soundEnabled);
+    }
     timerRef.current = setTimeout(() => {
       typedRef.current = '';
       lockRef.current = false;
@@ -242,7 +264,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     say = `Which class are you in, ${who || 'friend'}?`;
     sheet = (
       <>
-        <GamifiedDial options={CLASSES} value={classLevel} onChange={(v) => { playKeyPop(soundEnabled); setClassLevel(v); }} label="Class" valueLabel={classLabel(classLevel)} subLabel="class" accent="lime" />
+        <GamifiedDial options={CLASSES} value={classLevel} onChange={(v) => { playDial(soundEnabled, CLASSES.indexOf(v)); setClassLevel(v); }} label="Class" valueLabel={classLabel(classLevel)} subLabel="class" accent="lime" />
         <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>Class {classLabel(classLevel)}</TactileButton>
       </>
     );
@@ -250,7 +272,7 @@ export function WelcomeFlow({ player, editing: startsEditing, step, onStep, onBa
     say = 'How long shall we play each day?';
     sheet = (
       <>
-        <GamifiedDial options={MINUTES} value={minutes} onChange={(v) => { playKeyPop(soundEnabled); setMinutes(v); }} label="Minutes each day" valueLabel={String(minutes)} subLabel="minutes" accent="peach" />
+        <GamifiedDial options={MINUTES} value={minutes} onChange={(v) => { playDial(soundEnabled, MINUTES.indexOf(v) * 2); setMinutes(v); }} label="Minutes each day" valueLabel={String(minutes)} subLabel="minutes" accent="peach" />
         <p>About {DAILY_QUESTIONS[minutes]} questions a day</p>
         <TactileButton variant="lime" size="lg" fullWidth onClick={pressNext}>{editing ? 'Save' : `${minutes} minutes. Deal!`}</TactileButton>
       </>

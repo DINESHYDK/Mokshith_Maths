@@ -10,7 +10,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { OPERATIONS, classLabel, getTopNemesisFacts } from '../../engine/index.js';
+import { MATCH_LEVELS, OPERATIONS, classLabel, getTopNemesisFacts, rankTopics, topicName } from '../../engine/index.js';
 import { BentoCard } from '../ui/BentoCard.jsx';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import { MathText } from '../ui/MathText.jsx';
@@ -21,12 +21,6 @@ const OP_LABELS = {
   add: { name: 'Addition', symbol: '+' },
   sub: { name: 'Subtraction', symbol: '−' },
   mul: { name: 'Multiplication', symbol: '×' },
-};
-
-const MOOD_LABELS = {
-  chill: 'Chill',
-  normal: 'Normal',
-  turbo: 'Turbo',
 };
 
 const MODE_LABELS = {
@@ -48,7 +42,8 @@ const ROUND_LABELS = {
 
 function sessionTitle(s) {
   if (s.mode === 'level') return `World ${s.levelWorld ?? 1}, Level ${s.levelNum ?? ''} • ${ROUND_LABELS[s.round] ?? 'Round'}`;
-  return `${MODE_LABELS[s.mode] ?? s.mode} • ${MOOD_LABELS[s.mood] ?? s.mood}`;
+  if (s.mode === 'match') return `${s.matchName} • ${MATCH_LEVELS.find((l) => l.id === s.matchLevel)?.name ?? ''} • ${s.runs} runs`;
+  return MODE_LABELS[s.mode] ?? s.mode;
 }
 
 /**
@@ -61,7 +56,7 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Arcade and world map facts are stored apart, but the coach sees one list.
+  // Misses on topics he has not reached yet are still in the older list.
   const allNemesis = useMemo(() => {
     const arcade = profile.nemesisFacts ?? [];
     const known = new Set(arcade.map((f) => f.factKey));
@@ -87,31 +82,20 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
         totalMs += entry.totalMs ?? 0;
       }
 
-      const ratingState = profile.skillRatings?.[op] ?? { rating: 280, tier: 2 };
       const accuracy = total > 0 ? Math.round((correct / total) * 100) : null;
       const avgSec = total > 0 ? (totalMs / total / 1000).toFixed(1) : null;
 
       return {
         op,
         ...OP_LABELS[op],
-        rating: ratingState.rating,
-        tier: ratingState.tier,
         total,
         accuracy,
         avgSec,
       };
     });
-  }, [profile.recentSessions, profile.skillRatings]);
+  }, [profile.recentSessions]);
 
-  const moodCounts = useMemo(() => {
-    const counts = { chill: 0, normal: 0, turbo: 0 };
-    for (const entry of profile.moodHistory ?? []) {
-      if (counts[entry.mood] !== undefined) {
-        counts[entry.mood] += 1;
-      }
-    }
-    return counts;
-  }, [profile.moodHistory]);
+  const topics = useMemo(() => rankTopics(profile.arcade.topics), [profile.arcade.topics]);
 
   const handleCopyJson = async () => {
     try {
@@ -238,7 +222,7 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
         <BentoCard tone="dark" className="coach-section">
           <div className="coach-section__head">
             <h2 className="coach-section__title">Speed &amp; Accuracy (+, −, ×)</h2>
-            <span className="coach-section__meta">Hidden adaptive tiers</span>
+            <span className="coach-section__meta">Last 30 rounds on the map</span>
           </div>
 
           <div className="coach-ops-grid">
@@ -246,7 +230,6 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
               <div key={t.op} className="coach-op-card">
                 <div className="coach-op-card__top">
                   <span className={`coach-op-symbol coach-op-symbol--${t.op}`}>{t.symbol}</span>
-                  <span className="coach-op-tier">Tier {t.tier}</span>
                 </div>
                 <div className="coach-op-name">{t.name}</div>
                 <div className="coach-op-stats">
@@ -262,10 +245,6 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
                       {t.avgSec !== null ? `${t.avgSec}s` : '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="coach-op-stat-label">Rank</span>
-                    <span className="coach-op-stat-val">{t.rating}</span>
-                  </div>
                 </div>
               </div>
             ))}
@@ -276,16 +255,21 @@ export function CoachView({ profile, onBack, onEditProfile, onRerunPlacement, on
         <div className="coach-split">
           <BentoCard tone="dark" className="coach-section">
             <div className="coach-section__head">
-              <h2 className="coach-section__title">Mood Check-Ins</h2>
+              <h2 className="coach-section__title">Arcade topics</h2>
+              <span className="coach-section__meta">Right first time</span>
             </div>
-            <div className="coach-mood-bars">
-              {['chill', 'normal', 'turbo'].map((m) => (
-                <div key={m} className="coach-mood-row">
-                  <span className="coach-mood-name">{MOOD_LABELS[m]}</span>
-                  <span className="coach-mood-count">{moodCounts[m]}</span>
-                </div>
-              ))}
-            </div>
+            {topics.length === 0 ? (
+              <p className="coach-empty">After 5 Arcade questions on a topic, it shows here.</p>
+            ) : (
+              <div className="coach-mood-bars">
+                {(topics.length > 10 ? [...topics.slice(0, 5), ...topics.slice(-5)] : topics).map((t) => (
+                  <div key={t.skill} className="coach-mood-row">
+                    <span className="coach-mood-name">{topicName(t.skill)}</span>
+                    <span className="coach-mood-count">{t.percent}%</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </BentoCard>
 
           <BentoCard tone="dark" className="coach-section">

@@ -12,12 +12,14 @@ import {
   createDefaultPlayerProfile,
   createSessionLog,
   countWall,
+  finishMatch,
   finishRound,
   lightWall,
   getRecord,
+  openSkills,
   recordNemesisAttempt,
+  skillOfSum,
   updateDailyStreak,
-  updateSkillRating,
 } from '../engine/index.js';
 
 const STORAGE_KEY = PLAYTEST ? 'mathspark.playtest.v1' : 'mathspark.profile.v1';
@@ -30,6 +32,7 @@ export const createPlaytestProfile = () => ({
 });
 
 const createStartingProfile = () => (PLAYTEST ? createPlaytestProfile() : createDefaultPlayerProfile());
+const MAX_LEVEL_FACTS = 40;
 const MAX_RECENT_SESSIONS = 30;
 const MAX_MOOD_HISTORY = 30;
 
@@ -49,7 +52,7 @@ export function loadPlayerProfile() {
     if (!raw) return createStartingProfile();
     const parsed = JSON.parse(raw);
     const defaults = createDefaultPlayerProfile();
-    return {
+    return adoptOldMisses({
       ...defaults,
       ...parsed,
       onboardingCompleted: Boolean(parsed.onboardingCompleted),
@@ -85,7 +88,8 @@ export function loadPlayerProfile() {
       nemesisFacts: Array.isArray(parsed.nemesisFacts) ? parsed.nemesisFacts : [],
       recentSessions: Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [],
       moodHistory: Array.isArray(parsed.moodHistory) ? parsed.moodHistory : [],
-    };
+      arcade: { ...defaults.arcade, ...(parsed.arcade ?? {}) },
+    });
   } catch {
     return createStartingProfile();
   }
@@ -107,90 +111,60 @@ export function resetPlayerProfile() {
 }
 
 /**
- * Pure updater that applies a completed session payload to a player profile.
+ * Arcade misses from before the new Arcade join the one shared list once he has reached their topic.
+ * The rest wait where they are.
  */
-export function applyRoundToProfile(prev, { mode, mood, payload, now = new Date() }) {
+export function adoptOldMisses(profile) {
+  const open = openSkills(profile.worldProgress);
+  const known = new Set(profile.levelFacts.map((f) => f.factKey));
+  const moved = [];
+  const wait = [];
+  for (const fact of profile.nemesisFacts) {
+    const skill = skillOfSum(fact);
+    if (skill && open.includes(skill)) {
+      if (!known.has(fact.factKey)) moved.push({ ...fact, skill });
+    } else wait.push(fact);
+  }
+  if (wait.length === profile.nemesisFacts.length) return profile;
+  return { ...profile, nemesisFacts: wait, levelFacts: [...moved, ...profile.levelFacts].slice(-MAX_LEVEL_FACTS) };
+}
+
+/** Pure updater for one finished Arcade match. It never gives stars or opens worlds. */
+export function applyMatchToProfile(prev, { match, results, now = new Date() }) {
   const nowIso = now.toISOString();
-  const todayKey = getLocalDateKey(now);
-
-  // Update hidden per-operation ratings
-  const nextSkills = { ...prev.skillRatings };
-  for (const r of payload.results ?? []) {
-    if (nextSkills[r.op]) {
-      nextSkills[r.op] = updateSkillRating(nextSkills[r.op], {
-        correctFirstTry: r.correctFirstTry,
-        responseMs: r.responseMs,
-      });
-    }
-  }
-
-  // Update daily streak with automatic 1-day Freeze Shield
-  const nextStreak = updateDailyStreak(prev.streak, todayKey);
-
-  // Personal bests per mode
-  const nextBests = { ...prev.personalBests };
-  let isNewBest = false;
-
-  if (mode === 'quick-10' && payload.totalDurationMs > 0) {
-    if (nextBests.quick10Ms === null || payload.totalDurationMs < nextBests.quick10Ms) {
-      isNewBest = nextBests.quick10Ms !== null;
-      nextBests.quick10Ms = payload.totalDurationMs;
-    }
-  } else if (mode === 'blitz' && typeof payload.score === 'number') {
-    if (payload.score > (nextBests.blitzScore ?? 0)) {
-      isNewBest = (nextBests.blitzScore ?? 0) > 0;
-      nextBests.blitzScore = payload.score;
-    }
-  } else if (mode === 'true-false' && typeof payload.score === 'number') {
-    if (payload.score > (nextBests.trueFalseScore ?? 0)) {
-      isNewBest = (nextBests.trueFalseScore ?? 0) > 0;
-      nextBests.trueFalseScore = payload.score;
-    }
-  }
-
-  nextBests.bestCombo = Math.max(nextBests.bestCombo ?? 0, payload.maxCombo ?? 0);
-
-  const sessionLog = createSessionLog({
-    id: `sess-${now.getTime()}-${Math.floor(Math.random() * 1000)}`,
-    mode,
-    mood,
-    startedAt: new Date(now.getTime() - (payload.totalDurationMs ?? 0)).toISOString(),
-    endedAt: nowIso,
-    totalQuestions: payload.totalQuestions ?? 0,
-    correctFirstTry: payload.correctFirstTry ?? 0,
-    totalDurationMs: payload.totalDurationMs ?? 0,
-    brainScoreDelta: payload.brainScoreDelta ?? 0,
-    maxCombo: payload.maxCombo ?? 0,
-    opStats: payload.opStats ?? {},
-    nemesisDefeatedKeys: payload.nemesisDefeatedKeys ?? [],
-  });
-
-  const nextProfile = {
-    ...prev,
-    updatedAt: nowIso,
-    brainScore: payload.brainScore ?? prev.brainScore,
-    totalSolved: prev.totalSolved + (payload.totalQuestions ?? 0),
-    skillRatings: nextSkills,
-    nemesisFacts: payload.nemesisFacts ?? prev.nemesisFacts,
-    streak: {
-      current: nextStreak.current,
-      longest: nextStreak.longest,
-      lastPlayedDate: nextStreak.lastPlayedDate,
-      freezeShieldAvailable: nextStreak.freezeShieldAvailable,
-      freezeUsedDate: nextStreak.freezeUsedDate,
-    },
-    personalBests: nextBests,
-    recentSessions: [sessionLog, ...(prev.recentSessions ?? [])].slice(0, MAX_RECENT_SESSIONS),
-    moodHistory: [{ date: todayKey, mood, mode, at: nowIso }, ...(prev.moodHistory ?? [])].slice(
-      0,
-      MAX_MOOD_HISTORY
-    ),
+  const { arcade, levelFacts, outcome } = finishMatch({ arcade: prev.arcade, levelFacts: prev.levelFacts, match, name: match.name, results, nowIso });
+  const { shieldSavedStreak, ...streak } = updateDailyStreak(prev.streak, getLocalDateKey(now));
+  const sessionLog = {
+    ...createSessionLog({
+      id: `match-${now.getTime()}-${Math.floor(Math.random() * 1000)}`,
+      mode: 'match',
+      mood: null,
+      startedAt: new Date(now.getTime() - outcome.ms).toISOString(),
+      endedAt: nowIso,
+      totalQuestions: results.length,
+      correctFirstTry: outcome.firsts,
+      totalDurationMs: outcome.ms,
+      brainScoreDelta: outcome.firsts,
+      maxCombo: outcome.longest,
+    }),
+    matchName: match.name,
+    matchLevel: match.level,
+    runs: outcome.runs,
   };
-
   return {
-    profile: nextProfile,
-    isNewBest,
-    shieldSavedStreak: nextStreak.shieldSavedStreak,
+    profile: {
+      ...prev,
+      updatedAt: nowIso,
+      brainScore: prev.brainScore + outcome.firsts,
+      totalSolved: prev.totalSolved + results.length,
+      arcade,
+      levelFacts,
+      tableWall: lightWall(prev.tableWall, results.map((r) => ({ fact: r.fact, correctFirstTry: r.first }))),
+      streak: { ...prev.streak, ...streak },
+      recentSessions: [sessionLog, ...(prev.recentSessions ?? [])].slice(0, MAX_RECENT_SESSIONS),
+    },
+    outcome,
+    shieldSavedStreak,
   };
 }
 
@@ -295,8 +269,6 @@ export function applyOnboardingToProfile(prev, playerAnswers, now = new Date()) 
     skillRatings: nextSkills,
   };
 }
-
-const MAX_LEVEL_FACTS = 40;
 
 /**
  * Pure updater for one finished round on the world map.

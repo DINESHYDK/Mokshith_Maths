@@ -128,6 +128,14 @@ export function createDefaultPlayerProfile(nowIso = new Date().toISOString()) {
       mul: { rating: 260, tier: 1, recentAttempts: [] },
     },
     nemesisFacts: [],
+    arcade: {
+      bests: {},   // { 'ten|medium': { name, runs, ms, longest, plays, log, at } }, see arcade.js
+      saved: [],   // his own matches
+      last: null,  // the last setup in My Match
+      level: 'medium',
+      topics: {},  // { 14: { n, right, ms } } by skill number
+      kinds: {},   // right first tries so far for a missed kind of question
+    },
     helloSeen: '',        // last hello card, '2026-01-10:morning', see greetings.js
     streakCheerSeen: '',  // last streak cheer, '2026-01-10:3'
     streak: {

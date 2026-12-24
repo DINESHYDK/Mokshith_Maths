@@ -85,46 +85,74 @@
 .wf-bits i { position: absolute; left: 50%; top: 46%; width: 12px; height: 16px; border-radius: 4px; opacity: 0; background: var(--k); animation: wfBurst 1.9s calc(var(--at) + var(--n) * 12ms) cubic-bezier(0.15, 0.7, 0.4, 1) both; }
 @keyframes wfBurst { 0% { opacity: 0; } 3%, 55% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
 
-/* 3. Gully grows. The glow changes shape about once a second, slow enough to be safe for everyone. */
+/*
+ * 3. Gully grows, in time with two recordings.
+ * 1.1 s: "grow" starts. She crouches and charges up. Its hit at 2.07 s turns her into light.
+ * 3.6 s: "grown" starts. The new Gully hops on its notes. Its hit at 4.6 s launches the big jump.
+ * There is only one bright change, slow enough to be safe for everyone.
+ */
 .wf-spot { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, transparent 24%, rgba(8, 10, 18, 0.82) 62%); animation: wfFade 600ms both; }
-.wf-rays { position: absolute; left: 50%; top: 46%; width: 900px; height: 900px; margin: -450px; border-radius: 50%; opacity: 0.3; background: repeating-conic-gradient(var(--w) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 56%); mask-image: radial-gradient(circle, #000 12%, transparent 56%); animation: wfFade 600ms 4s both, wfTurn 40s linear infinite; }
-.wf-halo { position: absolute; left: 50%; top: 46%; width: 300px; height: 300px; margin: -150px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #FFF9DC, rgba(184, 242, 106, 0.75) 40%, transparent 70%); animation: wfHalo 3.1s 1.1s ease-in both; }
+.wf-rays { position: absolute; left: 50%; top: 46%; width: 900px; height: 900px; margin: -450px; border-radius: 50%; opacity: 0.3; background: repeating-conic-gradient(var(--w) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 56%); mask-image: radial-gradient(circle, #000 12%, transparent 56%); animation: wfFade 500ms 4.6s both, wfTurn 40s linear infinite; }
+.wf-halo { position: absolute; left: 50%; top: 46%; width: 300px; height: 300px; margin: -150px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #FFF9DC, rgba(184, 242, 106, 0.75) 40%, transparent 70%); animation: wfHalo 2.6s 1.1s both; }
 .wf-me { position: absolute; left: 50%; top: 46%; width: 250px; height: 250px; margin: -125px; }
 .wf-me img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wf-me .is-old { opacity: 0; animation: wfUntil 1.35s both, wfShiver 160ms 800ms 4; }
-.wf-me .is-glow-old, .wf-me .is-glow-new { opacity: 0; filter: brightness(0) invert(1); animation: wfGlowOld 2.6s 1.3s ease-in-out both; }
+.wf-me .is-old { opacity: 0; transform-origin: 50% 88%; animation: wfUntil 2.12s both, wfCharge 970ms 1.1s ease-in both; }
+.wf-me .is-glow-old, .wf-me .is-glow-new { opacity: 0; filter: brightness(0) invert(1); animation: wfGlowOld 1.6s 2.04s ease-out both; }
 .wf-me .is-glow-new { animation-name: wfGlowNew; }
-.wf-me .is-new { animation: wfArrive 800ms 3.85s var(--ease-bounce) both; }
+.wf-me .is-new { transform-origin: 50% 88%; animation: wfBoost 2.2s 3.6s both; }
+.wf-boost { position: absolute; left: 50%; top: 62%; width: 34%; height: 46cqh; translate: -50% 0; border-radius: 40% 40% 50% 50%; opacity: 0; background: linear-gradient(180deg, #FFFBE0, color-mix(in srgb, var(--w) 80%, transparent) 30%, transparent); transform-origin: 50% 0; animation: wfTrail 620ms 4.6s ease-out; }
+.wf-ring { position: absolute; left: 50%; top: calc(46% + 100px); width: 300px; height: 90px; translate: -50% -50%; border-radius: 50%; border: 6px solid var(--w); opacity: 0; animation: wfRing 700ms 4.6s ease-out; }
+.wf-ring--land { border-color: #FFF9DC; animation-delay: 5.2s; }
 .wf-motes { position: absolute; left: 50%; top: 46%; }
-.wf-motes i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--w); opacity: 0; animation: wfGather 1.1s calc(1s + var(--n) * 90ms) ease-in both; }
+.wf-motes i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--w); opacity: 0; animation: wfGather 700ms calc(1s + var(--n) * 26ms) ease-in both; }
 .wf-kit { position: absolute; inset: 73% 16px auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.wf-kit li { animation: wfPop 400ms calc(5s + var(--i) * 350ms) var(--ease-bounce) both; }
+.wf-kit li { animation: wfPop 400ms calc(5.8s + var(--i) * 350ms) var(--ease-bounce) both; }
 @keyframes wfTurn { to { rotate: 360deg; } }
-@keyframes wfHalo { 0% { opacity: 0; transform: scale(0.3); } 75% { opacity: 0.85; transform: scale(1); } 92% { opacity: 1; transform: scale(1.7); } 100% { opacity: 0; transform: scale(2.3); } }
-@keyframes wfShiver { 50% { transform: translateX(5px); } }
-@keyframes wfGlowOld { 0% { opacity: 0; } 12%, 24% { opacity: 1; } 36% { opacity: 0; transform: scale(1.05); } 48%, 56% { opacity: 1; } 68%, 100% { opacity: 0; transform: scale(1.1); } }
-@keyframes wfGlowNew { 0%, 24% { opacity: 0; transform: scale(0.9); } 36% { opacity: 1; } 56% { opacity: 0; } 68% { opacity: 1; transform: scale(1.02); } 96% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; } }
-@keyframes wfArrive { from { opacity: 0; transform: scale(0.6); } 8% { opacity: 1; } 60% { transform: scale(1.16); } }
+@keyframes wfHalo { 0% { opacity: 0; transform: scale(0.3); animation-timing-function: ease-in; } 37% { opacity: 1; transform: scale(1.5); animation-timing-function: ease-out; } 60% { opacity: 0.8; transform: scale(1.1); } 92% { opacity: 0.9; transform: scale(1.5); } 100% { opacity: 0; transform: scale(2.3); } }
+@keyframes wfCharge { 20% { transform: translateX(-3px) scale(1.03, 0.96); } 35% { transform: translateX(3px) scale(1.06, 0.92); } 50% { transform: translateX(-4px) scale(1.09, 0.88); } 65% { transform: translateX(4px) scale(1.12, 0.84); } 80% { transform: translateX(-4px) scale(1.15, 0.8); } 90% { transform: translateX(4px) scale(1.17, 0.78); } 100% { transform: scale(0.94, 1.12); } }
+@keyframes wfGlowOld { 0% { opacity: 0; transform: scale(0.94, 1.12); } 5% { opacity: 1; } 22% { transform: scale(1.12); } 45% { opacity: 1; transform: none; } 65%, 100% { opacity: 0; transform: scale(1.05); } }
+@keyframes wfGlowNew { 0%, 45% { opacity: 0; transform: scale(0.95); } 65%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes wfBoost {
+  0% { opacity: 0; transform: scale(0.9); }
+  5% { opacity: 1; transform: none; }
+  10% { transform: translateY(-2.5cqh); }
+  16% { transform: scale(1.06, 0.92); }
+  22% { transform: translateY(-4cqh); }
+  28% { transform: scale(1.09, 0.88); }
+  33% { transform: translateY(-5.5cqh); }
+  39% { transform: scale(1.1, 0.86); }
+  45% { transform: scale(1.24, 0.68); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  49% { transform: translateY(-5cqh) scale(0.86, 1.2); animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  59% { transform: translateY(-15cqh) scale(1.02) rotate(-7deg); animation-timing-function: ease-in; }
+  72% { transform: scale(0.96, 1.06); }
+  76% { transform: scale(1.18, 0.8); animation-timing-function: ease-out; }
+  85% { transform: translateY(-3cqh); animation-timing-function: ease-in; }
+  93% { transform: scale(1.05, 0.95); }
+  100% { transform: none; }
+}
+@keyframes wfTrail { 0% { opacity: 0; transform: scale(1.3, 0); } 25% { opacity: 0.95; transform: none; } 100% { opacity: 0; transform: scale(0.5, 1); } }
+@keyframes wfRing { 0% { opacity: 0.95; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.5); } }
 @keyframes wfGather { 0% { opacity: 0; transform: rotate(var(--a)) translateX(210px); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(24px); } }
 
 /* 4. The next world */
 .wf-road { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wf-road path { fill: none; stroke-width: 54; stroke-linecap: round; }
-.wf-road .is-lit { stroke-dasharray: 1; animation: wfDraw 1.3s 700ms ease-in-out both; }
+.wf-road .is-lit { stroke-dasharray: 1; animation: wfDraw 2.6s 700ms linear both; }
 .wf-node { position: absolute; translate: -50% -50%; width: 132px; height: 132px; border-radius: 42px; border: 4px solid rgba(255, 255, 255, 0.28); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); display: grid; place-items: center; }
 .wf-node svg { width: 64%; height: 64%; }
 .wf-node--from { left: 30%; top: 69%; background: var(--feedback-success); color: #08291E; }
-.wf-node--to { left: 66%; top: 36%; width: 158px; height: 158px; background: var(--next); color: var(--next-ink); animation: wfWake 600ms 2.5s var(--ease-bounce) both; }
-.wf-lock { position: absolute; left: 66%; top: 36%; width: 64px; height: 64px; translate: -50% -50%; color: var(--text-secondary); opacity: 0; animation: wfUnlock 750ms 1.95s both; }
-.wf-walk { position: absolute; left: 0; top: 0; width: 104px; height: 104px; offset-rotate: 0deg; offset-distance: 100%; animation: wfWalk 1.5s 700ms ease-in-out both; }
-.wf-walk img { width: 100%; animation: wfHop 300ms 700ms ease-out 5; }
-.wf-shade { position: absolute; left: 50%; bottom: calc(96px + var(--safe-bottom)); translate: -50% 0; width: max-content; max-width: 92%; display: flex; align-items: center; gap: 14px; animation: wfUp 500ms 3.5s var(--ease-bounce) both; }
+.wf-node--to { left: 66%; top: 40%; width: 158px; height: 158px; background: var(--next); color: var(--next-ink); animation: wfWake 600ms 4s var(--ease-bounce) both, wfDip 260ms 3.5s ease-out; }
+.wf-lock { position: absolute; left: 66%; top: 40%; width: 64px; height: 64px; translate: -50% -50%; color: var(--text-secondary); opacity: 0; animation: wfUnlock 750ms 3.56s both; }
+/* Its left and top are where her feet end, on top of the new world. NextWorld walks her there. */
+.wf-walk { position: absolute; width: 104px; height: 104px; margin: 0; transform: translate(-50%, -96%); }
+.wf-walk img { width: 100%; transform-origin: 50% 96%; }
+.wf-shade { position: absolute; left: 50%; bottom: calc(96px + var(--safe-bottom)); translate: -50% 0; width: max-content; max-width: 92%; display: flex; align-items: center; gap: 14px; animation: wfUp 500ms 5.1s var(--ease-bounce) both; }
 .wf-shade img { width: 80px; filter: brightness(0) invert(0.36) sepia(0.3) hue-rotate(190deg); }
 .wf .wf-shade p { padding: 12px 16px; border-radius: 20px; background: var(--surface-card); border: 2px solid var(--border-subtle); color: var(--text-primary); font: 600 1.05rem/1.25 var(--font-display); }
 @keyframes wfDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes wfWake { 0% { background: var(--surface-tile); color: transparent; } 40% { transform: scale(0.86); } 70% { transform: scale(1.15); } }
 @keyframes wfUnlock { 0%, 12% { opacity: 1; } 24%, 48% { opacity: 1; transform: rotate(-14deg); } 36% { opacity: 1; transform: rotate(14deg); } 60% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: translateY(50px) rotate(40deg); } }
-@keyframes wfWalk { from { offset-distance: 0%; } }
+@keyframes wfDip { 35% { translate: -50% calc(-50% + 8px); } }
 
 /* World 10: the cup */
 .wf-rays--cup { top: 25%; }
@@ -136,6 +164,15 @@
 .wf-team img { width: min(18cqw, 10.5cqh); animation: wfPop 400ms calc(var(--at) + var(--i) * 130ms) var(--ease-bounce) both, wfHop 550ms calc(4.4s + var(--i) * 70ms) ease-out 6; }
 @keyframes wfDrop { from { opacity: 0; transform: translateY(-320px); } }
 
+/* She needs room to stand on the new world, under its name. */
+@container (max-height: 780px) {
+  .wf-node { width: 84px; height: 84px; border-radius: 28px; }
+  .wf-node--from { top: 67%; }
+  .wf-node--to { top: 41%; width: 112px; height: 112px; border-radius: 34px; }
+  .wf-lock { top: 41%; width: 46px; height: 46px; }
+  .wf-walk { width: 78px; height: 78px; }
+}
+
 @container (max-height: 680px) {
   .wf-boss { width: min(27%, 130px); }
   .wf-six { font-size: 4.8rem; }
@@ -145,11 +182,6 @@
   .wf-kit { inset-block-start: 72%; }
   .wf-stars__row svg { width: 74px; height: 74px; }
   .wf-stars__row svg:nth-child(2) { width: 94px; height: 94px; }
-  .wf-node { width: 92px; height: 92px; border-radius: 30px; }
-  .wf-node--from { top: 60%; }
-  .wf-node--to { top: 35%; width: 112px; height: 112px; }
-  .wf-lock { top: 35%; width: 46px; height: 46px; }
-  .wf-walk { width: 88px; height: 88px; }
   .wf-shade { bottom: calc(86px + var(--safe-bottom)); }
   .wf-shade img { width: 58px; }
   .wf-cup__prize { width: 23cqh; height: 23cqh; }

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Where the app opens. `view` is null on a tab, or the screen on top of it. `world` is null for the newest open world. */
-export const HOME = { tab: 'map', world: null, view: null, depth: 0 };
+export const HOME = { tab: 'map', world: null, view: null, depth: 0, base: 0 };
 
 /** Screens that are safe to reopen with the browser's Forward button. Rounds are not. */
-const REOPENS = ['worlds', 'coach', 'onboarding', 'wall'];
+const REOPENS = ['worlds', 'coach', 'onboarding', 'wall', 'my-match', 'match-rules', 'scoreboard'];
 /** Leaving these by accident would lose work, so they may stop the Back button. */
-const ROUNDS = ['level', 'placement', 'quick-10', 'blitz', 'true-false'];
+const ROUNDS = ['level', 'placement', 'match'];
 
 const clean = (state) => {
   if (!state || typeof state.depth !== 'number') return HOME;
@@ -48,7 +48,9 @@ export function useNav() {
   }, [show]);
 
   const open = useCallback((change) => {
-    const next = { ...ref.current, ...change, depth: ref.current.depth + 1 };
+    const now = ref.current;
+    // `base` remembers how deep the tab under the open screens is, for toBase.
+    const next = { ...now, ...change, depth: now.depth + 1, base: now.view ? now.base : now.depth };
     window.history.pushState(next, '');
     show(next);
   }, [show]);
@@ -72,6 +74,9 @@ export function useNav() {
   const back = useCallback(() => goBack(Math.min(1, ref.current.depth)), [goBack]);
   const home = useCallback(() => goBack(ref.current.depth), [goBack]);
 
+  /** Closes every open screen and shows the tab under them. */
+  const toBase = useCallback(() => goBack(ref.current.depth - (ref.current.base ?? 0)), [goBack]);
+
   /** The map is always the first page, so Back from another tab returns to it. */
   const toTab = useCallback((tab) => {
     const now = ref.current;
@@ -81,5 +86,5 @@ export function useNav() {
     else open({ tab });
   }, [home, open, replace]);
 
-  return { nav, open, replace, back, home, toTab };
+  return { nav, open, replace, back, home, toBase, toTab };
 }
