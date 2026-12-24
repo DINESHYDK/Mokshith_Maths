@@ -76,7 +76,7 @@ Decided by the user. Players will sign in with a name and a password. The Dairy 
 
 ## 5. Coach page (`/coach`)
 
-- It answers three questions in plain words: who practised, how is it going, and how can I help. The first page lists the players, with the ones who need a look on top. One player opens at once. A player's page has this week, topics to help with (a tip for each topic is in `src/coach/tips.js`), a calendar and the 10 worlds.
+- It answers three questions in plain words: who practised, how is it going, and how can I help. The first page lists the players, with the ones who need a look on top. Picking one opens their page, and "All players" goes back. A player's page has this week, topics to help with (a tip for each topic is in `src/coach/tips.js`), a calendar and the 10 worlds.
 - A topic is listed for help when under 75% are right on the first try, or the same question was missed twice or more. A player needs a look after 2 failed tries at a level, a week under 60%, or 3 days without practice.
 
 - A grown-up signs in with a Coach name and password. There is no sign-up. `npm run coach` asks for the password on the computer and stores only its hash. The login lasts 14 days, in its own cookie.

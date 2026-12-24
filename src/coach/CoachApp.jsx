@@ -181,11 +181,11 @@ function Journey({ player: p }) {
   );
 }
 
-function PlayerPage({ player: p, canGoBack }) {
+function PlayerPage({ player: p }) {
   const goes = howItGoes(p.week, p.before);
   return (
     <main>
-      {canGoBack ? <a className="back" href="#"><ArrowLeft size={19} aria-hidden="true" />All players</a> : null}
+      <a className="back" href="#"><ArrowLeft size={19} aria-hidden="true" />All players</a>
       <h1>{p.name}</h1>
       <p className="muted lead">{playedWhen(p.ago)}{p.streak > 1 ? `, ${p.streak} days in a row` : ''}. Last saved online {timeAgo(p.synced)}.</p>
       {p.look && p.look.kind !== 'new' ? <div className="note"><Look look={p.look} />{p.look.kind === 'stuck' && TIPS[p.now.skill] ? <p>{p.now.name}: {TIPS[p.now.skill]}</p> : null}</div> : null}
@@ -228,8 +228,7 @@ function useOpenName() {
 function Dashboard({ data, onLoad, onSignOut, problem }) {
   const open = useOpenName();
   const players = useMemo(() => readPlayers(data.players), [data]);
-  // One player needs no list.
-  const chosen = players.find((p) => p.name === open) ?? (players.length === 1 ? players[0] : null);
+  const chosen = players.find((p) => p.name === open);
   return (
     <div className="shell">
       <header className="top">
@@ -239,7 +238,7 @@ function Dashboard({ data, onLoad, onSignOut, problem }) {
       </header>
       {problem ? <p className="problem" role="alert">{problem}</p> : null}
       {!players.length ? <main><h1>No players yet</h1><p className="muted lead">A player shows here after making an account in the game: Sign in, then Make an account.</p></main>
-        : chosen ? <PlayerPage key={chosen.name} player={chosen} canGoBack={players.length > 1} /> : <PlayerList players={players} />}
+        : chosen ? <PlayerPage key={chosen.name} player={chosen} /> : <PlayerList players={players} />}
       <footer className="muted">Only players with an account show here. Test accounts do not.</footer>
     </div>
   );
