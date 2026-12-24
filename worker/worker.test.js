@@ -139,9 +139,10 @@ describe('Accounts and saves on the server', () => {
     expect(coach.cookie).toMatch(/Path=\/api\/coach; .*HttpOnly; Secure; SameSite=Strict/);
     const seen = await see(coach.login);
     expect(seen.body.players).toEqual([{
-      name: 'star_bat', synced: '2026-12-25T00:00:00.000Z', days: saved.days, streak: saved.streak, stars: { 'gully-1': 3 },
+      name: 'star_bat', synced: '2026-12-25T00:00:00.000Z', days: saved.days, streak: saved.streak, levels: { 'gully-1': [3, null] },
       facts: [{ display: '7 × 8', skill: 14, misses: 2 }],
     }]);
+    expect(seen.body.next).toBeNull();
     expect(JSON.stringify(seen.body)).not.toMatch(/Secret|2016|gift|salt|hash/);
     // A coach is not a player.
     expect((await call('GET', '/api/save', null, { login: coach.login })).status).toBe(401);
@@ -151,6 +152,27 @@ describe('Accounts and saves on the server', () => {
     env.NOW -= 15 * 86_400_000;
     await call('POST', '/api/coach/logout', {}, { login: coach.login });
     expect((await see(coach.login)).status).toBe(401);
+  });
+
+  it('sends many players in pages, each once, and copes with strange saves', async () => {
+    const hash = async (text) => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))).toString('hex');
+    env.DB.raw.prepare('INSERT INTO coaches VALUES (?, ?, ?)').run('boss', 's', await hash(`s${K2}`));
+    const add = env.DB.raw.prepare("INSERT INTO players (id, sign_in_name, birth_year, salt, password_hash, code_hash, profile, created_at, updated_at) VALUES (?, ?, 2016, 's', 'h', 'c', ?, 'x', 'x')");
+    const odd = ['{}', '{"days":3,"streak":"a","worldProgress":[1],"levelFacts":{"a":1}}', '{"days":null,"levelFacts":["zzz",null,{"misses":"b"}],"worldProgress":{"gully-1":7}}'];
+    for (let i = 0; i < 230; i += 1) add.run(`id${i}`, `p${i}`, odd[i % 3]);
+    const { login } = await call('POST', '/api/coach/login', { name: 'boss', key: K2 });
+    const names = [];
+    const sizes = [];
+    let after = '';
+    do {
+      const { status, body } = await call('GET', `/api/coach/players?after=${after}`, null, { login });
+      expect(status).toBe(200);
+      sizes.push(body.players.length);
+      names.push(...body.players.map((p) => p.name));
+      after = body.next;
+    } while (after);
+    expect(sizes).toEqual([100, 100, 30]);
+    expect(new Set(names).size).toBe(230);
   });
 
   it('gives demo access only to accounts marked on the server', async () => {

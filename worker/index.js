@@ -8,6 +8,7 @@
 const DAY = 86_400_000;
 const LOGIN_DAYS = 365;
 const COACH_DAYS = 14;
+const COACH_PAGE = 100; // players in one answer, so a free Worker has time for it
 const MAX_BODY = 400_000;
 const NAME = /^[a-z0-9_]{3,16}$/;
 const HEX = /^[0-9a-f]{64}$/;
@@ -19,8 +20,9 @@ class Refuse extends Error {
   }
 }
 
+/** A string is JSON already. */
 const reply = (body, status = 200, headers = {}) =>
-  new Response(JSON.stringify(body), {
+  new Response(typeof body === 'string' ? body : JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', ...headers },
   });
@@ -235,26 +237,26 @@ const ROUTES = {
     return reply({ ok: true }, 200, { 'Set-Cookie': coachCookie('', 0) });
   },
 
-  /** Only what the dashboard shows. Birth year, real name, school, gift and anything about passwords stay out. */
-  'GET /api/coach/players': async ({ db, now, request }) => {
+  /**
+   * Only what the Coach page shows. Birth year, real name, school, gift and anything about passwords stay out.
+   * The database picks the parts and writes the JSON, as reading whole saves here would take too long for a free Worker.
+   */
+  'GET /api/coach/players': async ({ db, now, request, url }) => {
     const coach = await mustBeCoach(db, now, request);
     const { results } = await db
-      .prepare(`SELECT sign_in_name, updated_at, json_extract(profile, '$.days') AS days, json_extract(profile, '$.streak') AS streak,
-        json_extract(profile, '$.worldProgress') AS progress, json_extract(profile, '$.levelFacts') AS facts FROM players WHERE demo = 0 ORDER BY updated_at DESC`)
+      .prepare(`SELECT id, json_object(
+          'name', sign_in_name, 'synced', updated_at,
+          'days', json(CASE json_type(profile, '$.days') WHEN 'object' THEN json_extract(profile, '$.days') ELSE '{}' END),
+          'streak', json_object('current', json_extract(profile, '$.streak.current'), 'lastPlayedDate', json_extract(profile, '$.streak.lastPlayedDate')),
+          'levels', json((SELECT json_group_object(key, json_array(json_extract(value, '$.stars'), json_extract(value, '$.goalMisses'))) FROM json_each(profile, '$.worldProgress') WHERE type = 'object')),
+          'facts', json((SELECT json_group_array(json(fact)) FROM (
+            SELECT json_object('display', json_extract(value, '$.display'), 'skill', json_extract(value, '$.skill'), 'misses', json_extract(value, '$.misses')) AS fact
+            FROM json_each(profile, '$.levelFacts') WHERE CASE type WHEN 'object' THEN json_extract(value, '$.misses') > 0 ELSE 0 END ORDER BY json_extract(value, '$.misses') DESC LIMIT 12)))
+        ) AS player FROM players WHERE demo = 0 AND id > ? ORDER BY id LIMIT ?`)
+      .bind(url.searchParams.get('after') ?? '', COACH_PAGE)
       .all();
-    const read = (text, empty) => (text ? JSON.parse(text) : empty);
-    const players = results.map((row) => {
-      const streak = read(row.streak, {});
-      return {
-        name: row.sign_in_name,
-        synced: row.updated_at,
-        days: read(row.days, {}),
-        streak: { current: streak.current ?? 0, lastPlayedDate: streak.lastPlayedDate ?? null },
-        stars: Object.fromEntries(Object.entries(read(row.progress, {})).filter(([, level]) => level?.stars > 0).map(([id, level]) => [id, level.stars])),
-        facts: read(row.facts, []).filter((f) => f?.misses > 0).sort((a, b) => b.misses - a.misses).slice(0, 5).map((f) => ({ display: String(f.display ?? ''), skill: f.skill, misses: f.misses })),
-      };
-    });
-    return reply({ coach, players });
+    const next = results.length === COACH_PAGE ? JSON.stringify(results.at(-1).id) : 'null';
+    return reply(`{"coach":${JSON.stringify(coach)},"next":${next},"players":[${results.map((r) => r.player).join(',')}]}`);
   },
 
   'POST /api/delete': async ({ db, now, ip, request, body }) => {

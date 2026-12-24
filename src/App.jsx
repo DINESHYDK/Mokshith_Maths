@@ -39,12 +39,12 @@ export default function App() {
   return (
     <>
       {demo ? <DemoBar name={account.name} /> : null}
-      <Game signedIn={Boolean(account) && status !== 'signed-out'} demo={demo} />
+      <Game signedIn={Boolean(account) && status !== 'signed-out'} knownName={Boolean(account)} demo={demo} />
     </>
   );
 }
 
-function Game({ signedIn, demo }) {
+function Game({ signedIn, knownName, demo }) {
   const [profile, setProfile] = useState(() => loadPlayerProfile());
   // Screens show this one. Rounds are saved into `profile`, so opening every level is never stored.
   const shown = demo ? withAllLevelsOpen(profile) : profile;
@@ -175,17 +175,20 @@ function Game({ signedIn, demo }) {
 
   // Nobody can play here yet, or he signed out. A browser shows the public page first, the installed game does not.
   const mustSignIn = !profile.onboardingCompleted && !signedIn && !PLAYTEST && !skipsSignIn;
-  if (mustSignIn && !activeView && !isInstalled()) return <Landing onSignIn={() => open({ view: 'signin' })} />;
+  // `from` lets sign-in and sign-up lead to each other without piling up Back steps.
+  const openWayIn = (start, from) => open({ view: start === 'recover' ? 'account' : 'signin', start, from });
+  if (mustSignIn && !activeView && !isInstalled()) return <Landing onStart={() => openWayIn('signup')} onSignIn={() => openWayIn('login')} />;
 
   if (activeView === 'signin' || activeView === 'account' || (mustSignIn && !activeView)) {
-    const start = activeView === 'account' ? nav.start : 'login';
+    const start = activeView ? nav.start : knownName ? 'login' : 'signup'; // new players are children, so no choice first
     return (
       <AccountScreen
         key={start}
         start={start}
         stage={getGullyStage(profile.worldProgress)}
         nickname={profile.player?.nickname || profile.player?.name}
-        onOpen={(page) => open({ view: 'account', start: page })}
+        onOpen={(page) => (nav.from === page ? back() : openWayIn(page, start))}
+        onHold={activeView ? null : () => openWayIn(start)}
         onClose={activeView ? back : null}
         onDone={home}
         onSkip={CLOUD ? null : () => { setSkipsSignIn(true); home(); }}

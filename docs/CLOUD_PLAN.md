@@ -57,7 +57,7 @@ Decided by the user: **an account needs only a name, a password and a year of bi
 
 **When we ask:** meet Gully, then "Keep your stars safe" (an account, or Later), then the login card, then "Put Gully on your phone". Nothing is forced. The account comes first so progress is safe before anything else, and because an installed iPhone app starts empty and needs a login.
 
-**Only 5 accounts can be made** (`MAX_PLAYERS` in `wrangler.jsonc`) until the checks below are done.
+**Up to 1,000 accounts can be made** (`MAX_PLAYERS` in `wrangler.jsonc`), about what the free 500 MB can hold. Do the checks below before inviting people outside the family and friends.
 
 **Before a public release:** India's data protection law (DPDP Act) has special rules for players under 18, including a parent's permission. Check what it needs for this game, and add a parent step and a privacy page.
 
@@ -74,10 +74,13 @@ Decided by the user. Players will sign in with a name and a password. The Dairy 
 - Keep the value on his phone after he signs in, so the gift also works offline.
 - Test it with two accounts: his sees the gift, and any other does not, even with the same display name.
 
-## 5. Coach dashboard (`/coach`)
+## 5. Coach page (`/coach`)
+
+- It answers three questions in plain words: who practised, how is it going, and how can I help. The first page lists the players, with the ones who need a look on top. One player opens at once. A player's page has this week, topics to help with (a tip for each topic is in `src/coach/tips.js`), a calendar and the 10 worlds.
+- A topic is listed for help when under 75% are right on the first try, or the same question was missed twice or more. A player needs a look after 2 failed tries at a level, a week under 60%, or 3 days without practice.
 
 - A grown-up signs in with a Coach name and password. There is no sign-up. `npm run coach` asks for the password on the computer and stores only its hash. The login lasts 14 days, in its own cookie.
-- It only reads, and shows only players with an account: rounds, first tries, stars, streak, tricky questions and last sync. Never the birth year, real name, school, gift or anything about passwords.
+- It only reads, and shows only players with an account: rounds, answers and thinking time for each day, first tries by topic, stars, tries at a level, streak, tricky questions and last sync. Never the birth year, real name, school, gift or anything about passwords.
 - The sign-up page tells players that the grown-up who runs the game can see this. Add it to the privacy page before a public release.
 
 ## 6. Build steps

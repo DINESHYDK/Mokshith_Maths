@@ -12,7 +12,11 @@ describe('Totals for each day', () => {
     profile = applyLevelRoundToProfile(profile, { level, kind: 'learn', results: [round(false)], now }).profile;
     const match = { id: 'x', name: 'X', topics: [14], ans: 'mix', len: ['q', 5], level: 'easy' };
     profile = applyMatchToProfile(profile, { match, results: [{ skill: 14, factKey: 'mul:7x6', fact: { skill: 14, op: 'mul', a: 7, b: 6 }, first: true, runs: 4, responseMs: 2000 }], now }).profile;
-    expect(profile.days).toEqual({ '2026-12-24': { rounds: 3, worlds: { 1: [2, 1], 2: [1, 1] } } });
+    expect(profile.days).toEqual({ '2026-12-24': { rounds: 3, ms: 6000, worlds: { 1: [2, 1], 2: [1, 1] }, skills: { 1: [2, 1], 14: [1, 1] } } });
+  });
+
+  it('do not count a phone left on a question as practice', () => {
+    expect(countDay({}, 'd1', [], [5000, 3_600_000, undefined]).d1.ms).toBe(65_000);
   });
 
   it('keep 35 days', () => {
@@ -23,9 +27,11 @@ describe('Totals for each day', () => {
   });
 
   it('join two phones without counting a synced round twice', () => {
-    const a = { d1: { rounds: 3, worlds: { 1: [30, 20] } } };
-    const b = { d1: { rounds: 4, worlds: { 1: [40, 28], 2: [5, 5] } }, d2: { rounds: 1, worlds: {} } };
+    const a = { d1: { rounds: 3, ms: 900, worlds: { 1: [30, 20] }, skills: { 1: [30, 20] } } };
+    const b = { d1: { rounds: 4, ms: 1000, worlds: { 1: [40, 28], 2: [5, 5] }, skills: { 1: [40, 28], 11: [5, 5] } }, d2: { rounds: 1, worlds: {} } };
     expect(joinDays(a, b)).toEqual(b);
     expect(joinDays(b, a)).toEqual(b);
+    // Saved before topics and time were counted.
+    expect(joinDays({ d1: { rounds: 1, worlds: {} } }, a).d1).toEqual(a.d1);
   });
 });

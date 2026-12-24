@@ -227,3 +227,13 @@
 - A splash with the crossed bats covers start-up, and offers Try again when it takes longer than 2.5 seconds.
 - Fixed: a phone that knew the account but had lost its save could replace the online save with an empty one. It now gets the whole save back before it sends anything (`lostSave` in `cloud.js`).
 - Players have no link to `/coach`; it opens by its address only.
+
+## New players start with Make your account
+- The green button on the public page, and the first page of the installed game, is now Make my account. "Already have an account? Sign in" is at the bottom.
+- The sign-in card says "Welcome back!". Sign-in and sign-up lead to each other, and Back never piles up.
+
+## New Coach page and 1,000 accounts
+- `/coach` was made again in plain words: who practised, how it is going, how to help. "Skills" and the charts for all players together are gone.
+- Each player has a page with this week, up to 3 topics to help with (the questions missed and one tip for each of the 75 topics), a tappable calendar and the 10 worlds.
+- `profile.days` now also counts answers by topic and thinking time. Days saved before this show without them.
+- `MAX_PLAYERS` is 1,000. Checked with 1,000 made-up players: the list was ready in 1.6 seconds on a laptop with the local server.

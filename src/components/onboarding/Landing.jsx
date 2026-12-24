@@ -14,14 +14,15 @@ const STEPS = [
 ];
 
 /** The public page in the browser. Players who can carry on never see it, and the installed game skips it. */
-export function Landing({ onSignIn }) {
+export function Landing({ onStart, onSignIn }) {
   const howRef = useRef(null);
   const showHow = () => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     howRef.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     howRef.current.focus({ preventScroll: true });
   };
-  const signIn = <TactileButton variant="lime" size="lg" fullWidth onClick={onSignIn}>Sign in</TactileButton>;
+  const start = <TactileButton variant="lime" size="lg" fullWidth onClick={onStart}>Make my account</TactileButton>;
+  const have = <div className="ld-links"><button type="button" onClick={onSignIn}>Already have an account? Sign in</button></div>;
   return (
     <main className="landing">
       <section className="ld-hero">
@@ -30,8 +31,9 @@ export function Landing({ onSignIn }) {
           <b>Gully Maths</b>
           <h1>Maths practice that plays like cricket.</h1>
           <p>100 short levels, from first sums to fractions, decimals and shapes. Made for phones, with Gully the tennis ball by your side.</p>
-          {signIn}
+          {start}
           <TactileButton variant="outline-dark" size="lg" fullWidth onClick={showHow}>How it works <ChevronDown size={20} strokeWidth={2.75} aria-hidden="true" /></TactileButton>
+          {have}
         </div>
       </section>
       <section className="ld-how" aria-labelledby="ld-how">
@@ -45,7 +47,8 @@ export function Landing({ onSignIn }) {
             </li>
           ))}
         </ol>
-        {signIn}
+        {start}
+        {have}
       </section>
     </main>
   );

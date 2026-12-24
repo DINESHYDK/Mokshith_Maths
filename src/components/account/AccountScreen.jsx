@@ -73,12 +73,13 @@ function Page({ title, onBack, children, foot, onSubmit }) {
 /**
  * Accounts: sign-in, sign-up, the login card, a forgotten password, putting the game on the phone, and the account page.
  * `start` is 'login', 'signup' or 'recover' on the way in, and 'home' or 'reset' from the Gully tab.
+ * `onHold` keeps this screen open when signing up is the first screen of the game: having an account would close it before the login card.
  * `onOpen` opens another of the way-in pages, `onClose` goes back one page, and `onDone` goes to the game.
  */
-export function AccountScreen({ start, stage = 1, nickname = '', onOpen, onClose, onDone, onSkip, onStartFresh, onSignedOut }) {
+export function AccountScreen({ start, stage = 1, nickname = '', onOpen, onHold, onClose, onDone, onSkip, onStartFresh, onSignedOut }) {
   const { account, status, demo } = useCloud();
   const install = useInstallState();
-  const [entry] = useState(start === 'home' && !account ? 'offer' : start === 'login' && account && status !== 'signed-out' ? 'home' : start);
+  const [entry] = useState(start === 'home' && !account ? 'offer' : (start === 'login' || start === 'signup') && account && status !== 'signed-out' ? 'home' : start);
   const [page, setPage] = useState(entry);
   const suggested = cleanName(nickname).replace(/[^a-z0-9_]/g, '');
   const [name, setName] = useState(suggested.length >= 3 ? suggested : '');
@@ -157,7 +158,7 @@ export function AccountScreen({ start, stage = 1, nickname = '', onOpen, onClose
     setSaved(false);
     go('card');
   };
-  const submitSignUp = () => check({ withYear: true }) && run(async () => showCard(await signUp({ name, password, birthYear: Number(year) })));
+  const submitSignUp = () => check({ withYear: true }) && run(async () => { onHold?.(); await showCard(await signUp({ name, password, birthYear: Number(year) })); });
   const submitLogin = () => check({}) && run(async () => { if (await signIn({ name, password })) onDone(); else afterAccount(); });
   const submitRecover = () => check({ withYear: true, withCode: true }) && run(async () => showCard(await recover({ name, password, birthYear: Number(year), oldCode })));
   const submitDelete = () => check({ withName: false }) && run(async () => { await deleteAccount(password); onClose(); });
@@ -200,7 +201,19 @@ export function AccountScreen({ start, stage = 1, nickname = '', onOpen, onClose
 
   if (page === 'signup') {
     return (
-      <Page title="Make your account" onBack={goUp} onSubmit={submitSignUp} foot={<TactileButton type="submit" variant="lime" size="lg" fullWidth disabled={busy}>{busy ? 'Making it safe...' : 'Make my account'}</TactileButton>}>
+      <Page
+        title="Make your account"
+        onBack={parent || onClose ? goUp : null}
+        onSubmit={submitSignUp}
+        foot={<>
+          <TactileButton type="submit" variant="lime" size="lg" fullWidth disabled={busy}>{busy ? 'Making it safe...' : 'Make my account'}</TactileButton>
+          <div className="ld-links">
+            <button type="button" disabled={busy} onClick={() => (first ? onOpen('login') : go('login'))}>Already have an account? Sign in</button>
+            {onSkip && first ? <button type="button" onClick={onSkip}>Test copy: play without signing in</button> : null}
+          </div>
+        </>}
+      >
+        {first ? <div className="ac-hello"><img src="/icons/icon.svg" alt="" draggable="false" /><p><b>Your first run starts here.</b> Play quick maths rounds, earn stars, and help Gully reach the stadium.</p></div> : null}
         <NameField value={name} onChange={setName} isNew />
         <Password value={password} onChange={setPassword} isNew />
         <YearField value={year} onChange={setYear} />

@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { TactileButton } from '../ui/TactileButton.jsx';
 import '../onboarding/Landing.css';
 
-/** The way into the game: the stadium, the crossed bats, and one green button. `children` are the name and password. */
+/** Signing in, for a player who has an account: the stadium, the crossed bats, and one green button. `children` are the name and password. */
 export function SignInCard({ children, busy, onSubmit, onBack, onForgot, onNew, onSkip }) {
   useLayoutEffect(() => { window.scrollTo(0, 0); }, []); // the public page may have been scrolled down
   return (
@@ -15,8 +15,8 @@ export function SignInCard({ children, busy, onSubmit, onBack, onForgot, onNew, 
         </div>
         <div className="landing-copy">
           <b>Gully Maths</b>
-          <h1>Your first run starts here.</h1>
-          <p>Play quick mental maths rounds, earn stars, and help Gully make it to the stadium.</p>
+          <h1>Welcome back!</h1>
+          <p>Sign in, and your stars come back too.</p>
           {children}
           <TactileButton type="submit" variant="lime" size="lg" fullWidth disabled={busy}>{busy ? 'One moment...' : 'Sign in'}</TactileButton>
           <div className="ld-links">
