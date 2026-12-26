@@ -6,7 +6,7 @@ import { playKeyPop, wakeSound } from './sound.js';
  * On a page that scrolls it waits for the tap, or each swipe would pop.
  */
 const QUIET = '.numpad__key:not(.numpad__key--back, .numpad__key--check)'; // digits pop when the round accepts them
-const OWN_SOUND = '.wel-gully, .gf-box, .gd__nudge';
+const OWN_SOUND = '.wel-gully, .wl-loader, .gf-box, .gd__nudge';
 
 let lastPop = -1000;
 

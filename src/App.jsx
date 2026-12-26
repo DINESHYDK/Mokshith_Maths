@@ -13,6 +13,7 @@ import {
 import { PLAYTEST } from './playtest/playtest.js';
 import { MAX_SAVED, createDefaultPlayerProfile, getCurrentWorld, getGullyStage, openSkills } from './engine/index.js';
 import { Landing } from './components/onboarding/Landing.jsx';
+import { WakeLoader } from './components/onboarding/WakeLoader.jsx';
 import { WelcomeFlow } from './components/onboarding/WelcomeFlow.jsx';
 import { MatchPlay } from './components/arcade/MatchPlay.jsx';
 import { MatchLevel, MatchRules } from './components/arcade/MatchRules.jsx';
@@ -85,6 +86,7 @@ function Game({ signedIn, knownName, demo }) {
   const [levelIntent, setLevelIntent] = useState('next');
   const [sessionKey, setSessionKey] = useState(0);
   const [shieldBanner, setShieldBanner] = useState(false);
+  const [wakeDone, setWakeDone] = useState(() => PLAYTEST);
 
   const startWarmUp = () => {
     setShieldBanner(false);
@@ -116,6 +118,7 @@ function Game({ signedIn, knownName, demo }) {
     const next = applyOnboardingToProfile(profile, answers);
     savePlayerProfile(next);
     setProfile(next);
+    setWakeDone(true);
     home();
   };
 
@@ -315,8 +318,11 @@ function Game({ signedIn, knownName, demo }) {
     );
   }
 
+  const showWake = !wakeDone && profile.onboardingCompleted;
+
   return (
     <>
+    {showWake ? <WakeLoader soundEnabled={soundEnabled} onDone={() => setWakeDone(true)} /> : null}
     {(PLAYTEST || demo) && nav.tab === 'map' ? (
       <Suspense fallback={null}>
         <PlaytestPanel soundEnabled={soundEnabled} onOpenWorld={(world) => (nav.world === null ? open({ world }) : replace({ world }))} name={profile.player?.nickname || profile.player?.name} onReset={handleResetProfile} onWarmUp={PlacementMode ? startWarmUp : null} profile={profile} onReplayOnboarding={handleReplayOnboarding} />
@@ -329,6 +335,7 @@ function Game({ signedIn, knownName, demo }) {
       settings={profile.settings}
       onSetting={setSetting}
       shieldBanner={shieldBanner}
+      quiet={showWake}
       onTab={toTab}
       onOpenWorlds={() => open({ view: 'worlds' })}
       onOpenWall={() => open({ view: 'wall' })}

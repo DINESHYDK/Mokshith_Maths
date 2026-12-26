@@ -246,3 +246,7 @@
 - Redesigned `/coach` (`CoachApp.jsx`, `Coach.css`, `main.jsx`) with a clean, neutral dark adult analytics look (system sans-serif, plain charcoal palette, restrained status tones), 4-card weekly KPI row, and balanced full-width Strongest topics grid.
 - Fixed calendar UX: added month-range header and month-start labels (`Nov`/`Dec`), removed accidental hover selection hijack, defaulted to the latest active day, and added a 4-stat detail card per day.
 - Enriched Focus areas with world labels, accuracy bars, repeat-miss counts, and method notes; upgraded Curriculum progress with overall + per-world progress bars and clear status badges.
+
+## 4-Z startup wake loader
+- Added `WakeLoader.jsx` and `WakeLoader.css` as the startup waking screen whenever the game launches for a returning player.
+- Shows sleeping Baby Gully on Gully Lane with zero bottom bars and 4 floating Z's; each of the 4 taps pops one Z into sparkles, warms the lane into sunrise, plays Gully's sounds/haptics, and smoothly opens into the Map.
