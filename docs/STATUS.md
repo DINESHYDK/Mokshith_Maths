@@ -243,6 +243,6 @@
 - Wired `signOut()` and `onSignedOut` through `Home.jsx` and `App.jsx` so progress syncs first, double-taps are prevented, and offline sync errors are shown inline without losing stars.
 
 ## Coach dashboard UX overhaul
-- Redesigned `/coach` (`CoachApp.jsx`, `Coach.css`) with a 4-card weekly KPI row (status & accuracy, labeled 7-day strip, practice effort, game progress), full-width strengths grid, and Twilight-aligned visual hierarchy.
+- Redesigned `/coach` (`CoachApp.jsx`, `Coach.css`, `main.jsx`) with a clean, neutral dark adult analytics look (system sans-serif, plain charcoal palette, restrained status tones), 4-card weekly KPI row, and balanced full-width Strongest topics grid.
 - Fixed calendar UX: added month-range header and month-start labels (`Nov`/`Dec`), removed accidental hover selection hijack, defaulted to the latest active day, and added a 4-stat detail card per day.
-- Enriched "How you can help" with world tags, accuracy bars, repeat-miss badges, and highlighted Coach tip callouts; upgraded Journey with overall + per-world progress bars and clear active/completed/locked states.
+- Enriched Focus areas with world labels, accuracy bars, repeat-miss counts, and method notes; upgraded Curriculum progress with overall + per-world progress bars and clear status badges.
