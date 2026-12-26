@@ -413,6 +413,45 @@
   justify-content: space-between;
 }
 
+.gully-logout { display: grid; gap: 10px; }
+.gully-logout__error {
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgba(253, 164, 175, 0.14);
+  border: 2px solid var(--feedback-error);
+  color: var(--text-primary);
+  font: 700 0.96rem/1.35 var(--font-ui);
+}
+.gully-logout__btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-sticker);
+  background: #D93848;
+  color: #FFFFFF;
+  box-shadow: var(--shadow-btn);
+  font: 600 1.08rem/1 var(--font-display);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 150ms var(--ease-snappy), box-shadow 150ms var(--ease-snappy), background-color 150ms var(--ease-snappy);
+}
+@media (hover: hover) {
+  .gully-logout__btn:hover:not(:disabled) {
+    background: #E54858;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sticker);
+  }
+}
+.gully-logout__btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-pressed);
+}
+.gully-logout__btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
 @media (max-height: 700px) {
   .home-page { gap: 12px; padding-top: calc(14px + var(--safe-top)); }
   .home-page > .game-card { flex-basis: 112px; padding: 12px 18px; }

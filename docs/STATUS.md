@@ -237,3 +237,12 @@
 - Each player has a page with this week, up to 3 topics to help with (the questions missed and one tip for each of the 75 topics), a tappable calendar and the 10 worlds.
 - `profile.days` now also counts answers by topic and thinking time. Days saved before this show without them.
 - `MAX_PLAYERS` is 1,000. Checked with 1,000 made-up players: the list was ready in 1.6 seconds on a laptop with the local server.
+
+## Direct Log out button on the Gully tab
+- Added a red tactile Log out button at the bottom of the Gully tab (`GullyTab.jsx`, `Home.css`) whenever a player is signed in.
+- Wired `signOut()` and `onSignedOut` through `Home.jsx` and `App.jsx` so progress syncs first, double-taps are prevented, and offline sync errors are shown inline without losing stars.
+
+## Coach dashboard UX overhaul
+- Redesigned `/coach` (`CoachApp.jsx`, `Coach.css`) with a 4-card weekly KPI row (status & accuracy, labeled 7-day strip, practice effort, game progress), full-width strengths grid, and Twilight-aligned visual hierarchy.
+- Fixed calendar UX: added month-range header and month-start labels (`Nov`/`Dec`), removed accidental hover selection hijack, defaulted to the latest active day, and added a 4-stat detail card per day.
+- Enriched "How you can help" with world tags, accuracy bars, repeat-miss badges, and highlighted Coach tip callouts; upgraded Journey with overall + per-world progress bars and clear active/completed/locked states.

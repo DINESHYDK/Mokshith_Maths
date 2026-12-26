@@ -338,6 +338,7 @@ function Game({ signedIn, knownName, demo }) {
       onEditPlayer={() => open({ view: 'onboarding', step: 0 })}
       onOpenAccount={CLOUD ? () => open({ view: 'account', start: 'home' }) : null}
       onStartAgain={() => open({ view: 'account', start: 'reset' })}
+      onSignedOut={handleSignedOut}
       onGreeted={handleGreeted}
     />
     </>

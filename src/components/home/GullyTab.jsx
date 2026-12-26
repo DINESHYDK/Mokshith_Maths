@@ -1,9 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ChevronRight, Cloud, CloudOff, Gift, Pencil, RotateCcw, Vibrate, Volume2, VolumeX } from 'lucide-react';
+import { ChevronRight, Cloud, CloudOff, Gift, LogOut, Pencil, RotateCcw, Vibrate, Volume2, VolumeX } from 'lucide-react';
 import { GULLY_STAGES, WORLDS, getGullyStage, getWorldStars, isWorldCleared } from '../../engine/index.js';
 import { PLAYTEST } from '../../playtest/playtest.js';
 import { getBrainRank, getSolvedToday } from '../../utils/ranks.js';
-import { canSeeGift, useCloud } from '../../cloud/cloud.js';
+import { canSeeGift, signOut, useCloud } from '../../cloud/cloud.js';
 import { canVibrate } from '../../utils/haptics.js';
 import { playCorrectChime } from '../../utils/sound.js';
 import { WorldFinished } from '../levels/WorldFinished.jsx';
@@ -22,7 +22,7 @@ const ROOM_LINES = [
   'Pads on. Bowl to me!', 'Did you see that six?', "I'm the captain now!", 'We made it to the stadium!',
 ];
 
-export function GullyTab({ profile, settings, onSetting, onEditPlayer, onOpenAccount, onStartAgain }) {
+export function GullyTab({ profile, settings, onSetting, onEditPlayer, onOpenAccount, onStartAgain, onSignedOut }) {
   const { account, status, demo } = useCloud();
   const testing = PLAYTEST || demo;
   const player = profile.player ?? {};
@@ -31,11 +31,31 @@ export function GullyTab({ profile, settings, onSetting, onEditPlayer, onOpenAcc
   const stage = picked ?? reached;
   const isOpen = (num) => testing || num <= reached;
   const [seesGift, setSeesGift] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const logoutBusyRef = useRef(false);
   const goal = player.dailyGoalQuestions || 20;
   const today = getSolvedToday(profile.recentSessions);
   const rank = getBrainRank(profile.brainScore);
   const name = player.nickname || player.name;
   const shelfRef = useRef(null);
+
+  const handleLogout = async () => {
+    if (logoutBusyRef.current) return;
+    logoutBusyRef.current = true;
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      const guest = await signOut();
+      if (guest !== false) onSignedOut(guest);
+      else setLogoutError('Your newest stars are not saved online yet. Check the internet, then log out.');
+    } catch {
+      setLogoutError('Something went wrong. Try again in a moment.');
+    } finally {
+      logoutBusyRef.current = false;
+      setLoggingOut(false);
+    }
+  };
 
   // Keep her current stage in sight once there are many.
   useEffect(() => {
@@ -132,6 +152,16 @@ export function GullyTab({ profile, settings, onSetting, onEditPlayer, onOpenAcc
           </button>
         )}
       </section>
+
+      {account && onSignedOut ? (
+        <div className="gully-logout">
+          {logoutError ? <p className="gully-logout__error" role="alert">{logoutError}</p> : null}
+          <button type="button" className="gully-logout__btn" disabled={loggingOut} onClick={handleLogout}>
+            <LogOut size={22} strokeWidth={2.5} aria-hidden="true" />
+            {loggingOut ? 'Logging out...' : 'Log out'}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
